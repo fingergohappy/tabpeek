@@ -3,6 +3,8 @@
   "name": "TabScope",
   "version": "0.1.0",
   "description": "Quickly switch Firefox tabs with title, URL, and page content search plus live thumbnail preview.",
+  "author": "fingergohappy",
+  "homepage_url": "https://github.com/fingergohappy/tabscope",
   "browser_specific_settings": {
     "gecko": {
       "id": "tabscope@fingergohappy.github.io",

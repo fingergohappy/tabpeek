@@ -6,6 +6,6 @@
   "scripts": {
     "test": "node --test test/matcher.test.mjs",
     "check": "node scripts/check.mjs",
-    "pack": "rm -rf dist && mkdir -p dist && zip -r dist/tabscope.zip manifest.json icons src -x '*.DS_Store'"
+    "pack": "rm -rf dist && mkdir -p dist && zip -r dist/tabscope.zip manifest.json LICENSE icons src -x '*.DS_Store'"
   }
 }
