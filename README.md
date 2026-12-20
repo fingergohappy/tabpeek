@@ -19,7 +19,7 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 - `Space` — mark/unmark tab and move down
 - `f` / `/` — enter Search mode
 - `⌃X` (`Ctrl+X`) — close all marked tabs (or the current tab if none marked)
-- `Escape` — dismiss panel
+- `Escape` — clear all marks if any are marked, otherwise dismiss panel
 
 ### Search Mode
 

@@ -751,7 +751,7 @@
             ['Space', 'Mark'],
             ['f', 'Search'],
             [closeShortcutLabel, closeLabel],
-            ['Esc', 'Dismiss']
+            ['Esc', markedTabIds.size > 0 ? 'Clear marks' : 'Dismiss']
           ];
       for (const [keyText, label] of hintSpecs) {
         const hint = document.createElement('span');
@@ -1012,6 +1012,16 @@
       }
     }
 
+    function clearAllMarks() {
+      if (markedTabIds.size === 0) return;
+      markedTabIds.clear();
+      for (const rowEl of rowElements) {
+        rowEl.classList.remove('is-marked');
+      }
+      updateCountBadge();
+      renderHints(interactionMode);
+    }
+
     function toggleMarkAndAdvance() {
       const tab = tabs[selectedIndex];
       if (!tab) return;
@@ -1203,7 +1213,11 @@
       // Normal (navigation) mode
       if (e.key === 'Escape') {
         e.preventDefault();
-        close();
+        if (markedTabIds.size > 0) {
+          clearAllMarks();
+        } else {
+          close();
+        }
         return;
       }
 
