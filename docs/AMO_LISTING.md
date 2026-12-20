@@ -50,7 +50,7 @@ Key Features
   - l / Enter — switch to the selected tab (works across windows)
   - f / / — enter SEARCH mode (Enter / Esc returns to NORMAL mode)
   - Esc — clear all marks first, or dismiss panel
-• Unified New Tab Launcher (lowercase t): One two-column launcher combining Firefox Containers, direct URL entry, and Bookmark Search. Filter containers/bookmarks or type any URL (f or /), switch panes with Tab/h/←→, open in any container with 1–9 or Enter/l, or press o for the current tab.
+• 2-Step New Tab Launcher (lowercase t): Step 1 picks a Firefox Container (1–9, j/k, f filter, n for instant blank tab); Step 2 opens a Miller-column hierarchical Bookmark Tree with live folder previews, l/h drill-down, cross-folder search, and direct URL entry (f or /), or o for the current tab.
 • Restricted page fallback: Press Alt+T (Option+T on macOS) or click the toolbar icon to open TabPeek on about:newtab, about:config, and add-on pages.
 • Clean & isolated: Shadow DOM UI prevents style bleed from host pages. Zero external dependencies, zero analytics, zero network requests.
 

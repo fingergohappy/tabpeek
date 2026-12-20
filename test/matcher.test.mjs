@@ -258,3 +258,55 @@ test('parseDirectUrl recognizes URLs, localhost, IPv4, and domains while rejecti
   assert.equal(matcher.parseDirectUrl('aliyun'), null);
   assert.equal(matcher.parseDirectUrl('阿里云控制台'), null);
 });
+
+test('buildBookmarkTree preserves nested hierarchy, counts, and filters invalid schemes', () => {
+  const rawTree = [
+    {
+      id: 'root________',
+      title: '',
+      children: [
+        {
+          id: 'toolbar_____',
+          title: 'Bookmarks Toolbar',
+          children: [
+            {
+              id: 'f1',
+              title: 'Work',
+              children: [
+                { id: 'b1', title: 'Console', url: 'https://console.example.com', dateAdded: 10 },
+                { id: 'b2', title: 'Smart Query', url: 'place:sort=8', dateAdded: 20 },
+                { id: 'b3', title: 'Bookmarklet', url: 'javascript:alert(1)', dateAdded: 30 },
+                {
+                  id: 'f2',
+                  title: 'Prod',
+                  children: [
+                    { id: 'b4', title: 'Admin', url: 'https://admin.example.com', dateAdded: 40 }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'mobile______',
+          title: 'Mobile Bookmarks',
+          children: []
+        }
+      ]
+    }
+  ];
+
+  const tree = matcher.buildBookmarkTree(rawTree);
+  // Empty top-level Mobile Bookmarks should be omitted
+  assert.equal(tree.length, 1);
+  assert.equal(tree[0].title, 'Bookmarks Toolbar');
+  assert.equal(tree[0].count, 2);
+  assert.equal(tree[0].children[0].title, 'Work');
+  assert.equal(tree[0].children[0].count, 2);
+  assert.equal(tree[0].children[0].children.length, 2); // Console + Prod folder
+
+  const flat = matcher.flattenBookmarkTreeNodes(tree);
+  assert.deepEqual(flat.map((b) => b.id), ['b1', 'b4']);
+  assert.equal(flat[0].folder, 'Bookmarks Toolbar › Work');
+  assert.equal(flat[1].folder, 'Bookmarks Toolbar › Work › Prod');
+});

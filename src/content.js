@@ -126,6 +126,7 @@
     const shadow = mountOverlayHost();
     const api = {
       getContainers: () => browser.runtime.sendMessage({ type: 'GET_CONTAINERS' }),
+      getBookmarkTree: () => browser.runtime.sendMessage({ type: 'GET_BOOKMARK_TREE' }),
       searchBookmarks: (query) => browser.runtime.sendMessage({ type: 'SEARCH_BOOKMARKS', query }),
       openBookmark: (url, openMode) =>
         browser.runtime.sendMessage({ type: 'OPEN_BOOKMARK', url, mode: openMode }),

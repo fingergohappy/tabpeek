@@ -421,6 +421,78 @@
     return null;
   }
 
+  function buildBookmarkTree(rawNodes) {
+    if (!Array.isArray(rawNodes)) return [];
+
+    function walk(nodes, folderParts, isTopLevel) {
+      const result = [];
+      for (const node of nodes) {
+        if (!node) continue;
+        if (node.url) {
+          const lowerUrl = String(node.url).toLowerCase();
+          if (lowerUrl.startsWith('place:') || lowerUrl.startsWith('javascript:')) {
+            continue;
+          }
+          result.push({
+            id: node.id,
+            type: 'bookmark',
+            title: node.title || node.url,
+            url: node.url,
+            folder: folderParts.join(' › '),
+            dateAdded: Number(node.dateAdded) || 0
+          });
+        } else if (Array.isArray(node.children)) {
+          const isInvisibleRoot = node.id === 'root________' || (!node.title && isTopLevel);
+          if (isInvisibleRoot) {
+            result.push(...walk(node.children, folderParts, true));
+            continue;
+          }
+          const title = node.title || 'Folder';
+          const nextParts = [...folderParts, title];
+          const children = walk(node.children, nextParts, false);
+          let count = 0;
+          for (const child of children) {
+            count += child.type === 'folder' ? child.count : 1;
+          }
+          // Skip empty Firefox top-level system folders (e.g. unused Mobile Bookmarks)
+          if (isTopLevel && children.length === 0) {
+            continue;
+          }
+          result.push({
+            id: node.id,
+            type: 'folder',
+            title,
+            folder: folderParts.join(' › '),
+            children,
+            count
+          });
+        }
+      }
+      return result;
+    }
+
+    return walk(rawNodes, [], true);
+  }
+
+  function flattenBookmarkTreeNodes(treeNodes, out = []) {
+    if (!Array.isArray(treeNodes)) return out;
+    for (const node of treeNodes) {
+      if (!node) continue;
+      if (node.type === 'bookmark' && node.url) {
+        out.push({
+          id: node.id,
+          title: node.title,
+          url: node.url,
+          folder: node.folder || '',
+          dateAdded: Number(node.dateAdded) || 0
+        });
+      } else if (node.type === 'folder' && Array.isArray(node.children)) {
+        flattenBookmarkTreeNodes(node.children, out);
+      }
+    }
+    return out;
+  }
+
   const api = {
     MAX_CONTENT_CHARS,
     normalizeText,
@@ -429,6 +501,8 @@
     extractSnippets,
     scoreAndFilterTabs,
     scoreAndFilterBookmarks,
+    buildBookmarkTree,
+    flattenBookmarkTreeNodes,
     parseDirectUrl,
     computeMoveOperations
   };

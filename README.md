@@ -9,9 +9,9 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 ## Shortcuts
 
 - `T` (`Shift+T`) — open TabPeek on normal web pages (single-key trigger, ignored inside inputs/editors; customizable in extension options)
-- `t` — open unified **New Tab Launcher** (two independent panes: **1 · Containers** and **2 · URL or Bookmarks**)
-  - On **Containers**: `j`/`k` move, `f` filter containers, `l`/`→`/`Tab` move to Bookmarks/URL pane, `/` jump straight into Bookmark/URL search, `Enter`/`1`–`9` open target in container
-  - On **URL or Bookmarks**: `j`/`k` move, `f`/`/` search bookmarks or type a URL, `h`/`←`/`Tab` back to Containers, `l`/`Enter` open in the selected container, `o` open in current tab, `1`–`9` open in container #
+- `t` — open 2-step **New Tab Launcher**:
+  - **Step 1 (Choose Container)**: `j`/`k` move, `f`/`/` filter, `1`–`9`/`l`/`Enter` select container & enter Bookmarks, `n` (or `Shift+Enter`) open blank tab immediately, `Esc` cancel
+  - **Step 2 (Hierarchical Bookmarks & URL)**: Miller-column browser with live folder preview; `j`/`k` move, `l`/`→`/`Enter` enter folder or open bookmark/URL in chosen container, `h`/`←`/`Backspace` go up a folder (or back to Step 1), `f`/`/` search across all folders or type a URL, `o` open in current tab, `Esc` cancel
   - Also works inside TabPeek Normal mode (`t`)
 - `⌥T` (macOS) / `Alt+T` — open TabPeek popup anywhere (including restricted Firefox pages)
 

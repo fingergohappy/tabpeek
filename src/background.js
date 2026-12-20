@@ -50,6 +50,8 @@
   /** @type {Set<number>} */
   const pendingBackfill = new Set();
 
+  /** @type {Array<object> | null} */
+  let bookmarkTreeCache = null;
   /** @type {Array<{ id: string, title: string, url: string, folder: string, dateAdded: number }> | null} */
   let bookmarksCache = null;
 
@@ -113,42 +115,26 @@
     return { enabled, triggerKey, newTabEnabled, newTabTriggerKey, excludedHosts };
   }
 
-  function flattenBookmarkTree(nodes, folderParts = [], out = []) {
-    if (!Array.isArray(nodes)) return out;
-    for (const node of nodes) {
-      if (!node) continue;
-      if (node.url) {
-        const lowerUrl = node.url.toLowerCase();
-        if (!lowerUrl.startsWith('place:') && !lowerUrl.startsWith('javascript:')) {
-          out.push({
-            id: node.id,
-            title: node.title || node.url,
-            url: node.url,
-            folder: folderParts.join(' / '),
-            dateAdded: Number(node.dateAdded) || 0
-          });
-        }
-      } else if (Array.isArray(node.children)) {
-        const isRoot = !node.title || node.id === 'root________';
-        const nextParts = isRoot ? folderParts : [...folderParts, node.title];
-        flattenBookmarkTree(node.children, nextParts, out);
-      }
+  async function loadBookmarkData() {
+    if (bookmarkTreeCache && bookmarksCache) {
+      return { tree: bookmarkTreeCache, flat: bookmarksCache };
     }
-    return out;
+    if (!browser.bookmarks || typeof browser.bookmarks.getTree !== 'function') {
+      return { tree: [], flat: [] };
+    }
+    try {
+      const rawTree = await browser.bookmarks.getTree();
+      bookmarkTreeCache = matcher.buildBookmarkTree(rawTree);
+      bookmarksCache = matcher.flattenBookmarkTreeNodes(bookmarkTreeCache, []);
+      return { tree: bookmarkTreeCache, flat: bookmarksCache };
+    } catch {
+      return { tree: [], flat: [] };
+    }
   }
 
   async function getAllBookmarks() {
-    if (bookmarksCache) return bookmarksCache;
-    if (!browser.bookmarks || typeof browser.bookmarks.getTree !== 'function') {
-      return [];
-    }
-    try {
-      const tree = await browser.bookmarks.getTree();
-      bookmarksCache = flattenBookmarkTree(tree, [], []);
-      return bookmarksCache;
-    } catch {
-      return [];
-    }
+    const { flat } = await loadBookmarkData();
+    return flat;
   }
 
   async function queryContainers() {
@@ -486,6 +472,7 @@
 
   if (browser.bookmarks) {
     const invalidateBookmarks = () => {
+      bookmarkTreeCache = null;
       bookmarksCache = null;
     };
     browser.bookmarks.onCreated.addListener(invalidateBookmarks);
@@ -650,6 +637,13 @@
           const created = await browser.tabs.create(props);
           return { ok: true, tabId: created.id };
         })().catch(() => ({ ok: false }));
+      }
+
+      case 'GET_BOOKMARK_TREE': {
+        return (async () => {
+          const { tree, flat } = await loadBookmarkData();
+          return { tree, totalCount: flat.length };
+        })();
       }
 
       case 'SEARCH_BOOKMARKS': {
