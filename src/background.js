@@ -8,6 +8,8 @@
   const DEFAULT_SETTINGS = {
     enabled: true,
     triggerKey: 'T',
+    newTabEnabled: true,
+    newTabTriggerKey: 't',
     excludedHosts: []
   };
 
@@ -93,6 +95,9 @@
     const enabled = typeof src.enabled === 'boolean' ? src.enabled : DEFAULT_SETTINGS.enabled;
     let triggerKey = typeof src.triggerKey === 'string' ? src.triggerKey.trim() : DEFAULT_SETTINGS.triggerKey;
     if (!triggerKey) triggerKey = DEFAULT_SETTINGS.triggerKey;
+    const newTabEnabled = typeof src.newTabEnabled === 'boolean' ? src.newTabEnabled : DEFAULT_SETTINGS.newTabEnabled;
+    let newTabTriggerKey = typeof src.newTabTriggerKey === 'string' ? src.newTabTriggerKey.trim() : DEFAULT_SETTINGS.newTabTriggerKey;
+    if (!newTabTriggerKey) newTabTriggerKey = DEFAULT_SETTINGS.newTabTriggerKey;
     const excludedHosts = Array.isArray(src.excludedHosts)
       ? Array.from(
           new Set(
@@ -102,7 +107,32 @@
           )
         )
       : [];
-    return { enabled, triggerKey, excludedHosts };
+    return { enabled, triggerKey, newTabEnabled, newTabTriggerKey, excludedHosts };
+  }
+
+  async function queryContainers() {
+    if (!browser.contextualIdentities || typeof browser.contextualIdentities.query !== 'function') {
+      return { supported: false, containers: [] };
+    }
+    try {
+      const list = await browser.contextualIdentities.query({});
+      if (!Array.isArray(list)) {
+        return { supported: false, containers: [] };
+      }
+      return {
+        supported: true,
+        containers: list.map((c) => ({
+          cookieStoreId: c.cookieStoreId,
+          name: c.name,
+          color: c.color,
+          colorCode: c.colorCode || '#94a3b8',
+          icon: c.icon,
+          iconUrl: c.iconUrl
+        }))
+      };
+    } catch {
+      return { supported: false, containers: [] };
+    }
   }
 
   async function getSettings() {
@@ -327,10 +357,19 @@
       }
     }
 
+    const { containers } = await queryContainers();
+    const containerMap = new Map();
+    for (const c of containers) {
+      containerMap.set(c.cookieStoreId, { name: c.name, colorCode: c.colorCode });
+    }
+
     const enriched = tabs.map((tab) => {
       const indexed = contentIndex.get(tab.id);
       const validText = indexed && indexed.url === tab.url ? indexed.text : '';
       const cached = getCachedPreview(tab.id, tab.url);
+      const containerInfo = tab.cookieStoreId && tab.cookieStoreId !== 'firefox-default'
+        ? containerMap.get(tab.cookieStoreId) || null
+        : null;
       return {
         id: tab.id,
         windowId: tab.windowId,
@@ -344,6 +383,7 @@
         discarded: Boolean(tab.discarded),
         lastAccessed: Number(tab.lastAccessed) || 0,
         contentText: validText,
+        container: containerInfo,
         hasCachedPreview: Boolean(cached && Date.now() - cached.capturedAt < PREVIEW_TTL_MS)
       };
     });
@@ -519,6 +559,42 @@
             await browser.tabs.update(tab.id, { pinned: nextPinned });
           }
           return { ok: true, pinned: nextPinned };
+        })().catch(() => ({ ok: false }));
+      }
+
+      case 'GET_CONTAINERS': {
+        return (async () => {
+          const { supported, containers } = await queryContainers();
+          let currentCookieStoreId = 'firefox-default';
+          if (sender && sender.tab && sender.tab.cookieStoreId) {
+            currentCookieStoreId = sender.tab.cookieStoreId;
+          } else {
+            const activeTabs = await browser.tabs.query({ active: true, currentWindow: true });
+            if (activeTabs[0] && activeTabs[0].cookieStoreId) {
+              currentCookieStoreId = activeTabs[0].cookieStoreId;
+            }
+          }
+          const items = [
+            {
+              cookieStoreId: 'firefox-default',
+              name: 'Default (No Container)',
+              colorCode: '#94a3b8',
+              isDefault: true
+            },
+            ...containers
+          ];
+          return { supported, currentCookieStoreId, items };
+        })();
+      }
+
+      case 'CREATE_TAB_IN_CONTAINER': {
+        return (async () => {
+          const props = { active: true };
+          if (message.cookieStoreId && message.cookieStoreId !== 'firefox-default') {
+            props.cookieStoreId = message.cookieStoreId;
+          }
+          const created = await browser.tabs.create(props);
+          return { ok: true, tabId: created.id };
         })().catch(() => ({ ok: false }));
       }
 

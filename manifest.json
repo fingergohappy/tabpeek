@@ -16,7 +16,9 @@
   "permissions": [
     "tabs",
     "storage",
-    "scripting"
+    "scripting",
+    "contextualIdentities",
+    "cookies"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -53,6 +55,7 @@
       "run_at": "document_start",
       "js": [
         "src/shared/matcher.js",
+        "src/shared/container-picker.js",
         "src/shared/panel.js",
         "src/content.js"
       ]

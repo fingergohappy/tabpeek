@@ -249,6 +249,20 @@
       flex-shrink: 0;
     }
 
+    .ts-container-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .ts-badge.is-container {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     .ts-pinned-divider {
       display: flex;
       align-items: center;
@@ -656,7 +670,7 @@
     }
   }
 
-  function createPanelController({ container, mode = 'overlay', onClose, api, externalKeyboard = false }) {
+  function createPanelController({ container, mode = 'overlay', onClose, onOpenNewTab, api, externalKeyboard = false }) {
     const styleEl = document.createElement('style');
     styleEl.textContent = PANEL_CSS;
     container.appendChild(styleEl);
@@ -978,6 +992,13 @@
       metaUrl.textContent = tab.url || '';
 
       const badges = [];
+      if (tab.container && tab.container.name) {
+        badges.push({
+          label: tab.container.name,
+          cls: 'is-container',
+          colorCode: tab.container.colorCode || '#94a3b8'
+        });
+      }
       if (tab.active) badges.push({ label: 'Active', cls: 'is-active' });
       if (tab.pinned) badges.push({ label: 'Pinned', cls: '' });
       if (tab.audible) badges.push({ label: 'Playing', cls: '' });
@@ -987,7 +1008,15 @@
         for (const b of badges) {
           const span = document.createElement('span');
           span.className = `ts-badge ${b.cls}`.trim();
-          span.textContent = b.label;
+          if (b.colorCode) {
+            const dot = document.createElement('span');
+            dot.className = 'ts-container-dot';
+            dot.style.backgroundColor = b.colorCode;
+            span.appendChild(dot);
+            span.appendChild(document.createTextNode(b.label));
+          } else {
+            span.textContent = b.label;
+          }
           badgesEl.appendChild(span);
         }
       }
@@ -1208,6 +1237,13 @@
         if (tab.pinned) {
           titleRow.appendChild(createPinIcon('ts-pin-icon'));
         }
+        if (tab.container && tab.container.colorCode) {
+          const cDot = document.createElement('span');
+          cDot.className = 'ts-container-dot';
+          cDot.style.backgroundColor = tab.container.colorCode;
+          cDot.title = tab.container.name || 'Container';
+          titleRow.appendChild(cDot);
+        }
         const titleEl = document.createElement('div');
         titleEl.className = 'ts-item-title';
         appendHighlightedText(titleEl, tab.title || 'Untitled', tokens);
@@ -1383,6 +1419,14 @@
         e.preventDefault();
         togglePinMarkedOrCurrent();
         return;
+      }
+
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyT' || e.key === 't')) {
+        if (typeof onOpenNewTab === 'function') {
+          e.preventDefault();
+          onOpenNewTab();
+          return;
+        }
       }
 
       if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'Space' || e.key === ' ')) {

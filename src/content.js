@@ -7,6 +7,8 @@
   let settings = {
     enabled: true,
     triggerKey: 'T',
+    newTabEnabled: true,
+    newTabTriggerKey: 't',
     excludedHosts: []
   };
 
@@ -24,6 +26,8 @@
           settings = {
             enabled: typeof res.enabled === 'boolean' ? res.enabled : true,
             triggerKey: typeof res.triggerKey === 'string' && res.triggerKey ? res.triggerKey : 'T',
+            newTabEnabled: typeof res.newTabEnabled === 'boolean' ? res.newTabEnabled : true,
+            newTabTriggerKey: typeof res.newTabTriggerKey === 'string' && res.newTabTriggerKey ? res.newTabTriggerKey : 't',
             excludedHosts: Array.isArray(res.excludedHosts) ? res.excludedHosts : []
           };
         }
@@ -72,17 +76,17 @@
     return false;
   }
 
-  function matchesTriggerKey(e) {
-    const trigger = settings.triggerKey || 'T';
+  function matchesKey(e, targetKey) {
+    if (!targetKey) return false;
     if (e.ctrlKey || e.metaKey || e.altKey) return false;
-    if (trigger.length === 1) {
-      const isLowerLetter = trigger >= 'a' && trigger <= 'z';
+    if (targetKey.length === 1) {
+      const isLowerLetter = targetKey >= 'a' && targetKey <= 'z';
       if (isLowerLetter && e.shiftKey) return false;
-      const isUpperLetter = trigger >= 'A' && trigger <= 'Z';
+      const isUpperLetter = targetKey >= 'A' && targetKey <= 'Z';
       if (isUpperLetter && !e.shiftKey) return false;
-      return e.key === trigger;
+      return e.key === targetKey;
     }
-    return e.key.toLowerCase() === trigger.toLowerCase();
+    return e.key.toLowerCase() === targetKey.toLowerCase();
   }
 
   function closeOverlay() {
@@ -105,18 +109,41 @@
     previousFocus = null;
   }
 
+  function mountOverlayHost() {
+    previousFocus = document.activeElement;
+    hostEl = document.createElement('div');
+    hostEl.id = HOST_ID;
+    hostEl.style.cssText = 'all: initial; position: fixed; inset: 0; z-index: 2147483647; pointer-events: auto;';
+    const shadow = hostEl.attachShadow({ mode: 'open' });
+    document.documentElement.appendChild(hostEl);
+    return shadow;
+  }
+
+  function openContainerPicker() {
+    if (hostEl || !globalThis.TabScopeContainerPicker) return;
+    if (!document.documentElement) return;
+
+    const shadow = mountOverlayHost();
+    const api = {
+      getContainers: () => browser.runtime.sendMessage({ type: 'GET_CONTAINERS' }),
+      createTabInContainer: (cookieStoreId) =>
+        browser.runtime.sendMessage({ type: 'CREATE_TAB_IN_CONTAINER', cookieStoreId })
+    };
+
+    controller = globalThis.TabScopeContainerPicker.createContainerPickerController({
+      container: shadow,
+      mode: 'overlay',
+      api,
+      externalKeyboard: true,
+      onClose: closeOverlay
+    });
+  }
+
   function openOverlay() {
     if (hostEl || !globalThis.TabScopePanel) return;
     if (!document.documentElement) return;
 
-    previousFocus = document.activeElement;
-
-    hostEl = document.createElement('div');
-    hostEl.id = HOST_ID;
-    hostEl.style.cssText = 'all: initial; position: fixed; inset: 0; z-index: 2147483647; pointer-events: auto;';
-
-    const shadow = hostEl.attachShadow({ mode: 'open' });
-    document.documentElement.appendChild(hostEl);
+    const shadow = mountOverlayHost();
 
     const api = {
       searchTabs: (query) => browser.runtime.sendMessage({ type: 'SEARCH_TABS', query }),
@@ -133,7 +160,11 @@
       mode: 'overlay',
       api,
       externalKeyboard: true,
-      onClose: closeOverlay
+      onClose: closeOverlay,
+      onOpenNewTab: () => {
+        closeOverlay();
+        openContainerPicker();
+      }
     });
   }
 
@@ -143,16 +174,23 @@
       return;
     }
     if (hostEl) return;
-    if (!settings.enabled) return;
     if (e.isComposing || e.keyCode === 229) return;
     if (e.repeat) return;
-    if (!matchesTriggerKey(e)) return;
     if (isHostExcluded()) return;
     if (isEventInEditable(e)) return;
 
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    openOverlay();
+    if (settings.enabled && matchesKey(e, settings.triggerKey || 'T')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openOverlay();
+      return;
+    }
+
+    if (settings.newTabEnabled && matchesKey(e, settings.newTabTriggerKey || 't')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openContainerPicker();
+    }
   }
 
   function onKeyPass(e) {
@@ -191,6 +229,8 @@
         settings = {
           enabled: typeof next.enabled === 'boolean' ? next.enabled : true,
           triggerKey: typeof next.triggerKey === 'string' && next.triggerKey ? next.triggerKey : 'T',
+          newTabEnabled: typeof next.newTabEnabled === 'boolean' ? next.newTabEnabled : true,
+          newTabTriggerKey: typeof next.newTabTriggerKey === 'string' && next.newTabTriggerKey ? next.newTabTriggerKey : 't',
           excludedHosts: Array.isArray(next.excludedHosts) ? next.excludedHosts : []
         };
       }

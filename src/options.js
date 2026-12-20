@@ -4,6 +4,8 @@
   const form = document.getElementById('options-form');
   const enabledInput = document.getElementById('enabled');
   const triggerKeyInput = document.getElementById('trigger-key');
+  const newTabEnabledInput = document.getElementById('new-tab-enabled');
+  const newTabTriggerKeyInput = document.getElementById('new-tab-trigger-key');
   const excludedHostsInput = document.getElementById('excluded-hosts');
   const clearCacheBtn = document.getElementById('clear-cache');
   const statusEl = document.getElementById('status');
@@ -23,6 +25,8 @@
     const data = settings && typeof settings === 'object' ? settings : {};
     enabledInput.checked = typeof data.enabled === 'boolean' ? data.enabled : true;
     triggerKeyInput.value = typeof data.triggerKey === 'string' && data.triggerKey ? data.triggerKey : 'T';
+    newTabEnabledInput.checked = typeof data.newTabEnabled === 'boolean' ? data.newTabEnabled : true;
+    newTabTriggerKeyInput.value = typeof data.newTabTriggerKey === 'string' && data.newTabTriggerKey ? data.newTabTriggerKey : 't';
     excludedHostsInput.value = Array.isArray(data.excludedHosts) ? data.excludedHosts.join('\n') : '';
   }
 
@@ -34,6 +38,7 @@
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const triggerKey = triggerKeyInput.value.trim() || 'T';
+    const newTabTriggerKey = newTabTriggerKeyInput.value.trim() || 't';
     const excludedHosts = excludedHostsInput.value
       .split(/\r?\n/)
       .map((line) => line.trim())
@@ -45,6 +50,8 @@
         settings: {
           enabled: enabledInput.checked,
           triggerKey,
+          newTabEnabled: newTabEnabledInput.checked,
+          newTabTriggerKey,
           excludedHosts
         }
       })

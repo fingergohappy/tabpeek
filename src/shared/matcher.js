@@ -134,6 +134,7 @@
       discarded: Boolean(tab.discarded),
       lastAccessed: Number(tab.lastAccessed) || 0,
       hasCachedPreview: Boolean(tab.hasCachedPreview),
+      container: tab.container || null,
       score,
       matchedIn,
       snippets,

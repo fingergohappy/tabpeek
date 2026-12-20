@@ -9,6 +9,7 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 ## Shortcuts
 
 - `T` (`Shift+T`) — open TabScope on normal web pages (single-key trigger, ignored inside inputs/editors; customizable in extension options)
+- `t` — open **New Tab in Container** picker (`j`/`k` move, `1`–`9` quick open, `l`/`Enter` open, `Esc` cancel; also works inside TabScope Normal mode)
 - `⌥T` (macOS) / `Alt+T` — open TabScope popup anywhere (including restricted Firefox pages)
 
 ### Normal Mode (default on open)
@@ -39,10 +40,11 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 
 ## Coexisting with Vimium
 
-TabScope listens in the capture phase at `document_start`, so `T` (`Shift+T`) usually wins before Vimium while leaving lowercase `t` free for Vimium's new-tab shortcut. To keep behavior completely predictable, open Vimium Options and add:
+TabScope listens in the capture phase at `document_start` and keeps Normal mode focused on a hidden `<input>` key-sink, so Vimium yields single-key shortcuts cleanly. To keep behavior completely predictable, open Vimium Options and add:
 
 ```text
 unmap T
+unmap t
 ```
 
 If you prefer a different key (or want to disable the single-key trigger on specific sites like GitHub/Gmail/Notion), open TabScope's **Options** page from `about:addons`.
