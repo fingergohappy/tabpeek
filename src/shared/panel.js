@@ -829,6 +829,9 @@
     // State
     let destroyed = false;
     let interactionMode = 'normal';
+    let internalFocusChange = false;
+    let pointerDownInside = false;
+    let pointerResetTimer = null;
     let tabs = [];
     let totalCount = 0;
     let selectedIndex = 0;
@@ -859,6 +862,45 @@
       }
     }
 
+    function withInternalFocus(fn) {
+      internalFocusChange = true;
+      try {
+        fn();
+      } finally {
+        internalFocusChange = false;
+      }
+    }
+
+    function clearPointerFlagSoon() {
+      if (pointerResetTimer) {
+        clearTimeout(pointerResetTimer);
+        pointerResetTimer = null;
+      }
+      pointerResetTimer = setTimeout(() => {
+        pointerDownInside = false;
+        pointerResetTimer = null;
+      }, 0);
+    }
+
+    function handleNormalEscape() {
+      if (destroyed) return;
+      if (markedTabIds.size > 0) {
+        clearAllMarks();
+        setTimeout(() => {
+          if (!destroyed && interactionMode === 'normal') {
+            withInternalFocus(() => keySink.focus({ preventScroll: true }));
+          }
+        }, 0);
+      } else {
+        close();
+      }
+    }
+
+    function onWindowFocus() {
+      if (destroyed || interactionMode !== 'normal') return;
+      withInternalFocus(() => keySink.focus({ preventScroll: true }));
+    }
+
     function setMode(nextMode, { selectAll = false } = {}) {
       if (destroyed) return;
       interactionMode = nextMode === 'search' ? 'search' : 'normal';
@@ -871,16 +913,18 @@
         : 'Press f to search title, URL, or page content…';
       renderHints(interactionMode);
 
-      if (isSearch) {
-        inputEl.focus();
-        if (selectAll && inputEl.value) {
-          inputEl.select();
+      withInternalFocus(() => {
+        if (isSearch) {
+          inputEl.focus();
+          if (selectAll && inputEl.value) {
+            inputEl.select();
+          }
+        } else {
+          inputEl.blur();
+          keySink.value = '';
+          keySink.focus({ preventScroll: true });
         }
-      } else {
-        inputEl.blur();
-        keySink.value = '';
-        keySink.focus({ preventScroll: true });
-      }
+      });
     }
 
     function close() {
@@ -888,6 +932,11 @@
       destroyed = true;
       if (searchTimer) clearTimeout(searchTimer);
       if (previewTimer) clearTimeout(previewTimer);
+      if (pointerResetTimer) {
+        clearTimeout(pointerResetTimer);
+        pointerResetTimer = null;
+      }
+      window.removeEventListener('focus', onWindowFocus);
       if (!externalKeyboard) {
         window.removeEventListener('keydown', onKeyDown, true);
         window.removeEventListener('keyup', stopEvent, true);
@@ -1377,11 +1426,7 @@
       // Normal (navigation) mode
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (markedTabIds.size > 0) {
-          clearAllMarks();
-        } else {
-          close();
-        }
+        handleNormalEscape();
         return;
       }
 
@@ -1459,18 +1504,48 @@
       e.stopImmediatePropagation();
     }
 
+    window.addEventListener('focus', onWindowFocus);
     if (!externalKeyboard) {
       window.addEventListener('keydown', onKeyDown, true);
       window.addEventListener('keyup', stopEvent, true);
       window.addEventListener('keypress', stopEvent, true);
     }
 
+    rootEl.addEventListener('mousedown', () => {
+      pointerDownInside = true;
+      if (pointerResetTimer) clearTimeout(pointerResetTimer);
+      pointerResetTimer = setTimeout(() => {
+        pointerDownInside = false;
+        pointerResetTimer = null;
+      }, 300);
+    }, true);
+
+    rootEl.addEventListener('mouseup', clearPointerFlagSoon, true);
+
+    // Vimium's InsertMode intercepts Escape before our keydown runs and calls blur().
+    keySink.addEventListener('blur', (e) => {
+      if (destroyed || interactionMode !== 'normal' || internalFocusChange || pointerDownInside) return;
+      if (e.relatedTarget !== null || !document.hasFocus()) return;
+      handleNormalEscape();
+    });
+
+    inputEl.addEventListener('blur', (e) => {
+      if (destroyed || interactionMode !== 'search' || internalFocusChange || pointerDownInside) return;
+      if (e.relatedTarget !== null || !document.hasFocus()) return;
+      setMode('normal');
+      setTimeout(() => {
+        if (!destroyed && interactionMode === 'normal') {
+          withInternalFocus(() => keySink.focus({ preventScroll: true }));
+        }
+      }, 0);
+    });
+
     panelEl.addEventListener('mouseup', (e) => {
       if (destroyed || interactionMode !== 'normal') return;
       if (e.target === inputEl || e.composedPath().includes(inputEl)) return;
       setTimeout(() => {
         if (!destroyed && interactionMode === 'normal') {
-          keySink.focus({ preventScroll: true });
+          withInternalFocus(() => keySink.focus({ preventScroll: true }));
         }
       }, 0);
     });
@@ -1502,15 +1577,15 @@
     // Initial load & start in Normal navigation mode (focus hidden input key-sink)
     renderHints('normal');
     performSearch('');
-    keySink.focus({ preventScroll: true });
+    withInternalFocus(() => keySink.focus({ preventScroll: true }));
     setTimeout(() => {
       if (!destroyed && interactionMode === 'normal') {
-        keySink.focus({ preventScroll: true });
+        withInternalFocus(() => keySink.focus({ preventScroll: true }));
       }
     }, 0);
 
     return {
-      focus: () => (interactionMode === 'search' ? inputEl.focus() : keySink.focus({ preventScroll: true })),
+      focus: () => withInternalFocus(() => (interactionMode === 'search' ? inputEl.focus() : keySink.focus({ preventScroll: true }))),
       handleKeyDown: onKeyDown,
       handleKeyPass: stopEvent,
       destroy: close
