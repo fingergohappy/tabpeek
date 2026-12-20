@@ -176,6 +176,17 @@ test('computeMoveOperations moves consecutive and non-consecutive marked tabs', 
   ]);
 });
 
+test('empty query always places pinned tabs at top within each window', () => {
+  const mixed = [
+    { id: 1, windowId: 10, index: 0, pinned: false, title: 'Unpinned 0', url: 'https://a.test', lastAccessed: 100 },
+    { id: 2, windowId: 10, index: 1, pinned: true, title: 'Pinned 1', url: 'https://b.test', lastAccessed: 50 },
+    { id: 3, windowId: 10, index: 2, pinned: false, title: 'Unpinned 2', url: 'https://c.test', lastAccessed: 200 },
+    { id: 4, windowId: 10, index: 0, pinned: true, title: 'Pinned 0', url: 'https://d.test', lastAccessed: 10 }
+  ];
+  const results = matcher.scoreAndFilterTabs(mixed, '', { currentWindowId: 10 });
+  assert.deepEqual(results.map((t) => t.id), [4, 2, 1, 3]);
+});
+
 test('computeMoveOperations isolates pinned/unpinned groups and separate windows', () => {
   const tabs = [
     { id: 1, windowId: 1, index: 0, pinned: true },

@@ -494,6 +494,34 @@
         })().catch(() => ({ ok: false, moved: false }));
       }
 
+      case 'TOGGLE_PIN_TABS': {
+        const ids = Array.isArray(message.tabIds)
+          ? Array.from(new Set(message.tabIds.filter((id) => Number.isInteger(id))))
+          : [];
+        if (ids.length === 0) {
+          return Promise.resolve({ ok: false });
+        }
+        return (async () => {
+          const fetched = [];
+          for (const id of ids) {
+            try {
+              const tab = await browser.tabs.get(id);
+              if (tab) fetched.push(tab);
+            } catch {
+              // Tab may have been closed.
+            }
+          }
+          if (fetched.length === 0) return { ok: false };
+
+          const nextPinned = fetched.some((t) => !t.pinned);
+          fetched.sort((a, b) => (nextPinned ? a.index - b.index : b.index - a.index));
+          for (const tab of fetched) {
+            await browser.tabs.update(tab.id, { pinned: nextPinned });
+          }
+          return { ok: true, pinned: nextPinned };
+        })().catch(() => ({ ok: false }));
+      }
+
       case 'GET_SETTINGS': {
         return getSettings();
       }

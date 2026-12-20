@@ -164,6 +164,9 @@
           if (a.windowId !== b.windowId) {
             return (Number(a.windowId) || 0) - (Number(b.windowId) || 0);
           }
+          if (a.pinned !== b.pinned) {
+            return a.pinned ? -1 : 1;
+          }
           if (a.index !== b.index) {
             return a.index - b.index;
           }

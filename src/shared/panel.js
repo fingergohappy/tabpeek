@@ -242,6 +242,33 @@
       display: inline-flex;
     }
 
+    .ts-pin-icon {
+      width: 12px;
+      height: 12px;
+      color: #fbbf24;
+      flex-shrink: 0;
+    }
+
+    .ts-pinned-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 10px 6px;
+      color: #64748b;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .ts-pinned-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(148, 163, 184, 0.22);
+    }
+
     .ts-favicon-wrap {
       width: 18px;
       height: 18px;
@@ -580,6 +607,16 @@
     );
   }
 
+  function createPinIcon(className) {
+    return createSvgIcon(
+      [
+        { tag: 'path', attrs: { d: 'M12 17v5' } },
+        { tag: 'path', attrs: { d: 'M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z' } }
+      ],
+      className
+    );
+  }
+
   function formatDisplayUrl(rawUrl) {
     if (!rawUrl) return '';
     try {
@@ -748,6 +785,7 @@
         : [
             ['j/k', 'Move'],
             ['J/K', 'Reorder'],
+            ['p', 'Pin'],
             ['l / Enter', 'Switch'],
             ['Space', 'Mark'],
             ['f', 'Search'],
@@ -1062,6 +1100,36 @@
         });
     }
 
+    function togglePinMarkedOrCurrent() {
+      if (moving || typeof api.togglePinTabs !== 'function' || tabs.length === 0) return;
+      const targetIds = markedTabIds.size > 0
+        ? tabs.filter((t) => markedTabIds.has(t.id)).map((t) => t.id)
+        : (tabs[selectedIndex] ? [tabs[selectedIndex].id] : []);
+      if (targetIds.length === 0) return;
+
+      const currentTab = tabs[selectedIndex];
+      const followTabId = currentTab && targetIds.includes(currentTab.id)
+        ? currentTab.id
+        : targetIds[0];
+
+      moving = true;
+      api
+        .togglePinTabs(targetIds)
+        .then(() => {
+          if (!destroyed) {
+            return performSearch(currentQuery, {
+              preserveSelection: true,
+              focusTabId: followTabId
+            });
+          }
+          return undefined;
+        })
+        .catch(() => {})
+        .finally(() => {
+          moving = false;
+        });
+    }
+
     function toggleMarkAndAdvance() {
       const tab = tabs[selectedIndex];
       if (!tab) return;
@@ -1137,6 +1205,9 @@
         markCheck.setAttribute('aria-hidden', 'true');
         markCheck.textContent = '✓';
         titleRow.appendChild(markCheck);
+        if (tab.pinned) {
+          titleRow.appendChild(createPinIcon('ts-pin-icon'));
+        }
         const titleEl = document.createElement('div');
         titleEl.className = 'ts-item-title';
         appendHighlightedText(titleEl, tab.title || 'Untitled', tokens);
@@ -1175,6 +1246,16 @@
 
         listPane.appendChild(row);
         rowElements.push(row);
+
+        if (!currentQuery.trim() && tab.pinned) {
+          const nextTab = tabs[index + 1];
+          if (nextTab && nextTab.windowId === tab.windowId && !nextTab.pinned) {
+            const divider = document.createElement('div');
+            divider.className = 'ts-pinned-divider';
+            divider.textContent = 'Pinned';
+            listPane.appendChild(divider);
+          }
+        }
       });
 
       const activeRow = rowElements[selectedIndex];
@@ -1295,6 +1376,12 @@
       if (isUp || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyK' || e.key === 'k'))) {
         e.preventDefault();
         updateSelectionUI(selectedIndex - 1, true);
+        return;
+      }
+
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyP' || e.key === 'p')) {
+        e.preventDefault();
+        togglePinMarkedOrCurrent();
         return;
       }
 
