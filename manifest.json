@@ -62,7 +62,6 @@
       "js": [
         "src/shared/matcher.js",
         "src/shared/container-picker.js",
-        "src/shared/bookmark-picker.js",
         "src/shared/panel.js",
         "src/content.js"
       ]

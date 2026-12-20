@@ -242,3 +242,19 @@ test('scoreAndFilterBookmarks matches title, folder, URL with AND semantics and 
   const ranked = matcher.scoreAndFilterBookmarks(bookmarks, 'cloud', 10);
   assert.deepEqual(ranked.results.map((b) => b.id), ['b2', 'b3', 'b1']);
 });
+
+test('parseDirectUrl recognizes URLs, localhost, IPv4, and domains while rejecting search queries', () => {
+  assert.equal(matcher.parseDirectUrl('https://github.com/fingergohappy/tabpeek'), 'https://github.com/fingergohappy/tabpeek');
+  assert.equal(matcher.parseDirectUrl('http://example.com/a?b=1'), 'http://example.com/a?b=1');
+  assert.equal(matcher.parseDirectUrl('about:debugging'), 'about:debugging');
+  assert.equal(matcher.parseDirectUrl('localhost:3000/api'), 'http://localhost:3000/api');
+  assert.equal(matcher.parseDirectUrl('192.168.1.10:8080/dashboard'), 'http://192.168.1.10:8080/dashboard');
+  assert.equal(matcher.parseDirectUrl('github.com/openai'), 'https://github.com/openai');
+  assert.equal(matcher.parseDirectUrl('sit.ibnk.xyz/login'), 'https://sit.ibnk.xyz/login');
+
+  assert.equal(matcher.parseDirectUrl(''), null);
+  assert.equal(matcher.parseDirectUrl('   '), null);
+  assert.equal(matcher.parseDirectUrl('work cloud'), null);
+  assert.equal(matcher.parseDirectUrl('aliyun'), null);
+  assert.equal(matcher.parseDirectUrl('阿里云控制台'), null);
+});

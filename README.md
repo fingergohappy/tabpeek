@@ -9,8 +9,7 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 ## Shortcuts
 
 - `T` (`Shift+T`) — open TabPeek on normal web pages (single-key trigger, ignored inside inputs/editors; customizable in extension options)
-- `t` — open **New Tab in Container** picker (`j`/`k` move, `f`/`/` search, `1`–`9` quick open, `l`/`Enter` open, `Esc` cancel; also works inside TabPeek Normal mode)
-- `b` — open **Bookmark Search** picker (`j`/`k` move, `f`/`/` search, `l`/`Enter` new tab in current container, `o` current tab, `t`/`c` pick Container, `Esc` dismiss; also works inside TabPeek Normal mode)
+- `t` — open unified **New Tab Launcher** (left: Containers, right: Blank / Direct URL / Bookmarks; `j`/`k` move, `h`/`Tab`/`←`/`→` switch pane, `f`/`/` search or type URL, `1`–`9` open target in container #, `l`/`Enter` open, `o` open in current tab, `Esc` cancel; also works inside TabPeek Normal mode)
 - `⌥T` (macOS) / `Alt+T` — open TabPeek popup anywhere (including restricted Firefox pages)
 
 ### Normal Mode (default on open)
@@ -46,7 +45,6 @@ TabPeek listens in the capture phase at `document_start` and keeps Normal mode f
 ```text
 unmap T
 unmap t
-unmap b
 ```
 
 If you prefer a different key (or want to disable the single-key trigger on specific sites like GitHub/Gmail/Notion), open TabPeek's **Options** page from `about:addons`.

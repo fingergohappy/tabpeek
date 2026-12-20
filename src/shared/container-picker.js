@@ -23,9 +23,9 @@
       inset: 0;
       z-index: 2147483647;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: center;
-      padding: min(8vh, 64px) 20px 24px;
+      padding: 20px;
       background: rgba(2, 6, 23, 0.62);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -38,8 +38,8 @@
     }
 
     .ts-cp-modal {
-      width: min(460px, 92vw);
-      max-height: min(680px, 84vh);
+      width: min(980px, 92vw);
+      height: min(640px, 84vh);
       display: flex;
       flex-direction: column;
       background: #0f172a;
@@ -54,15 +54,18 @@
       width: 800px;
       height: 600px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0b1220;
+      flex-direction: column;
+      background: #0f172a;
       color: #e5e7eb;
+      overflow: hidden;
     }
 
     .ts-cp-popup-root .ts-cp-modal {
-      width: 480px;
-      max-height: 540px;
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
     }
 
     .ts-cp-modal:focus,
@@ -86,57 +89,11 @@
       color: transparent;
     }
 
-    .ts-cp-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 16px 8px;
-      background: #111827;
-      flex-shrink: 0;
-    }
-
-    .ts-cp-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: #f8fafc;
-    }
-
-    .ts-cp-sub {
-      font-size: 11px;
-      color: #64748b;
-    }
-
-    .ts-cp-target {
-      padding: 6px 16px 8px;
-      background: #111827;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-      flex-shrink: 0;
-    }
-
-    .ts-cp-target-title {
-      font-size: 12px;
-      font-weight: 500;
-      color: #e2e8f0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .ts-cp-target-url {
-      font-size: 11px;
-      color: #60a5fa;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      opacity: 0.85;
-    }
-
     .ts-cp-search-bar {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 14px 10px;
+      gap: 10px;
+      padding: 12px 16px;
       background: #111827;
       border-bottom: 1px solid rgba(148, 163, 184, 0.16);
       flex-shrink: 0;
@@ -148,15 +105,15 @@
     }
 
     .ts-cp-search-icon {
-      width: 15px;
-      height: 15px;
+      width: 17px;
+      height: 17px;
       color: #60a5fa;
       flex-shrink: 0;
     }
 
     .ts-cp-mode-badge {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 9px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.06em;
       padding: 2px 6px;
@@ -181,7 +138,7 @@
       outline: none;
       background: transparent;
       color: #f9fafb;
-      font-size: 13px;
+      font-size: 15px;
       font-family: inherit;
       line-height: 1.4;
       caret-color: #60a5fa;
@@ -191,11 +148,85 @@
       color: #64748b;
     }
 
+    .ts-cp-selected-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      padding: 3px 10px;
+      max-width: 210px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+
+    .ts-cp-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+
+    .ts-cp-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .ts-cp-pane-left {
+      width: 32%;
+      min-width: 230px;
+      max-width: 290px;
+      flex-shrink: 0;
+      border-right: 1px solid rgba(148, 163, 184, 0.16);
+      background: #0d1526;
+    }
+
+    .ts-cp-pane-right {
+      flex: 1;
+      background: #0b1220;
+    }
+
+    .ts-cp-pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .ts-cp-pane.is-active .ts-cp-pane-header {
+      color: #93c5fd;
+      border-bottom-color: rgba(96, 165, 250, 0.35);
+      background: rgba(59, 130, 246, 0.06);
+    }
+
+    .ts-cp-pane-count {
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: #64748b;
+    }
+
     .ts-cp-list {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 8px;
+      padding: 6px;
       scrollbar-width: thin;
       scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
     }
@@ -203,9 +234,9 @@
     .ts-cp-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 9px;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
       cursor: pointer;
       user-select: none;
       border: 1px solid transparent;
@@ -217,19 +248,24 @@
     }
 
     .ts-cp-row.is-selected {
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .ts-cp-pane.is-active .ts-cp-row.is-selected {
       background: rgba(59, 130, 246, 0.2);
-      border-color: rgba(96, 165, 250, 0.45);
+      border-color: rgba(96, 165, 250, 0.48);
     }
 
     .ts-cp-key {
-      width: 20px;
-      height: 20px;
+      width: 19px;
+      height: 19px;
       border-radius: 5px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       color: #94a3b8;
       background: rgba(148, 163, 184, 0.12);
@@ -242,11 +278,11 @@
     }
 
     .ts-cp-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       flex-shrink: 0;
-      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.1);
     }
 
     .ts-cp-name {
@@ -260,22 +296,130 @@
       text-overflow: ellipsis;
     }
 
+    .ts-cp-current {
+      font-size: 9px;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 999px;
+      padding: 1px 6px;
+      flex-shrink: 0;
+    }
+
+    .ts-cp-target-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      border: 1px solid transparent;
+      transition: background-color 80ms ease;
+    }
+
+    .ts-cp-target-row:hover {
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    .ts-cp-target-row.is-selected {
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .ts-cp-pane.is-active .ts-cp-target-row.is-selected {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: rgba(96, 165, 250, 0.48);
+    }
+
+    .ts-cp-target-icon {
+      width: 15px;
+      height: 15px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      color: #94a3b8;
+    }
+
+    .ts-cp-target-icon.is-bookmark {
+      color: #fbbf24;
+    }
+
+    .ts-cp-target-icon.is-url {
+      color: #60a5fa;
+    }
+
+    .ts-cp-target-icon.is-blank {
+      color: #34d399;
+    }
+
+    .ts-cp-target-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ts-cp-target-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .ts-cp-target-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ts-cp-pill {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .ts-cp-pill.is-url {
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+    }
+
+    .ts-cp-pill.is-folder {
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+      font-size: 10px;
+      color: #94a3b8;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      max-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ts-cp-target-url {
+      font-size: 11px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
     mark.ts-cp-hl {
       background: rgba(250, 204, 21, 0.28);
       color: #fef08a;
       border-radius: 3px;
       padding: 0 1px;
-    }
-
-    .ts-cp-current {
-      font-size: 10px;
-      font-weight: 600;
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      border-radius: 999px;
-      padding: 1px 7px;
-      flex-shrink: 0;
     }
 
     .ts-cp-empty {
@@ -288,14 +432,21 @@
     .ts-cp-footer {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
-      padding: 9px 14px;
+      padding: 8px 14px;
       background: #111827;
       border-top: 1px solid rgba(148, 163, 184, 0.14);
       font-size: 11px;
       color: #64748b;
       flex-shrink: 0;
+    }
+
+    .ts-cp-hints {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .ts-cp-hint {
@@ -315,7 +466,7 @@
     }
   `;
 
-  function createSearchIcon() {
+  function createSvgIcon(paths, className) {
     const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('fill', 'none');
@@ -323,19 +474,69 @@
     svg.setAttribute('stroke-width', '2');
     svg.setAttribute('stroke-linecap', 'round');
     svg.setAttribute('stroke-linejoin', 'round');
-    svg.setAttribute('class', 'ts-cp-search-icon');
-
-    const circle = document.createElementNS(SVG_NS, 'circle');
-    circle.setAttribute('cx', '11');
-    circle.setAttribute('cy', '11');
-    circle.setAttribute('r', '7');
-    svg.appendChild(circle);
-
-    const path = document.createElementNS(SVG_NS, 'path');
-    path.setAttribute('d', 'M20 20l-3.5-3.5');
-    svg.appendChild(path);
-
+    svg.setAttribute('class', className);
+    for (const spec of paths) {
+      const el = document.createElementNS(SVG_NS, spec.tag);
+      for (const [k, v] of Object.entries(spec.attrs)) {
+        el.setAttribute(k, v);
+      }
+      svg.appendChild(el);
+    }
     return svg;
+  }
+
+  function createSearchIcon() {
+    return createSvgIcon(
+      [
+        { tag: 'circle', attrs: { cx: '11', cy: '11', r: '7' } },
+        { tag: 'path', attrs: { d: 'M20 20l-3.5-3.5' } }
+      ],
+      'ts-cp-search-icon'
+    );
+  }
+
+  function createBookmarkIcon() {
+    return createSvgIcon(
+      [{ tag: 'path', attrs: { d: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z' } }],
+      'ts-cp-target-icon is-bookmark'
+    );
+  }
+
+  function createLinkIcon() {
+    return createSvgIcon(
+      [
+        { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+        { tag: 'path', attrs: { d: 'M3 12h18' } },
+        { tag: 'path', attrs: { d: 'M12 3a14 14 0 0 1 0 18' } },
+        { tag: 'path', attrs: { d: 'M12 3a14 14 0 0 0 0 18' } }
+      ],
+      'ts-cp-target-icon is-url'
+    );
+  }
+
+  function createPlusIcon() {
+    return createSvgIcon(
+      [
+        { tag: 'path', attrs: { d: 'M12 5v14' } },
+        { tag: 'path', attrs: { d: 'M5 12h14' } }
+      ],
+      'ts-cp-target-icon is-blank'
+    );
+  }
+
+  function formatDisplayUrl(rawUrl) {
+    if (!rawUrl) return '';
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        const host = parsed.hostname.replace(/^www\./, '');
+        const path = parsed.pathname === '/' ? '' : parsed.pathname;
+        return `${host}${path}${parsed.search}`;
+      }
+      return rawUrl;
+    } catch {
+      return rawUrl;
+    }
   }
 
   function appendHighlightedText(container, text, tokens) {
@@ -365,8 +566,6 @@
   function createContainerPickerController({
     container,
     mode = 'overlay',
-    targetUrl = '',
-    targetTitle = '',
     onClose,
     onPicked,
     api,
@@ -398,32 +597,7 @@
     });
     modalEl.appendChild(keySink);
 
-    const headerEl = document.createElement('div');
-    headerEl.className = 'ts-cp-header';
-    const titleEl = document.createElement('span');
-    titleEl.className = 'ts-cp-title';
-    titleEl.textContent = targetUrl ? 'Open in Container' : 'New Tab in Container';
-    const subEl = document.createElement('span');
-    subEl.className = 'ts-cp-sub';
-    subEl.textContent = 'Loading…';
-    headerEl.appendChild(titleEl);
-    headerEl.appendChild(subEl);
-    modalEl.appendChild(headerEl);
-
-    if (targetUrl) {
-      const targetBar = document.createElement('div');
-      targetBar.className = 'ts-cp-target';
-      const targetTitleEl = document.createElement('div');
-      targetTitleEl.className = 'ts-cp-target-title';
-      targetTitleEl.textContent = targetTitle || targetUrl;
-      const targetUrlEl = document.createElement('div');
-      targetUrlEl.className = 'ts-cp-target-url';
-      targetUrlEl.textContent = targetUrl;
-      targetBar.appendChild(targetTitleEl);
-      targetBar.appendChild(targetUrlEl);
-      modalEl.appendChild(targetBar);
-    }
-
+    // Top search bar
     const searchBar = document.createElement('div');
     searchBar.className = 'ts-cp-search-bar';
     searchBar.appendChild(createSearchIcon());
@@ -436,15 +610,55 @@
     const inputEl = document.createElement('input');
     inputEl.type = 'text';
     inputEl.className = 'ts-cp-input';
-    inputEl.placeholder = 'Press f to filter containers…';
+    inputEl.placeholder = 'Press f to search containers/bookmarks or enter URL…';
     inputEl.setAttribute('autocomplete', 'off');
     inputEl.setAttribute('spellcheck', 'false');
     searchBar.appendChild(inputEl);
+
+    const selectedPill = document.createElement('span');
+    selectedPill.className = 'ts-cp-selected-pill';
+    searchBar.appendChild(selectedPill);
     modalEl.appendChild(searchBar);
 
-    const listEl = document.createElement('div');
-    listEl.className = 'ts-cp-list';
-    modalEl.appendChild(listEl);
+    // Two-column body
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'ts-cp-body';
+
+    // Left pane: Containers
+    const leftPane = document.createElement('div');
+    leftPane.className = 'ts-cp-pane ts-cp-pane-left is-active';
+    const leftHeader = document.createElement('div');
+    leftHeader.className = 'ts-cp-pane-header';
+    const leftTitle = document.createElement('span');
+    leftTitle.textContent = 'Containers';
+    const leftCount = document.createElement('span');
+    leftCount.className = 'ts-cp-pane-count';
+    leftHeader.appendChild(leftTitle);
+    leftHeader.appendChild(leftCount);
+    const containerListEl = document.createElement('div');
+    containerListEl.className = 'ts-cp-list';
+    leftPane.appendChild(leftHeader);
+    leftPane.appendChild(containerListEl);
+
+    // Right pane: Destinations (Blank / Direct URL / Bookmarks)
+    const rightPane = document.createElement('div');
+    rightPane.className = 'ts-cp-pane ts-cp-pane-right';
+    const rightHeader = document.createElement('div');
+    rightHeader.className = 'ts-cp-pane-header';
+    const rightTitle = document.createElement('span');
+    rightTitle.textContent = 'Destination';
+    const rightCount = document.createElement('span');
+    rightCount.className = 'ts-cp-pane-count';
+    rightHeader.appendChild(rightTitle);
+    rightHeader.appendChild(rightCount);
+    const targetListEl = document.createElement('div');
+    targetListEl.className = 'ts-cp-list';
+    rightPane.appendChild(rightHeader);
+    rightPane.appendChild(targetListEl);
+
+    bodyEl.appendChild(leftPane);
+    bodyEl.appendChild(rightPane);
+    modalEl.appendChild(bodyEl);
 
     const isMac = /mac/i.test(
       (navigator.userAgentData && navigator.userAgentData.platform) ||
@@ -455,19 +669,26 @@
 
     const footerEl = document.createElement('div');
     footerEl.className = 'ts-cp-footer';
+    const hintsEl = document.createElement('div');
+    hintsEl.className = 'ts-cp-hints';
+    footerEl.appendChild(hintsEl);
+    modalEl.appendChild(footerEl);
 
     function renderHints(modeName) {
-      footerEl.textContent = '';
+      hintsEl.textContent = '';
       const hintSpecs = modeName === 'search'
         ? [
             ['Enter / Esc', 'Navigate'],
-            [isMac ? '↑↓ ⌃N⌃P' : '↑↓ Ctrl+N/P', 'Move']
+            [isMac ? '↑↓ ⌃N⌃P' : '↑↓ Ctrl+N/P', 'Move'],
+            ['Tab', 'Switch pane']
           ]
         : [
             ['j/k', 'Move'],
-            ['f', 'Search'],
-            ['1-9', 'Quick'],
+            ['h/Tab/←→', 'Pane'],
+            ['1-9', 'Open in #'],
             ['l / Enter', 'Open'],
+            ['o', 'Current tab'],
+            ['f', 'Search / URL'],
             ['Esc', 'Cancel']
           ];
       for (const [keyText, label] of hintSpecs) {
@@ -480,37 +701,37 @@
         text.textContent = label;
         hint.appendChild(kbd);
         hint.appendChild(text);
-        footerEl.appendChild(hint);
+        hintsEl.appendChild(hint);
       }
     }
 
-    modalEl.appendChild(footerEl);
-
+    // State
     let destroyed = false;
     let interactionMode = 'normal';
+    let activePane = 'containers';
     let internalFocusChange = false;
     let pointerDownInside = false;
     let pointerResetTimer = null;
-    let containersSupported = true;
-    let allItems = [];
-    let filteredItems = [];
-    let currentQuery = '';
-    let currentCookieStoreId = 'firefox-default';
-    let selectedIndex = 0;
     let opening = false;
+
+    let containersSupported = true;
+    let allContainers = [];
+    let visibleContainers = [];
+    let containerIndex = 0;
+    let currentCookieStoreId = 'firefox-default';
+
+    let targets = [];
+    let targetIndex = 0;
+    let bookmarkMatchedCount = 0;
+    let bookmarkTotalCount = 0;
+    let currentQuery = '';
+    let searchSeq = 0;
+    let searchTimer = null;
+
     let lastPointerX = null;
     let lastPointerY = null;
-    const rowElements = [];
-
-    function updateSubLabel() {
-      if (!containersSupported) {
-        subEl.textContent = 'Containers disabled in Firefox';
-        return;
-      }
-      subEl.textContent = currentQuery.trim()
-        ? `${filteredItems.length} / ${allItems.length}`
-        : `${allItems.length} options`;
-    }
+    const containerRowEls = [];
+    const targetRowEls = [];
 
     function withInternalFocus(fn) {
       internalFocusChange = true;
@@ -537,6 +758,27 @@
       withInternalFocus(() => keySink.focus({ preventScroll: true }));
     }
 
+    function setActivePane(pane) {
+      activePane = pane === 'targets' ? 'targets' : 'containers';
+      leftPane.classList.toggle('is-active', activePane === 'containers');
+      rightPane.classList.toggle('is-active', activePane === 'targets');
+    }
+
+    function updateSelectedPill() {
+      selectedPill.textContent = '';
+      const chosen = visibleContainers[containerIndex] || allContainers[0];
+      if (!chosen) return;
+      const dot = document.createElement('span');
+      dot.className = 'ts-cp-dot';
+      dot.style.backgroundColor = chosen.colorCode || '#94a3b8';
+      const label = document.createElement('span');
+      label.textContent = chosen.name || chosen.cookieStoreId;
+      label.style.overflow = 'hidden';
+      label.style.textOverflow = 'ellipsis';
+      selectedPill.appendChild(dot);
+      selectedPill.appendChild(label);
+    }
+
     function setMode(nextMode, { selectAll = false } = {}) {
       if (destroyed) return;
       interactionMode = nextMode === 'search' ? 'search' : 'normal';
@@ -545,8 +787,8 @@
       modeBadge.classList.toggle('is-search', isSearch);
       modeBadge.textContent = isSearch ? 'SEARCH' : 'NORMAL';
       inputEl.placeholder = isSearch
-        ? 'Type container name… (Enter / Esc to navigate)'
-        : 'Press f to filter containers…';
+        ? 'Search containers/bookmarks or type URL… (Enter / Esc to navigate)'
+        : 'Press f to search containers/bookmarks or enter URL…';
       renderHints(interactionMode);
 
       withInternalFocus(() => {
@@ -566,6 +808,7 @@
     function close() {
       if (destroyed) return;
       destroyed = true;
+      if (searchTimer) clearTimeout(searchTimer);
       if (pointerResetTimer) {
         clearTimeout(pointerResetTimer);
         pointerResetTimer = null;
@@ -579,70 +822,81 @@
       if (typeof onClose === 'function') onClose();
     }
 
-    function updateSelection(newIndex, scrollIntoView = true) {
-      if (filteredItems.length === 0) return;
-      const clamped = ((newIndex % filteredItems.length) + filteredItems.length) % filteredItems.length;
-      const prevEl = rowElements[selectedIndex];
+    function updateContainerSelection(newIndex, scrollIntoView = true) {
+      if (visibleContainers.length === 0) return;
+      const clamped = ((newIndex % visibleContainers.length) + visibleContainers.length) % visibleContainers.length;
+      const prevEl = containerRowEls[containerIndex];
       if (prevEl) prevEl.classList.remove('is-selected');
-      selectedIndex = clamped;
-      const nextEl = rowElements[selectedIndex];
+      containerIndex = clamped;
+      const nextEl = containerRowEls[containerIndex];
+      if (nextEl) {
+        nextEl.classList.add('is-selected');
+        if (scrollIntoView) nextEl.scrollIntoView({ block: 'nearest' });
+      }
+      updateSelectedPill();
+    }
+
+    function updateTargetSelection(newIndex, scrollIntoView = true) {
+      if (targets.length === 0) return;
+      const clamped = ((newIndex % targets.length) + targets.length) % targets.length;
+      const prevEl = targetRowEls[targetIndex];
+      if (prevEl) prevEl.classList.remove('is-selected');
+      targetIndex = clamped;
+      const nextEl = targetRowEls[targetIndex];
       if (nextEl) {
         nextEl.classList.add('is-selected');
         if (scrollIntoView) nextEl.scrollIntoView({ block: 'nearest' });
       }
     }
 
-    function openSelected(item) {
-      if (!item || opening) return;
+    function launch(containerItem, targetItem) {
+      if (opening) return;
+      const chosenContainer = containerItem || visibleContainers[containerIndex] || { cookieStoreId: 'firefox-default' };
+      const chosenTarget = targetItem || targets[targetIndex] || { type: 'blank', url: '' };
       opening = true;
       api
-        .createTabInContainer(item.cookieStoreId, targetUrl)
+        .createTabInContainer(chosenContainer.cookieStoreId, chosenTarget.url || '')
         .finally(() => {
           if (typeof onPicked === 'function') {
-            onPicked(item);
+            onPicked(chosenContainer, chosenTarget);
           } else {
             close();
           }
         });
     }
 
-    function applyFilter(query) {
-      currentQuery = query;
-      const tokens = matcher
-        ? matcher.tokenizeQuery(query)
-        : query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-
-      if (tokens.length === 0) {
-        filteredItems = allItems.slice();
-      } else {
-        filteredItems = allItems.filter((item) => {
-          const nameLower = String(item.name || item.cookieStoreId || '').toLowerCase();
-          return tokens.every((token) => nameLower.includes(token));
-        });
-      }
-      selectedIndex = 0;
-      updateSubLabel();
-      renderList(tokens);
+    function openInCurrentTab(targetItem) {
+      if (opening || !targetItem || !targetItem.url) return;
+      if (typeof api.openBookmark !== 'function') return;
+      opening = true;
+      api.openBookmark(targetItem.url, 'current').finally(() => close());
     }
 
-    function renderList(tokens = []) {
-      listEl.textContent = '';
-      rowElements.length = 0;
+    function renderContainers(tokens, filteredMatched) {
+      containerListEl.textContent = '';
+      containerRowEls.length = 0;
 
-      if (filteredItems.length === 0) {
+      if (!containersSupported) {
+        leftCount.textContent = 'Disabled';
+      } else if (filteredMatched && currentQuery.trim()) {
+        leftCount.textContent = `${visibleContainers.length} / ${allContainers.length}`;
+      } else {
+        leftCount.textContent = String(visibleContainers.length);
+      }
+
+      if (visibleContainers.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'ts-cp-empty';
-        empty.textContent = currentQuery.trim()
-          ? `No containers match "${currentQuery.trim()}"`
-          : 'No containers available';
-        listEl.appendChild(empty);
+        empty.textContent = 'No containers';
+        containerListEl.appendChild(empty);
+        updateSelectedPill();
         return;
       }
 
-      filteredItems.forEach((item, index) => {
+      visibleContainers.forEach((item, index) => {
         const row = document.createElement('div');
         row.className = 'ts-cp-row';
-        if (index === selectedIndex) row.classList.add('is-selected');
+        if (index === containerIndex) row.classList.add('is-selected');
 
         const keyBadge = document.createElement('span');
         keyBadge.className = index < 9 ? 'ts-cp-key' : 'ts-cp-key is-empty';
@@ -656,7 +910,7 @@
 
         const nameEl = document.createElement('span');
         nameEl.className = 'ts-cp-name';
-        appendHighlightedText(nameEl, item.name || item.cookieStoreId, tokens);
+        appendHighlightedText(nameEl, item.name || item.cookieStoreId, filteredMatched ? tokens : []);
         row.appendChild(nameEl);
 
         if (item.cookieStoreId === currentCookieStoreId) {
@@ -670,16 +924,185 @@
           if (e.clientX === lastPointerX && e.clientY === lastPointerY) return;
           lastPointerX = e.clientX;
           lastPointerY = e.clientY;
-          if (selectedIndex !== index) {
-            updateSelection(index, false);
+          setActivePane('containers');
+          if (containerIndex !== index) {
+            updateContainerSelection(index, false);
           }
         });
 
-        row.addEventListener('click', () => openSelected(item));
+        row.addEventListener('click', () => {
+          updateContainerSelection(index, false);
+          launch(item, targets[targetIndex]);
+        });
 
-        listEl.appendChild(row);
-        rowElements.push(row);
+        containerListEl.appendChild(row);
+        containerRowEls.push(row);
       });
+
+      updateSelectedPill();
+    }
+
+    function renderTargets(tokens) {
+      targetListEl.textContent = '';
+      targetRowEls.length = 0;
+
+      rightCount.textContent = currentQuery.trim()
+        ? `${bookmarkMatchedCount} bookmarks`
+        : `${bookmarkTotalCount} bookmarks`;
+
+      targets.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'ts-cp-target-row';
+        if (index === targetIndex) row.classList.add('is-selected');
+
+        if (item.type === 'url') {
+          row.appendChild(createLinkIcon());
+        } else if (item.type === 'blank') {
+          row.appendChild(createPlusIcon());
+        } else {
+          row.appendChild(createBookmarkIcon());
+        }
+
+        const main = document.createElement('div');
+        main.className = 'ts-cp-target-main';
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'ts-cp-target-title-row';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'ts-cp-target-title';
+        if (item.type === 'bookmark') {
+          appendHighlightedText(titleEl, item.title || item.url || 'Untitled', tokens);
+        } else {
+          titleEl.textContent = item.title;
+        }
+        titleRow.appendChild(titleEl);
+
+        if (item.type === 'url') {
+          const pill = document.createElement('span');
+          pill.className = 'ts-cp-pill is-url';
+          pill.textContent = 'URL';
+          titleRow.appendChild(pill);
+        } else if (item.type === 'bookmark' && item.folder) {
+          const pill = document.createElement('span');
+          pill.className = 'ts-cp-pill is-folder';
+          pill.title = item.folder;
+          appendHighlightedText(pill, item.folder, tokens);
+          titleRow.appendChild(pill);
+        }
+
+        main.appendChild(titleRow);
+
+        if (item.url) {
+          const urlEl = document.createElement('div');
+          urlEl.className = 'ts-cp-target-url';
+          if (item.type === 'bookmark') {
+            appendHighlightedText(urlEl, formatDisplayUrl(item.url), tokens);
+          } else {
+            urlEl.textContent = item.url;
+          }
+          main.appendChild(urlEl);
+        }
+
+        row.appendChild(main);
+
+        row.addEventListener('mousemove', (e) => {
+          if (e.clientX === lastPointerX && e.clientY === lastPointerY) return;
+          lastPointerX = e.clientX;
+          lastPointerY = e.clientY;
+          setActivePane('targets');
+          if (targetIndex !== index) {
+            updateTargetSelection(index, false);
+          }
+        });
+
+        row.addEventListener('click', () => {
+          updateTargetSelection(index, false);
+          launch(visibleContainers[containerIndex], item);
+        });
+
+        targetListEl.appendChild(row);
+        targetRowEls.push(row);
+      });
+    }
+
+    function applyFilterAndSearch(query, { isInitial = false } = {}) {
+      currentQuery = query;
+      const trimmed = query.trim();
+      const tokens = matcher
+        ? matcher.tokenizeQuery(query)
+        : trimmed.toLowerCase().split(/\s+/).filter(Boolean);
+
+      // Smart container filter: keep all containers visible if query matches none
+      let filteredMatched = false;
+      if (tokens.length === 0) {
+        visibleContainers = allContainers.slice();
+      } else {
+        const matches = allContainers.filter((item) => {
+          const nameLower = String(item.name || item.cookieStoreId || '').toLowerCase();
+          return tokens.every((token) => nameLower.includes(token));
+        });
+        if (matches.length > 0) {
+          visibleContainers = matches;
+          filteredMatched = true;
+        } else {
+          visibleContainers = allContainers.slice();
+        }
+      }
+      containerIndex = 0;
+      renderContainers(tokens, filteredMatched);
+
+      const directUrl = matcher && typeof matcher.parseDirectUrl === 'function'
+        ? matcher.parseDirectUrl(trimmed)
+        : null;
+
+      const seq = ++searchSeq;
+      const bookmarksPromise = typeof api.searchBookmarks === 'function'
+        ? api.searchBookmarks(query).catch(() => ({ totalCount: 0, matchedCount: 0, results: [] }))
+        : Promise.resolve({ totalCount: 0, matchedCount: 0, results: [] });
+
+      bookmarksPromise.then((res) => {
+        if (destroyed || seq !== searchSeq) return;
+        const bmList = Array.isArray(res && res.results) ? res.results : [];
+        bookmarkTotalCount = typeof (res && res.totalCount) === 'number' ? res.totalCount : bmList.length;
+        bookmarkMatchedCount = typeof (res && res.matchedCount) === 'number' ? res.matchedCount : bmList.length;
+
+        const nextTargets = [];
+        if (directUrl) {
+          nextTargets.push({ type: 'url', title: `Open ${directUrl}`, url: directUrl });
+        } else if (!trimmed || bmList.length === 0) {
+          nextTargets.push({ type: 'blank', title: 'New Blank Tab', url: '' });
+        }
+
+        for (const bm of bmList) {
+          nextTargets.push({
+            type: 'bookmark',
+            title: bm.title || bm.url || 'Untitled',
+            url: bm.url,
+            folder: bm.folder || ''
+          });
+        }
+
+        targets = nextTargets;
+        targetIndex = 0;
+        renderTargets(tokens);
+
+        if (!isInitial && trimmed) {
+          if (directUrl || (!filteredMatched && bmList.length > 0)) {
+            setActivePane('targets');
+          } else if (filteredMatched) {
+            setActivePane('containers');
+          }
+        }
+      });
+    }
+
+    function moveInActivePane(delta) {
+      if (activePane === 'targets') {
+        updateTargetSelection(targetIndex + delta, true);
+      } else {
+        updateContainerSelection(containerIndex + delta, true);
+      }
     }
 
     function onKeyDown(e) {
@@ -690,13 +1113,11 @@
 
       const isDown =
         e.key === 'ArrowDown' ||
-        (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyN' || e.key.toLowerCase() === 'n')) ||
-        (e.key === 'Tab' && !e.shiftKey);
+        (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyN' || e.key.toLowerCase() === 'n'));
 
       const isUp =
         e.key === 'ArrowUp' ||
-        (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyP' || e.key.toLowerCase() === 'p')) ||
-        (e.key === 'Tab' && e.shiftKey);
+        (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyP' || e.key.toLowerCase() === 'p'));
 
       const isEnter = e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey;
 
@@ -706,14 +1127,19 @@
           setMode('normal');
           return;
         }
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          setActivePane(activePane === 'containers' ? 'targets' : 'containers');
+          return;
+        }
         if (isDown) {
           e.preventDefault();
-          updateSelection(selectedIndex + 1, true);
+          moveInActivePane(1);
           return;
         }
         if (isUp) {
           e.preventDefault();
-          updateSelection(selectedIndex - 1, true);
+          moveInActivePane(-1);
           return;
         }
         return;
@@ -732,28 +1158,60 @@
         return;
       }
 
+      if (e.key === 'Tab' || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyH' || e.key === 'h'))) {
+        e.preventDefault();
+        setActivePane(activePane === 'containers' ? 'targets' : 'containers');
+        return;
+      }
+
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setActivePane('containers');
+        return;
+      }
+
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'ArrowRight') {
+        e.preventDefault();
+        setActivePane('targets');
+        return;
+      }
+
       if (isDown || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyJ' || e.key === 'j'))) {
         e.preventDefault();
-        updateSelection(selectedIndex + 1, true);
+        moveInActivePane(1);
         return;
       }
 
       if (isUp || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyK' || e.key === 'k'))) {
         e.preventDefault();
-        updateSelection(selectedIndex - 1, true);
+        moveInActivePane(-1);
         return;
       }
 
       if (isEnter || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyL' || e.key === 'l'))) {
         e.preventDefault();
-        if (filteredItems[selectedIndex]) openSelected(filteredItems[selectedIndex]);
+        launch(visibleContainers[containerIndex], targets[targetIndex]);
+        return;
+      }
+
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyO' || e.key === 'o')) {
+        const cur = targets[targetIndex];
+        if (cur && cur.url) {
+          e.preventDefault();
+          openInCurrentTab(cur);
+        } else {
+          e.preventDefault();
+        }
         return;
       }
 
       if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.key >= '1' && e.key <= '9') {
         e.preventDefault();
-        const target = filteredItems[Number(e.key) - 1];
-        if (target) openSelected(target);
+        const chosen = visibleContainers[Number(e.key) - 1];
+        if (chosen) {
+          updateContainerSelection(Number(e.key) - 1, false);
+          launch(chosen, targets[targetIndex]);
+        }
         return;
       }
 
@@ -810,7 +1268,12 @@
     });
 
     inputEl.addEventListener('input', () => {
-      applyFilter(inputEl.value);
+      if (searchTimer) clearTimeout(searchTimer);
+      const val = inputEl.value;
+      searchTimer = setTimeout(() => {
+        searchTimer = null;
+        applyFilterAndSearch(val, { isInitial: false });
+      }, 30);
     });
 
     modalEl.addEventListener('mouseup', (e) => {
@@ -838,15 +1301,15 @@
       .getContainers()
       .then((res) => {
         if (destroyed) return;
-        allItems = Array.isArray(res && res.items) ? res.items : [];
+        allContainers = Array.isArray(res && res.items) ? res.items : [];
         currentCookieStoreId = (res && res.currentCookieStoreId) || 'firefox-default';
         containersSupported = Boolean(!res || res.supported !== false);
-        applyFilter(currentQuery);
+        applyFilterAndSearch(currentQuery, { isInitial: true });
       })
       .catch(() => {
         if (destroyed) return;
-        subEl.textContent = 'Failed to load';
-        renderList([]);
+        leftCount.textContent = 'Error';
+        applyFilterAndSearch(currentQuery, { isInitial: true });
       });
 
     withInternalFocus(() => keySink.focus({ preventScroll: true }));

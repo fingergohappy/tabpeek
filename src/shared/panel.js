@@ -670,7 +670,7 @@
     }
   }
 
-  function createPanelController({ container, mode = 'overlay', onClose, onOpenNewTab, onOpenBookmarks, api, externalKeyboard = false }) {
+  function createPanelController({ container, mode = 'overlay', onClose, onOpenNewTab, api, externalKeyboard = false }) {
     const styleEl = document.createElement('style');
     styleEl.textContent = PANEL_CSS;
     container.appendChild(styleEl);
@@ -1470,14 +1470,6 @@
         if (typeof onOpenNewTab === 'function') {
           e.preventDefault();
           onOpenNewTab();
-          return;
-        }
-      }
-
-      if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyB' || e.key === 'b')) {
-        if (typeof onOpenBookmarks === 'function') {
-          e.preventDefault();
-          onOpenBookmarks();
           return;
         }
       }

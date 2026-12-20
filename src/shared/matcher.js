@@ -380,6 +380,47 @@
     };
   }
 
+  function parseDirectUrl(rawInput) {
+    if (typeof rawInput !== 'string') return null;
+    const trimmed = rawInput.trim();
+    if (!trimmed || /\s/.test(trimmed)) return null;
+
+    if (/^(https?|file):\/\//i.test(trimmed) || /^about:[a-z0-9:_-]+/i.test(trimmed)) {
+      if (/^about:/i.test(trimmed)) return trimmed;
+      try {
+        return new URL(trimmed).href;
+      } catch {
+        return null;
+      }
+    }
+
+    if (/^localhost(:\d{1,5})?(\/.*)?$/i.test(trimmed)) {
+      try {
+        return new URL(`http://${trimmed}`).href;
+      } catch {
+        return null;
+      }
+    }
+
+    if (/^\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?(\/.*)?$/.test(trimmed)) {
+      try {
+        return new URL(`http://${trimmed}`).href;
+      } catch {
+        return null;
+      }
+    }
+
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(:\d{1,5})?(\/.*)?$/i.test(trimmed)) {
+      try {
+        return new URL(`https://${trimmed}`).href;
+      } catch {
+        return null;
+      }
+    }
+
+    return null;
+  }
+
   const api = {
     MAX_CONTENT_CHARS,
     normalizeText,
@@ -388,6 +429,7 @@
     extractSnippets,
     scoreAndFilterTabs,
     scoreAndFilterBookmarks,
+    parseDirectUrl,
     computeMoveOperations
   };
 

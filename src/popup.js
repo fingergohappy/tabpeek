@@ -19,14 +19,11 @@
 
   const pickerApi = {
     getContainers: () => browser.runtime.sendMessage({ type: 'GET_CONTAINERS' }),
-    createTabInContainer: (cookieStoreId, url) =>
-      browser.runtime.sendMessage({ type: 'CREATE_TAB_IN_CONTAINER', cookieStoreId, url })
-  };
-
-  const bookmarkApi = {
     searchBookmarks: (query) => browser.runtime.sendMessage({ type: 'SEARCH_BOOKMARKS', query }),
     openBookmark: (url, openMode) =>
-      browser.runtime.sendMessage({ type: 'OPEN_BOOKMARK', url, mode: openMode })
+      browser.runtime.sendMessage({ type: 'OPEN_BOOKMARK', url, mode: openMode }),
+    createTabInContainer: (cookieStoreId, url) =>
+      browser.runtime.sendMessage({ type: 'CREATE_TAB_IN_CONTAINER', cookieStoreId, url })
   };
 
   function destroyActive() {
@@ -38,40 +35,15 @@
     shadow.textContent = '';
   }
 
-  function showPicker({ targetUrl = '', targetTitle = '', onCancelReturn = null } = {}) {
+  function showPicker() {
     if (!globalThis.TabPeekContainerPicker) return;
     destroyActive();
     activeController = globalThis.TabPeekContainerPicker.createContainerPickerController({
       container: shadow,
       mode: 'popup',
-      targetUrl,
-      targetTitle,
       api: pickerApi,
-      onClose: () => {
-        if (typeof onCancelReturn === 'function') {
-          onCancelReturn();
-        } else {
-          showPanel();
-        }
-      },
+      onClose: () => showPanel(),
       onPicked: () => window.close()
-    });
-  }
-
-  function showBookmarks() {
-    if (!globalThis.TabPeekBookmarkPicker) return;
-    destroyActive();
-    activeController = globalThis.TabPeekBookmarkPicker.createBookmarkPickerController({
-      container: shadow,
-      mode: 'popup',
-      api: bookmarkApi,
-      onClose: () => window.close(),
-      onPickContainer: (bm) =>
-        showPicker({
-          targetUrl: bm.url,
-          targetTitle: bm.title,
-          onCancelReturn: () => showBookmarks()
-        })
     });
   }
 
@@ -82,8 +54,7 @@
       mode: 'popup',
       api: panelApi,
       onClose: () => window.close(),
-      onOpenNewTab: () => showPicker(),
-      onOpenBookmarks: () => showBookmarks()
+      onOpenNewTab: () => showPicker()
     });
   }
 

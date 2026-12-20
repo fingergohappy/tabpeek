@@ -10,8 +10,6 @@
     triggerKey: 'T',
     newTabEnabled: true,
     newTabTriggerKey: 't',
-    bookmarksEnabled: true,
-    bookmarksTriggerKey: 'b',
     excludedHosts: []
   };
 
@@ -103,9 +101,6 @@
     const newTabEnabled = typeof src.newTabEnabled === 'boolean' ? src.newTabEnabled : DEFAULT_SETTINGS.newTabEnabled;
     let newTabTriggerKey = typeof src.newTabTriggerKey === 'string' ? src.newTabTriggerKey.trim() : DEFAULT_SETTINGS.newTabTriggerKey;
     if (!newTabTriggerKey) newTabTriggerKey = DEFAULT_SETTINGS.newTabTriggerKey;
-    const bookmarksEnabled = typeof src.bookmarksEnabled === 'boolean' ? src.bookmarksEnabled : DEFAULT_SETTINGS.bookmarksEnabled;
-    let bookmarksTriggerKey = typeof src.bookmarksTriggerKey === 'string' ? src.bookmarksTriggerKey.trim() : DEFAULT_SETTINGS.bookmarksTriggerKey;
-    if (!bookmarksTriggerKey) bookmarksTriggerKey = DEFAULT_SETTINGS.bookmarksTriggerKey;
     const excludedHosts = Array.isArray(src.excludedHosts)
       ? Array.from(
           new Set(
@@ -115,7 +110,7 @@
           )
         )
       : [];
-    return { enabled, triggerKey, newTabEnabled, newTabTriggerKey, bookmarksEnabled, bookmarksTriggerKey, excludedHosts };
+    return { enabled, triggerKey, newTabEnabled, newTabTriggerKey, excludedHosts };
   }
 
   function flattenBookmarkTree(nodes, folderParts = [], out = []) {

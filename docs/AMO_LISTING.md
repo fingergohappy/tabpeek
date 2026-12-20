@@ -50,8 +50,7 @@ Key Features
   - l / Enter — switch to the selected tab (works across windows)
   - f / / — enter SEARCH mode (Enter / Esc returns to NORMAL mode)
   - Esc — clear all marks first, or dismiss panel
-• Container Picker (lowercase t): Open a new tab in any Firefox Container (or Default) with quick keys 1–9, j/k, l/Enter, and f search.
-• Bookmark Search (lowercase b): Filter bookmarks by title, URL, and folder path—press Enter/l for a new tab in the current container, o for the current tab, or t/c to choose any Firefox Container.
+• Unified New Tab Launcher (lowercase t): One two-column launcher combining Firefox Containers, direct URL entry, and Bookmark Search. Filter containers/bookmarks or type any URL (f or /), switch panes with Tab/h/←→, open in any container with 1–9 or Enter/l, or press o for the current tab.
 • Restricted page fallback: Press Alt+T (Option+T on macOS) or click the toolbar icon to open TabPeek on about:newtab, about:config, and add-on pages.
 • Clean & isolated: Shadow DOM UI prevents style bleed from host pages. Zero external dependencies, zero analytics, zero network requests.
 
@@ -59,7 +58,6 @@ Coexisting with Vimium
 Add the following to Vimium Options:
   unmap T
   unmap t
-  unmap b
 
 Privacy
 100% local. TabPeek caches normalized page text only in ephemeral browser.storage.session memory and tab thumbnails in RAM for the current session. Nothing is ever sent to any server.
@@ -129,7 +127,7 @@ Thank you for reviewing TabPeek!
    - `scripting`: Used only in `backfillUnindexedTabs()` to read `document.body.innerText` from tabs that were already open before the extension started/loaded.
    - `storage`: Stores user preferences in `storage.local` and ephemeral content search index in `storage.session`.
    - `contextualIdentities` & `cookies`: Required together in Firefox to list the user's Containers and create new tabs inside a chosen `cookieStoreId` via `browser.tabs.create()`. TabPeek never reads, modifies, or transmits any cookie values.
-   - `bookmarks`: Reads the user's bookmarks locally via `browser.bookmarks.getTree()` solely for the `b` Bookmark Search picker so bookmarks can be opened directly in any Firefox Container.
+   - `bookmarks`: Reads the user's bookmarks locally via `browser.bookmarks.getTree()` solely for the unified `t` New Tab Launcher so bookmarks can be searched and opened directly in any Firefox Container.
 
 3. Data collection & network:
    Zero network requests. `data_collection_permissions.required` is set to `["none"]`.
