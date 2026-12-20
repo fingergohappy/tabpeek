@@ -334,6 +334,7 @@
       return {
         id: tab.id,
         windowId: tab.windowId,
+        index: Number.isInteger(tab.index) ? tab.index : 0,
         title: tab.title || tab.url || 'Untitled',
         url: tab.url || '',
         favIconUrl: tab.favIconUrl || '',
@@ -347,15 +348,16 @@
       };
     });
 
-    const results = matcher.scoreAndFilterTabs(enriched, query || '');
     const activeTab = tabs.find((t) => t.id === senderTabId) || tabs.find((t) => t.active);
+    const currentWindowId = activeTab ? activeTab.windowId : null;
+    const results = matcher.scoreAndFilterTabs(enriched, query || '', { currentWindowId });
 
     return {
       totalCount: tabs.length,
       indexedCount: contentIndex.size,
       backfilling,
       currentTabId: activeTab ? activeTab.id : null,
-      currentWindowId: activeTab ? activeTab.windowId : null,
+      currentWindowId,
       results
     };
   }
@@ -470,6 +472,26 @@
           schedulePersistIndex();
           return { ok: true };
         })().catch(() => ({ ok: false }));
+      }
+
+      case 'MOVE_TABS': {
+        const ids = Array.isArray(message.tabIds)
+          ? Array.from(new Set(message.tabIds.filter((id) => Number.isInteger(id))))
+          : [];
+        const direction = message.direction === 'up' || message.direction === 'down'
+          ? message.direction
+          : null;
+        if (ids.length === 0 || !direction) {
+          return Promise.resolve({ ok: false, moved: false });
+        }
+        return (async () => {
+          const allTabs = await browser.tabs.query({});
+          const ops = matcher.computeMoveOperations(allTabs, ids, direction);
+          for (const op of ops) {
+            await browser.tabs.move(op.tabIds, { windowId: op.windowId, index: op.index });
+          }
+          return { ok: true, moved: ops.length > 0 };
+        })().catch(() => ({ ok: false, moved: false }));
       }
 
       case 'GET_SETTINGS': {

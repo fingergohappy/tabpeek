@@ -15,6 +15,7 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 
 - `j` / `ArrowDown` / `⌃N` (`Ctrl+N`) / `Tab` — move down
 - `k` / `ArrowUp` / `⌃P` (`Ctrl+P`) / `Shift+Tab` — move up
+- `J` / `K` (`Shift+J` / `Shift+K`) — reorder current or marked tab(s) down/up in the tab bar
 - `l` / `Enter` — switch to selected tab (works across windows)
 - `Space` — mark/unmark tab and move down
 - `f` / `/` — enter Search mode

@@ -124,6 +124,7 @@
     return {
       id: tab.id,
       windowId: tab.windowId,
+      index: Number.isInteger(tab.index) ? tab.index : 0,
       title: tab.title || '',
       url: tab.url || '',
       favIconUrl: tab.favIconUrl || '',
@@ -140,9 +141,12 @@
     };
   }
 
-  function scoreAndFilterTabs(tabs, query) {
+  function scoreAndFilterTabs(tabs, query, options = {}) {
     if (!Array.isArray(tabs)) return [];
 
+    const currentWindowId = options && Number.isInteger(options.currentWindowId)
+      ? options.currentWindowId
+      : null;
     const normalizedQuery = typeof query === 'string' ? query.trim().toLowerCase() : '';
     const tokens = tokenizeQuery(normalizedQuery);
 
@@ -151,7 +155,20 @@
         .map((tab) =>
           toOutputTab(tab, 0, { title: false, url: false, content: false }, [])
         )
-        .sort((a, b) => b.lastAccessed - a.lastAccessed);
+        .sort((a, b) => {
+          if (currentWindowId !== null) {
+            const aCurrent = a.windowId === currentWindowId ? 0 : 1;
+            const bCurrent = b.windowId === currentWindowId ? 0 : 1;
+            if (aCurrent !== bCurrent) return aCurrent - bCurrent;
+          }
+          if (a.windowId !== b.windowId) {
+            return (Number(a.windowId) || 0) - (Number(b.windowId) || 0);
+          }
+          if (a.index !== b.index) {
+            return a.index - b.index;
+          }
+          return b.lastAccessed - a.lastAccessed;
+        });
     }
 
     const matched = [];
@@ -212,13 +229,88 @@
     return matched;
   }
 
+  function computeMoveOperations(allTabs, targetTabIds, direction) {
+    if (!Array.isArray(allTabs) || !Array.isArray(targetTabIds) || targetTabIds.length === 0) {
+      return [];
+    }
+    if (direction !== 'up' && direction !== 'down') {
+      return [];
+    }
+
+    const targetSet = new Set(targetTabIds.filter((id) => Number.isInteger(id)));
+    if (targetSet.size === 0) return [];
+
+    // Group by (windowId, pinned) so tabs never cross window or pinned boundaries.
+    const groups = new Map();
+    for (const tab of allTabs) {
+      if (!tab || !Number.isInteger(tab.id)) continue;
+      const winId = tab.windowId;
+      const pinnedKey = tab.pinned ? 1 : 0;
+      const key = `${winId}:${pinnedKey}`;
+      if (!groups.has(key)) {
+        groups.set(key, { windowId: winId, tabs: [] });
+      }
+      groups.get(key).tabs.push(tab);
+    }
+
+    const operations = [];
+    for (const groupInfo of groups.values()) {
+      const group = groupInfo.tabs.slice().sort((a, b) => {
+        const ai = Number.isInteger(a.index) ? a.index : 0;
+        const bi = Number.isInteger(b.index) ? b.index : 0;
+        return ai - bi;
+      });
+
+      const positions = [];
+      const orderedIds = [];
+      for (let i = 0; i < group.length; i += 1) {
+        if (targetSet.has(group[i].id)) {
+          positions.push(i);
+          orderedIds.push(group[i].id);
+        }
+      }
+
+      if (orderedIds.length === 0) continue;
+
+      const groupStart = Number.isInteger(group[0].index) ? group[0].index : 0;
+      const len = group.length;
+      const count = orderedIds.length;
+
+      let newStartPos;
+      if (direction === 'up') {
+        newStartPos = Math.max(0, positions[0] - 1);
+      } else {
+        const endPos = Math.min(len - 1, positions[count - 1] + 1);
+        newStartPos = endPos - count + 1;
+      }
+
+      let alreadyPlaced = true;
+      for (let i = 0; i < count; i += 1) {
+        if (positions[i] !== newStartPos + i) {
+          alreadyPlaced = false;
+          break;
+        }
+      }
+      if (alreadyPlaced) continue;
+
+      operations.push({
+        windowId: groupInfo.windowId,
+        tabIds: orderedIds,
+        index: groupStart + newStartPos
+      });
+    }
+
+    return operations;
+  }
+
   const api = {
     MAX_CONTENT_CHARS,
     normalizeText,
     tokenizeQuery,
     findHighlightRanges,
     extractSnippets,
-    scoreAndFilterTabs
+    scoreAndFilterTabs,
+    computeMoveOperations
   };
 
   root.TabScopeMatcher = api;

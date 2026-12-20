@@ -9,6 +9,7 @@ const sampleTabs = [
   {
     id: 1,
     windowId: 10,
+    index: 1,
     title: 'MDN Web Docs — tabs.captureTab',
     url: 'https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/tabs/captureTab',
     favIconUrl: 'https://developer.mozilla.org/favicon.ico',
@@ -22,6 +23,7 @@ const sampleTabs = [
   {
     id: 2,
     windowId: 10,
+    index: 0,
     title: 'GitHub — Firefox Extension Notes',
     url: 'https://github.com/example/firefox-notes',
     favIconUrl: '',
@@ -35,6 +37,7 @@ const sampleTabs = [
   {
     id: 3,
     windowId: 11,
+    index: 0,
     title: 'Daily Standup',
     url: 'https://notes.internal/standup',
     favIconUrl: '',
@@ -59,11 +62,14 @@ test('tokenizeQuery splits lowercase terms and ignores extra spaces', () => {
   assert.deepEqual(matcher.tokenizeQuery('   '), []);
 });
 
-test('empty query returns all tabs sorted by lastAccessed descending', () => {
-  const results = matcher.scoreAndFilterTabs(sampleTabs, '');
-  assert.deepEqual(results.map((t) => t.id), [1, 2, 3]);
+test('empty query returns all tabs in tab bar order (currentWindowId first, then index)', () => {
+  const results = matcher.scoreAndFilterTabs(sampleTabs, '', { currentWindowId: 10 });
+  assert.deepEqual(results.map((t) => t.id), [2, 1, 3]);
   assert.equal('contentText' in results[0], false);
-  assert.ok(results[0].previewExcerpt.startsWith('Creates a data URL'));
+  assert.ok(results[1].previewExcerpt.startsWith('Creates a data URL'));
+
+  const otherWinFirst = matcher.scoreAndFilterTabs(sampleTabs, '', { currentWindowId: 11 });
+  assert.deepEqual(otherWinFirst.map((t) => t.id), [3, 2, 1]);
 });
 
 test('title matches rank higher than content-only matches', () => {
@@ -125,4 +131,72 @@ test('extractSnippets returns bounded excerpts with ellipses', () => {
   assert.ok(snippets[0].startsWith('…'));
   assert.ok(snippets[0].endsWith('…'));
   assert.ok(snippets[0].includes('TARGET_TOKEN'));
+});
+
+test('computeMoveOperations handles single tab up/down and clamping', () => {
+  const tabs = [
+    { id: 1, windowId: 1, index: 0, pinned: false },
+    { id: 2, windowId: 1, index: 1, pinned: false },
+    { id: 3, windowId: 1, index: 2, pinned: false }
+  ];
+
+  assert.deepEqual(matcher.computeMoveOperations(tabs, [1], 'up'), []);
+  assert.deepEqual(matcher.computeMoveOperations(tabs, [3], 'down'), []);
+  assert.deepEqual(matcher.computeMoveOperations(tabs, [2], 'up'), [
+    { windowId: 1, tabIds: [2], index: 0 }
+  ]);
+  assert.deepEqual(matcher.computeMoveOperations(tabs, [2], 'down'), [
+    { windowId: 1, tabIds: [2], index: 2 }
+  ]);
+});
+
+test('computeMoveOperations moves consecutive and non-consecutive marked tabs', () => {
+  const tabs = [
+    { id: 10, windowId: 1, index: 0, pinned: false },
+    { id: 11, windowId: 1, index: 1, pinned: false },
+    { id: 12, windowId: 1, index: 2, pinned: false },
+    { id: 13, windowId: 1, index: 3, pinned: false },
+    { id: 14, windowId: 1, index: 4, pinned: false }
+  ];
+
+  // Consecutive [11, 12] move up/down
+  assert.deepEqual(matcher.computeMoveOperations(tabs, [11, 12], 'up'), [
+    { windowId: 1, tabIds: [11, 12], index: 0 }
+  ]);
+  assert.deepEqual(matcher.computeMoveOperations(tabs, [11, 12], 'down'), [
+    { windowId: 1, tabIds: [11, 12], index: 2 }
+  ]);
+
+  // Non-consecutive [11, 13] gather and shift
+  assert.deepEqual(matcher.computeMoveOperations(tabs, [13, 11], 'up'), [
+    { windowId: 1, tabIds: [11, 13], index: 0 }
+  ]);
+  assert.deepEqual(matcher.computeMoveOperations(tabs, [13, 11], 'down'), [
+    { windowId: 1, tabIds: [11, 13], index: 3 }
+  ]);
+});
+
+test('computeMoveOperations isolates pinned/unpinned groups and separate windows', () => {
+  const tabs = [
+    { id: 1, windowId: 1, index: 0, pinned: true },
+    { id: 2, windowId: 1, index: 1, pinned: true },
+    { id: 3, windowId: 1, index: 2, pinned: false },
+    { id: 4, windowId: 1, index: 3, pinned: false },
+    { id: 5, windowId: 2, index: 0, pinned: false },
+    { id: 6, windowId: 2, index: 1, pinned: false }
+  ];
+
+  // Unpinned tab 3 cannot move up into pinned range
+  assert.deepEqual(matcher.computeMoveOperations(tabs, [3], 'up'), []);
+  // Pinned tab 2 cannot move down into unpinned range
+  assert.deepEqual(matcher.computeMoveOperations(tabs, [2], 'down'), []);
+  // Pinned tab 2 can move up within pinned range
+  assert.deepEqual(matcher.computeMoveOperations(tabs, [2], 'up'), [
+    { windowId: 1, tabIds: [2], index: 0 }
+  ]);
+  // Multi-window move emits one operation per window
+  assert.deepEqual(matcher.computeMoveOperations(tabs, [4, 6], 'up'), [
+    { windowId: 1, tabIds: [4], index: 2 },
+    { windowId: 2, tabIds: [6], index: 0 }
+  ]);
 });

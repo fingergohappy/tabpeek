@@ -746,7 +746,8 @@
             [closeShortcutLabel, closeLabel]
           ]
         : [
-            ['j/k ↑↓', 'Move'],
+            ['j/k', 'Move'],
+            ['J/K', 'Reorder'],
             ['l / Enter', 'Switch'],
             ['Space', 'Mark'],
             ['f', 'Search'],
@@ -785,6 +786,8 @@
     let previewSeq = 0;
     let previewTimer = null;
     let firstPreview = true;
+    let initializedSelection = false;
+    let moving = false;
     let lastPointerX = null;
     let lastPointerY = null;
     const localPreviewCache = new Map();
@@ -1022,6 +1025,43 @@
       renderHints(interactionMode);
     }
 
+    function moveMarkedOrCurrent(direction) {
+      if (moving || typeof api.moveTabs !== 'function' || tabs.length === 0) return;
+      const targetIds = markedTabIds.size > 0
+        ? tabs.filter((t) => markedTabIds.has(t.id)).map((t) => t.id)
+        : (tabs[selectedIndex] ? [tabs[selectedIndex].id] : []);
+      if (targetIds.length === 0) return;
+
+      const currentTab = tabs[selectedIndex];
+      let followTabId;
+      if (markedTabIds.size > 0) {
+        if (currentTab && targetIds.includes(currentTab.id)) {
+          followTabId = currentTab.id;
+        } else {
+          followTabId = direction === 'up' ? targetIds[0] : targetIds[targetIds.length - 1];
+        }
+      } else {
+        followTabId = targetIds[0];
+      }
+
+      moving = true;
+      api
+        .moveTabs(targetIds, direction)
+        .then(() => {
+          if (!destroyed) {
+            return performSearch(currentQuery, {
+              preserveSelection: true,
+              focusTabId: followTabId
+            });
+          }
+          return undefined;
+        })
+        .catch(() => {})
+        .finally(() => {
+          moving = false;
+        });
+    }
+
     function toggleMarkAndAdvance() {
       const tab = tabs[selectedIndex];
       if (!tab) return;
@@ -1138,14 +1178,16 @@
       });
 
       const activeRow = rowElements[selectedIndex];
-      if (activeRow) activeRow.scrollIntoView({ block: 'nearest' });
+      if (activeRow) activeRow.scrollIntoView({ block: firstPreview ? 'center' : 'nearest' });
       renderPreview(tabs[selectedIndex], firstPreview);
     }
 
-    function performSearch(query, { preserveSelection = false } = {}) {
+    function performSearch(query, { preserveSelection = false, focusTabId = null } = {}) {
       currentQuery = query;
       const seq = ++searchSeq;
-      const prevTabId = preserveSelection && tabs[selectedIndex] ? tabs[selectedIndex].id : null;
+      const prevTabId = focusTabId !== null
+        ? focusTabId
+        : (preserveSelection && tabs[selectedIndex] ? tabs[selectedIndex].id : null);
 
       return api
         .searchTabs(query)
@@ -1157,8 +1199,13 @@
           if (preserveSelection && prevTabId !== null) {
             const idx = tabs.findIndex((t) => t.id === prevTabId);
             selectedIndex = idx !== -1 ? idx : Math.min(selectedIndex, Math.max(0, tabs.length - 1));
+          } else if (!initializedSelection && !query.trim() && res && Number.isInteger(res.currentTabId)) {
+            const idx = tabs.findIndex((t) => t.id === res.currentTabId);
+            selectedIndex = idx !== -1 ? idx : 0;
+            initializedSelection = true;
           } else {
             selectedIndex = 0;
+            initializedSelection = true;
           }
 
           statusEl.textContent = res && res.backfilling
@@ -1224,6 +1271,18 @@
       if (!e.ctrlKey && !e.metaKey && !e.altKey && ((!e.shiftKey && (e.code === 'KeyF' || e.key === 'f')) || e.key === '/')) {
         e.preventDefault();
         setMode('search', { selectAll: true });
+        return;
+      }
+
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.shiftKey && (e.code === 'KeyJ' || e.key === 'J')) {
+        e.preventDefault();
+        moveMarkedOrCurrent('down');
+        return;
+      }
+
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.shiftKey && (e.code === 'KeyK' || e.key === 'K')) {
+        e.preventDefault();
+        moveMarkedOrCurrent('up');
         return;
       }
 
