@@ -304,12 +304,12 @@
     .ts-thumb-frame {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 10;
+      flex: 1 1 auto;
+      min-height: 220px;
       border-radius: 10px;
       overflow: hidden;
       background: #111827;
       border: 1px solid rgba(148, 163, 184, 0.2);
-      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -355,8 +355,9 @@
     .ts-meta {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       min-width: 0;
+      flex-shrink: 0;
     }
 
     .ts-meta-title {
@@ -365,6 +366,10 @@
       color: #f8fafc;
       line-height: 1.35;
       word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .ts-meta-url {
@@ -373,6 +378,10 @@
       word-break: break-all;
       line-height: 1.35;
       opacity: 0.9;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .ts-badges {
@@ -622,6 +631,20 @@
     const previewPane = document.createElement('div');
     previewPane.className = 'ts-preview-pane';
 
+    const metaEl = document.createElement('div');
+    metaEl.className = 'ts-meta';
+    const metaTitle = document.createElement('div');
+    metaTitle.className = 'ts-meta-title';
+    const metaUrl = document.createElement('div');
+    metaUrl.className = 'ts-meta-url';
+    const badgesEl = document.createElement('div');
+    badgesEl.className = 'ts-badges';
+    badgesEl.style.display = 'none';
+    metaEl.appendChild(metaTitle);
+    metaEl.appendChild(metaUrl);
+    metaEl.appendChild(badgesEl);
+    previewPane.appendChild(metaEl);
+
     const thumbFrame = document.createElement('div');
     thumbFrame.className = 'ts-thumb-frame';
     const thumbImg = document.createElement('img');
@@ -642,21 +665,9 @@
     thumbFrame.appendChild(thumbPlaceholder);
     previewPane.appendChild(thumbFrame);
 
-    const metaEl = document.createElement('div');
-    metaEl.className = 'ts-meta';
-    const metaTitle = document.createElement('div');
-    metaTitle.className = 'ts-meta-title';
-    const metaUrl = document.createElement('div');
-    metaUrl.className = 'ts-meta-url';
-    const badgesEl = document.createElement('div');
-    badgesEl.className = 'ts-badges';
-    metaEl.appendChild(metaTitle);
-    metaEl.appendChild(metaUrl);
-    metaEl.appendChild(badgesEl);
-    previewPane.appendChild(metaEl);
-
     const contextEl = document.createElement('div');
     contextEl.className = 'ts-context';
+    contextEl.style.display = 'none';
     previewPane.appendChild(contextEl);
 
     bodyEl.appendChild(previewPane);
@@ -796,7 +807,9 @@
 
     function renderPreview(tab, immediate = false) {
       badgesEl.textContent = '';
+      badgesEl.style.display = 'none';
       contextEl.textContent = '';
+      contextEl.style.display = 'none';
 
       if (!tab) {
         metaTitle.textContent = 'No matching tabs';
@@ -818,14 +831,18 @@
       if (tab.matchedIn && tab.matchedIn.content) {
         badges.push({ label: 'Matched in content', cls: 'is-content' });
       }
-      for (const b of badges) {
-        const span = document.createElement('span');
-        span.className = `ts-badge ${b.cls}`.trim();
-        span.textContent = b.label;
-        badgesEl.appendChild(span);
+      if (badges.length > 0) {
+        badgesEl.style.display = 'flex';
+        for (const b of badges) {
+          const span = document.createElement('span');
+          span.className = `ts-badge ${b.cls}`.trim();
+          span.textContent = b.label;
+          badgesEl.appendChild(span);
+        }
       }
 
       if (tab.snippets && tab.snippets.length > 0) {
+        contextEl.style.display = 'flex';
         const label = document.createElement('div');
         label.className = 'ts-context-label';
         label.textContent = 'Matched page text';
@@ -837,16 +854,6 @@
           appendHighlightedText(card, snippet, tokens);
           contextEl.appendChild(card);
         }
-      } else if (tab.previewExcerpt) {
-        const label = document.createElement('div');
-        label.className = 'ts-context-label';
-        label.textContent = 'Page excerpt';
-        contextEl.appendChild(label);
-
-        const card = document.createElement('div');
-        card.className = 'ts-snippet-card';
-        card.textContent = tab.previewExcerpt;
-        contextEl.appendChild(card);
       }
 
       requestPreview(tab, immediate);
