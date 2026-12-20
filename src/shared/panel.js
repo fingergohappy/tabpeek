@@ -70,6 +70,22 @@
       outline: none;
     }
 
+    .ts-key-sink {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      outline: none;
+      background: transparent;
+      color: transparent;
+    }
+
     .ts-search-bar {
       display: flex;
       align-items: center;
@@ -567,7 +583,7 @@
     }
   }
 
-  function createPanelController({ container, mode = 'overlay', onClose, api }) {
+  function createPanelController({ container, mode = 'overlay', onClose, api, externalKeyboard = false }) {
     const styleEl = document.createElement('style');
     styleEl.textContent = PANEL_CSS;
     container.appendChild(styleEl);
@@ -582,6 +598,18 @@
     }
     panelEl.tabIndex = -1;
     container.appendChild(rootEl);
+
+    const keySink = document.createElement('input');
+    keySink.type = 'text';
+    keySink.className = 'ts-key-sink';
+    keySink.setAttribute('aria-hidden', 'true');
+    keySink.tabIndex = -1;
+    keySink.setAttribute('autocomplete', 'off');
+    keySink.setAttribute('spellcheck', 'false');
+    keySink.addEventListener('input', () => {
+      if (keySink.value) keySink.value = '';
+    });
+    panelEl.appendChild(keySink);
 
     // Search bar
     const searchBar = document.createElement('div');
@@ -743,7 +771,8 @@
         }
       } else {
         inputEl.blur();
-        panelEl.focus({ preventScroll: true });
+        keySink.value = '';
+        keySink.focus({ preventScroll: true });
       }
     }
 
@@ -752,9 +781,11 @@
       destroyed = true;
       if (searchTimer) clearTimeout(searchTimer);
       if (previewTimer) clearTimeout(previewTimer);
-      window.removeEventListener('keydown', onKeyDown, true);
-      window.removeEventListener('keyup', stopEvent, true);
-      window.removeEventListener('keypress', stopEvent, true);
+      if (!externalKeyboard) {
+        window.removeEventListener('keydown', onKeyDown, true);
+        window.removeEventListener('keyup', stopEvent, true);
+        window.removeEventListener('keypress', stopEvent, true);
+      }
       if (typeof onClose === 'function') onClose();
     }
 
@@ -1126,9 +1157,21 @@
       e.stopImmediatePropagation();
     }
 
-    window.addEventListener('keydown', onKeyDown, true);
-    window.addEventListener('keyup', stopEvent, true);
-    window.addEventListener('keypress', stopEvent, true);
+    if (!externalKeyboard) {
+      window.addEventListener('keydown', onKeyDown, true);
+      window.addEventListener('keyup', stopEvent, true);
+      window.addEventListener('keypress', stopEvent, true);
+    }
+
+    panelEl.addEventListener('mouseup', (e) => {
+      if (destroyed || interactionMode !== 'normal') return;
+      if (e.target === inputEl || e.composedPath().includes(inputEl)) return;
+      setTimeout(() => {
+        if (!destroyed && interactionMode === 'normal') {
+          keySink.focus({ preventScroll: true });
+        }
+      }, 0);
+    });
 
     inputEl.addEventListener('focus', () => {
       if (interactionMode !== 'search' && !destroyed) {
@@ -1154,15 +1197,20 @@
       }, 30);
     });
 
-    // Initial load & start in Normal navigation mode
+    // Initial load & start in Normal navigation mode (focus hidden input key-sink)
     renderHints('normal');
     performSearch('');
+    keySink.focus({ preventScroll: true });
     setTimeout(() => {
-      if (!destroyed) panelEl.focus({ preventScroll: true });
+      if (!destroyed && interactionMode === 'normal') {
+        keySink.focus({ preventScroll: true });
+      }
     }, 0);
 
     return {
-      focus: () => (interactionMode === 'search' ? inputEl.focus() : panelEl.focus({ preventScroll: true })),
+      focus: () => (interactionMode === 'search' ? inputEl.focus() : keySink.focus({ preventScroll: true })),
+      handleKeyDown: onKeyDown,
+      handleKeyPass: stopEvent,
       destroy: close
     };
   }

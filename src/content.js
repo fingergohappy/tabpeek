@@ -129,11 +129,16 @@
       container: shadow,
       mode: 'overlay',
       api,
+      externalKeyboard: true,
       onClose: closeOverlay
     });
   }
 
   function onKeyDown(e) {
+    if (controller) {
+      controller.handleKeyDown(e);
+      return;
+    }
     if (hostEl) return;
     if (!settings.enabled) return;
     if (e.isComposing || e.keyCode === 229) return;
@@ -145,6 +150,12 @@
     e.preventDefault();
     e.stopImmediatePropagation();
     openOverlay();
+  }
+
+  function onKeyPass(e) {
+    if (controller) {
+      controller.handleKeyPass(e);
+    }
   }
 
   function sendPageContent() {
@@ -184,6 +195,8 @@
   }
 
   window.addEventListener('keydown', onKeyDown, true);
+  window.addEventListener('keyup', onKeyPass, true);
+  window.addEventListener('keypress', onKeyPass, true);
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
