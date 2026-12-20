@@ -4,16 +4,16 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 
 - Left pane: fast tab list filtered in real time by **title**, **URL**, and **page body text**
 - Right pane: live **thumbnail preview** (`tabs.captureTab`) with status badges and matched text snippets
-- Shadow DOM overlay isolated from host page CSS, plus an `Alt+T` toolbar popup fallback for restricted pages (`about:newtab`, `about:config`, add-ons pages)
+- Shadow DOM overlay isolated from host page CSS, plus an `⌥T` (macOS) / `Alt+T` toolbar popup fallback for restricted pages (`about:newtab`, `about:config`, add-ons pages)
 
 ## Shortcuts
 
 - `T` (`Shift+T`) — open TabScope on normal web pages (single-key trigger, ignored inside inputs/editors; customizable in extension options)
-- `Alt+T` — open TabScope popup anywhere (including restricted Firefox pages)
-- `ArrowDown` / `Ctrl+n` / `Tab` — move down
-- `ArrowUp` / `Ctrl+p` / `Shift+Tab` — move up
+- `⌥T` (macOS) / `Alt+T` — open TabScope popup anywhere (including restricted Firefox pages)
+- `ArrowDown` / `⌃N` (`Ctrl+N`) / `Tab` — move down
+- `ArrowUp` / `⌃P` (`Ctrl+P`) / `Shift+Tab` — move up
 - `Enter` — switch to selected tab (works across windows)
-- `Alt+w` — close selected tab
+- `⌥W` (macOS) / `Alt+W` — close selected tab
 - `Escape` — close panel
 
 ## Temporary Install (Development)

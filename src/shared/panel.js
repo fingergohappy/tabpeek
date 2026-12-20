@@ -673,15 +673,23 @@
     bodyEl.appendChild(previewPane);
     panelEl.appendChild(bodyEl);
 
+    const isMac = /mac/i.test(
+      (navigator.userAgentData && navigator.userAgentData.platform) ||
+      navigator.platform ||
+      navigator.userAgent ||
+      ''
+    );
+    const closeShortcutLabel = isMac ? '⌥W' : 'Alt+W';
+
     // Footer
     const footerEl = document.createElement('div');
     footerEl.className = 'ts-footer';
     const hintsEl = document.createElement('div');
     hintsEl.className = 'ts-hints';
     const hintSpecs = [
-      ['↑↓ / ^N^P', 'Navigate'],
+      [isMac ? '↑↓ / ⌃N⌃P' : '↑↓ / Ctrl+N/P', 'Navigate'],
       ['Enter', 'Switch'],
-      ['Alt+W', 'Close'],
+      [closeShortcutLabel, 'Close'],
       ['Esc', 'Dismiss']
     ];
     for (const [keyText, label] of hintSpecs) {
@@ -978,7 +986,7 @@
         const closeBtn = document.createElement('button');
         closeBtn.type = 'button';
         closeBtn.className = 'ts-close-btn';
-        closeBtn.title = 'Close tab (Alt+W)';
+        closeBtn.title = `Close tab (${closeShortcutLabel})`;
         closeBtn.textContent = '×';
         closeBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1051,13 +1059,13 @@
         return;
       }
 
-      if (e.key === 'ArrowDown' || (e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'n') || (e.key === 'Tab' && !e.shiftKey)) {
+      if (e.key === 'ArrowDown' || (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyN' || e.key.toLowerCase() === 'n')) || (e.key === 'Tab' && !e.shiftKey)) {
         e.preventDefault();
         updateSelectionUI(selectedIndex + 1, true);
         return;
       }
 
-      if (e.key === 'ArrowUp' || (e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'p') || (e.key === 'Tab' && e.shiftKey)) {
+      if (e.key === 'ArrowUp' || (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyP' || e.key.toLowerCase() === 'p')) || (e.key === 'Tab' && e.shiftKey)) {
         e.preventDefault();
         updateSelectionUI(selectedIndex - 1, true);
         return;
@@ -1071,7 +1079,7 @@
         return;
       }
 
-      if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'w') {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyW' || e.key.toLowerCase() === 'w')) {
         e.preventDefault();
         if (tabs[selectedIndex]) {
           closeTabItem(tabs[selectedIndex]);
