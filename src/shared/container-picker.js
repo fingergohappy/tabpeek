@@ -25,7 +25,7 @@
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      padding: min(14vh, 110px) 20px 24px;
+      padding: min(8vh, 64px) 20px 24px;
       background: rgba(2, 6, 23, 0.62);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -39,7 +39,7 @@
 
     .ts-cp-modal {
       width: min(460px, 92vw);
-      max-height: min(540px, 82vh);
+      max-height: min(680px, 84vh);
       display: flex;
       flex-direction: column;
       background: #0f172a;

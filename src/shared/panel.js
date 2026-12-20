@@ -23,9 +23,9 @@
       inset: 0;
       z-index: 2147483647;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: center;
-      padding: min(8vh, 64px) 20px 24px;
+      padding: 20px;
       background: rgba(2, 6, 23, 0.62);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -43,8 +43,8 @@
     }
 
     .ts-modal {
-      width: min(1320px, 94vw);
-      height: min(630px, calc(100vh - min(8vh, 64px) - 24px));
+      width: min(1580px, 95vw);
+      height: min(880px, 90vh);
       display: flex;
       flex-direction: column;
       background: #0f172a;
@@ -170,9 +170,9 @@
     }
 
     .ts-list-pane {
-      width: 31%;
-      min-width: 260px;
-      max-width: 360px;
+      width: 30%;
+      min-width: 280px;
+      max-width: 400px;
       flex-shrink: 0;
       border-right: 1px solid rgba(148, 163, 184, 0.16);
       overflow-y: auto;
