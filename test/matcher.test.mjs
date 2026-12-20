@@ -211,3 +211,34 @@ test('computeMoveOperations isolates pinned/unpinned groups and separate windows
     { windowId: 2, tabIds: [6], index: 0 }
   ]);
 });
+
+test('scoreAndFilterBookmarks sorts by dateAdded on empty query and respects limit', () => {
+  const bookmarks = [
+    { id: 'b1', title: 'Old Bookmark', url: 'https://old.test', folder: 'Reading', dateAdded: 100 },
+    { id: 'b2', title: 'New Bookmark', url: 'https://new.test', folder: 'Work', dateAdded: 300 },
+    { id: 'b3', title: 'Mid Bookmark', url: 'https://mid.test', folder: 'Work / Dev', dateAdded: 200 }
+  ];
+
+  const all = matcher.scoreAndFilterBookmarks(bookmarks, '', 2);
+  assert.equal(all.matchedCount, 3);
+  assert.deepEqual(all.results.map((b) => b.id), ['b2', 'b3']);
+});
+
+test('scoreAndFilterBookmarks matches title, folder, URL with AND semantics and CJK', () => {
+  const bookmarks = [
+    { id: 'b1', title: 'AWS Console', url: 'https://console.aws.amazon.com', folder: 'Work / Cloud', dateAdded: 100 },
+    { id: 'b2', title: 'Cloudflare Dashboard', url: 'https://dash.cloudflare.com', folder: 'Ops', dateAdded: 200 },
+    { id: 'b3', title: '阿里云控制台', url: 'https://home.console.aliyun.com', folder: '生产环境 / Cloud', dateAdded: 300 }
+  ];
+
+  const res = matcher.scoreAndFilterBookmarks(bookmarks, 'cloud work', 10);
+  assert.equal(res.matchedCount, 1);
+  assert.equal(res.results[0].id, 'b1');
+
+  const cjk = matcher.scoreAndFilterBookmarks(bookmarks, '阿里云 生产环境', 10);
+  assert.equal(cjk.matchedCount, 1);
+  assert.equal(cjk.results[0].id, 'b3');
+
+  const ranked = matcher.scoreAndFilterBookmarks(bookmarks, 'cloud', 10);
+  assert.deepEqual(ranked.results.map((b) => b.id), ['b2', 'b3', 'b1']);
+});

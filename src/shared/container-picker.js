@@ -107,6 +107,31 @@
       color: #64748b;
     }
 
+    .ts-cp-target {
+      padding: 6px 16px 8px;
+      background: #111827;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      flex-shrink: 0;
+    }
+
+    .ts-cp-target-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ts-cp-target-url {
+      font-size: 11px;
+      color: #60a5fa;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0.85;
+    }
+
     .ts-cp-search-bar {
       display: flex;
       align-items: center;
@@ -340,6 +365,8 @@
   function createContainerPickerController({
     container,
     mode = 'overlay',
+    targetUrl = '',
+    targetTitle = '',
     onClose,
     onPicked,
     api,
@@ -375,13 +402,27 @@
     headerEl.className = 'ts-cp-header';
     const titleEl = document.createElement('span');
     titleEl.className = 'ts-cp-title';
-    titleEl.textContent = 'New Tab in Container';
+    titleEl.textContent = targetUrl ? 'Open in Container' : 'New Tab in Container';
     const subEl = document.createElement('span');
     subEl.className = 'ts-cp-sub';
     subEl.textContent = 'Loading…';
     headerEl.appendChild(titleEl);
     headerEl.appendChild(subEl);
     modalEl.appendChild(headerEl);
+
+    if (targetUrl) {
+      const targetBar = document.createElement('div');
+      targetBar.className = 'ts-cp-target';
+      const targetTitleEl = document.createElement('div');
+      targetTitleEl.className = 'ts-cp-target-title';
+      targetTitleEl.textContent = targetTitle || targetUrl;
+      const targetUrlEl = document.createElement('div');
+      targetUrlEl.className = 'ts-cp-target-url';
+      targetUrlEl.textContent = targetUrl;
+      targetBar.appendChild(targetTitleEl);
+      targetBar.appendChild(targetUrlEl);
+      modalEl.appendChild(targetBar);
+    }
 
     const searchBar = document.createElement('div');
     searchBar.className = 'ts-cp-search-bar';
@@ -555,7 +596,7 @@
       if (!item || opening) return;
       opening = true;
       api
-        .createTabInContainer(item.cookieStoreId)
+        .createTabInContainer(item.cookieStoreId, targetUrl)
         .finally(() => {
           if (typeof onPicked === 'function') {
             onPicked(item);

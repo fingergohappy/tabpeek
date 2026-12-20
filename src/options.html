@@ -149,13 +149,27 @@
     </div>
 
     <div class="field">
+      <div class="row">
+        <input type="checkbox" id="bookmarks-enabled">
+        <label for="bookmarks-enabled">Enable Bookmark Search trigger</label>
+      </div>
+      <div class="hint">Search bookmarks and open them in the current tab, a new tab, or any Firefox Container.</div>
+    </div>
+
+    <div class="field">
+      <label class="title" for="bookmarks-trigger-key">Bookmark search trigger key</label>
+      <input type="text" id="bookmarks-trigger-key" maxlength="16" placeholder="b">
+      <div class="hint">Default is <code>b</code> (lowercase). Inside Bookmark Search: <code>Enter</code>/<code>l</code> new tab, <code>o</code> current tab, <code>t</code>/<code>c</code> choose Container.</div>
+    </div>
+
+    <div class="field">
       <label class="title" for="excluded-hosts">Excluded hostnames (one per line)</label>
       <textarea id="excluded-hosts" placeholder="github.com&#10;mail.google.com&#10;notion.so"></textarea>
       <div class="hint">Matches exact host or subdomain suffix (e.g. <code>github.com</code> also excludes <code>gist.github.com</code>).</div>
     </div>
 
     <div class="tip-box">
-      <strong>Vimium &amp; Restricted Pages:</strong> To avoid key conflicts with Vimium, add <code>unmap T</code> and <code>unmap t</code> in Vimium Options. On restricted Firefox pages (like <code>about:newtab</code> or Add-ons Manager), press <code>⌥T</code> (macOS) / <code>Alt+T</code> to open the fallback popup (then press <code>t</code> for New Tab in Container).
+      <strong>Vimium &amp; Restricted Pages:</strong> To avoid key conflicts with Vimium, add <code>unmap T</code>, <code>unmap t</code>, and <code>unmap b</code> in Vimium Options. On restricted Firefox pages (like <code>about:newtab</code> or Add-ons Manager), press <code>⌥T</code> (macOS) / <code>Alt+T</code> to open the fallback popup (then press <code>t</code> for Container Picker or <code>b</code> for Bookmark Search).
     </div>
 
     <div class="actions">

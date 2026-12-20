@@ -307,6 +307,79 @@
     return operations;
   }
 
+  function scoreAndFilterBookmarks(bookmarks, query, limit = 200) {
+    if (!Array.isArray(bookmarks)) {
+      return { matchedCount: 0, results: [] };
+    }
+
+    const normalizedQuery = typeof query === 'string' ? query.trim().toLowerCase() : '';
+    const tokens = tokenizeQuery(normalizedQuery);
+    const maxItems = Number.isInteger(limit) && limit > 0 ? limit : 200;
+
+    if (tokens.length === 0) {
+      const sorted = bookmarks
+        .slice()
+        .sort((a, b) => (Number(b.dateAdded) || 0) - (Number(a.dateAdded) || 0));
+      return {
+        matchedCount: sorted.length,
+        results: sorted.slice(0, maxItems)
+      };
+    }
+
+    const scored = [];
+    for (const bm of bookmarks) {
+      const title = bm.title || '';
+      const url = bm.url || '';
+      const folder = bm.folder || '';
+
+      const titleLower = title.toLowerCase();
+      const urlLower = url.toLowerCase();
+      const folderLower = folder.toLowerCase();
+
+      let allMatched = true;
+      let score = 0;
+
+      for (const token of tokens) {
+        const inTitle = titleLower.includes(token);
+        const inFolder = folderLower.includes(token);
+        const inUrl = urlLower.includes(token);
+
+        if (!inTitle && !inFolder && !inUrl) {
+          allMatched = false;
+          break;
+        }
+
+        if (inTitle) {
+          score += titleLower.startsWith(token) ? 120 : 80;
+        }
+        if (inFolder) {
+          score += 50;
+        }
+        if (inUrl) {
+          score += 40;
+        }
+      }
+
+      if (!allMatched) continue;
+
+      if (titleLower.includes(normalizedQuery)) {
+        score += 100;
+      }
+
+      scored.push({
+        bm,
+        score,
+        dateAdded: Number(bm.dateAdded) || 0
+      });
+    }
+
+    scored.sort((a, b) => b.score - a.score || b.dateAdded - a.dateAdded);
+    return {
+      matchedCount: scored.length,
+      results: scored.slice(0, maxItems).map((entry) => entry.bm)
+    };
+  }
+
   const api = {
     MAX_CONTENT_CHARS,
     normalizeText,
@@ -314,6 +387,7 @@
     findHighlightRanges,
     extractSnippets,
     scoreAndFilterTabs,
+    scoreAndFilterBookmarks,
     computeMoveOperations
   };
 

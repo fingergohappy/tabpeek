@@ -9,6 +9,8 @@
     triggerKey: 'T',
     newTabEnabled: true,
     newTabTriggerKey: 't',
+    bookmarksEnabled: true,
+    bookmarksTriggerKey: 'b',
     excludedHosts: []
   };
 
@@ -28,6 +30,8 @@
             triggerKey: typeof res.triggerKey === 'string' && res.triggerKey ? res.triggerKey : 'T',
             newTabEnabled: typeof res.newTabEnabled === 'boolean' ? res.newTabEnabled : true,
             newTabTriggerKey: typeof res.newTabTriggerKey === 'string' && res.newTabTriggerKey ? res.newTabTriggerKey : 't',
+            bookmarksEnabled: typeof res.bookmarksEnabled === 'boolean' ? res.bookmarksEnabled : true,
+            bookmarksTriggerKey: typeof res.bookmarksTriggerKey === 'string' && res.bookmarksTriggerKey ? res.bookmarksTriggerKey : 'b',
             excludedHosts: Array.isArray(res.excludedHosts) ? res.excludedHosts : []
           };
         }
@@ -119,23 +123,61 @@
     return shadow;
   }
 
-  function openContainerPicker() {
+  function openContainerPicker({ targetUrl = '', targetTitle = '', onCancelReturn = null } = {}) {
     if (hostEl || !globalThis.TabPeekContainerPicker) return;
     if (!document.documentElement) return;
 
     const shadow = mountOverlayHost();
     const api = {
       getContainers: () => browser.runtime.sendMessage({ type: 'GET_CONTAINERS' }),
-      createTabInContainer: (cookieStoreId) =>
-        browser.runtime.sendMessage({ type: 'CREATE_TAB_IN_CONTAINER', cookieStoreId })
+      createTabInContainer: (cookieStoreId, url) =>
+        browser.runtime.sendMessage({ type: 'CREATE_TAB_IN_CONTAINER', cookieStoreId, url })
     };
 
     controller = globalThis.TabPeekContainerPicker.createContainerPickerController({
       container: shadow,
       mode: 'overlay',
+      targetUrl,
+      targetTitle,
       api,
       externalKeyboard: true,
-      onClose: closeOverlay
+      onClose: () => {
+        closeOverlay();
+        if (typeof onCancelReturn === 'function') {
+          onCancelReturn();
+        }
+      },
+      onPicked: () => {
+        closeOverlay();
+      }
+    });
+  }
+
+  function openBookmarkPicker() {
+    if (hostEl || !globalThis.TabPeekBookmarkPicker) return;
+    if (!document.documentElement) return;
+
+    const shadow = mountOverlayHost();
+    const api = {
+      searchBookmarks: (query) => browser.runtime.sendMessage({ type: 'SEARCH_BOOKMARKS', query }),
+      openBookmark: (url, openMode) =>
+        browser.runtime.sendMessage({ type: 'OPEN_BOOKMARK', url, mode: openMode })
+    };
+
+    controller = globalThis.TabPeekBookmarkPicker.createBookmarkPickerController({
+      container: shadow,
+      mode: 'overlay',
+      api,
+      externalKeyboard: true,
+      onClose: closeOverlay,
+      onPickContainer: (bm) => {
+        closeOverlay();
+        openContainerPicker({
+          targetUrl: bm.url,
+          targetTitle: bm.title,
+          onCancelReturn: () => openBookmarkPicker()
+        });
+      }
     });
   }
 
@@ -164,6 +206,10 @@
       onOpenNewTab: () => {
         closeOverlay();
         openContainerPicker();
+      },
+      onOpenBookmarks: () => {
+        closeOverlay();
+        openBookmarkPicker();
       }
     });
   }
@@ -190,6 +236,13 @@
       e.preventDefault();
       e.stopImmediatePropagation();
       openContainerPicker();
+      return;
+    }
+
+    if (settings.bookmarksEnabled && matchesKey(e, settings.bookmarksTriggerKey || 'b')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openBookmarkPicker();
     }
   }
 
@@ -231,6 +284,8 @@
           triggerKey: typeof next.triggerKey === 'string' && next.triggerKey ? next.triggerKey : 'T',
           newTabEnabled: typeof next.newTabEnabled === 'boolean' ? next.newTabEnabled : true,
           newTabTriggerKey: typeof next.newTabTriggerKey === 'string' && next.newTabTriggerKey ? next.newTabTriggerKey : 't',
+          bookmarksEnabled: typeof next.bookmarksEnabled === 'boolean' ? next.bookmarksEnabled : true,
+          bookmarksTriggerKey: typeof next.bookmarksTriggerKey === 'string' && next.bookmarksTriggerKey ? next.bookmarksTriggerKey : 'b',
           excludedHosts: Array.isArray(next.excludedHosts) ? next.excludedHosts : []
         };
       }

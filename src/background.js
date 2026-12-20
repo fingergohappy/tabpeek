@@ -10,6 +10,8 @@
     triggerKey: 'T',
     newTabEnabled: true,
     newTabTriggerKey: 't',
+    bookmarksEnabled: true,
+    bookmarksTriggerKey: 'b',
     excludedHosts: []
   };
 
@@ -49,6 +51,9 @@
   const previewCache = new Map();
   /** @type {Set<number>} */
   const pendingBackfill = new Set();
+
+  /** @type {Array<{ id: string, title: string, url: string, folder: string, dateAdded: number }> | null} */
+  let bookmarksCache = null;
 
   let sessionHydrated = false;
   let hydrationPromise = null;
@@ -98,6 +103,9 @@
     const newTabEnabled = typeof src.newTabEnabled === 'boolean' ? src.newTabEnabled : DEFAULT_SETTINGS.newTabEnabled;
     let newTabTriggerKey = typeof src.newTabTriggerKey === 'string' ? src.newTabTriggerKey.trim() : DEFAULT_SETTINGS.newTabTriggerKey;
     if (!newTabTriggerKey) newTabTriggerKey = DEFAULT_SETTINGS.newTabTriggerKey;
+    const bookmarksEnabled = typeof src.bookmarksEnabled === 'boolean' ? src.bookmarksEnabled : DEFAULT_SETTINGS.bookmarksEnabled;
+    let bookmarksTriggerKey = typeof src.bookmarksTriggerKey === 'string' ? src.bookmarksTriggerKey.trim() : DEFAULT_SETTINGS.bookmarksTriggerKey;
+    if (!bookmarksTriggerKey) bookmarksTriggerKey = DEFAULT_SETTINGS.bookmarksTriggerKey;
     const excludedHosts = Array.isArray(src.excludedHosts)
       ? Array.from(
           new Set(
@@ -107,7 +115,45 @@
           )
         )
       : [];
-    return { enabled, triggerKey, newTabEnabled, newTabTriggerKey, excludedHosts };
+    return { enabled, triggerKey, newTabEnabled, newTabTriggerKey, bookmarksEnabled, bookmarksTriggerKey, excludedHosts };
+  }
+
+  function flattenBookmarkTree(nodes, folderParts = [], out = []) {
+    if (!Array.isArray(nodes)) return out;
+    for (const node of nodes) {
+      if (!node) continue;
+      if (node.url) {
+        const lowerUrl = node.url.toLowerCase();
+        if (!lowerUrl.startsWith('place:') && !lowerUrl.startsWith('javascript:')) {
+          out.push({
+            id: node.id,
+            title: node.title || node.url,
+            url: node.url,
+            folder: folderParts.join(' / '),
+            dateAdded: Number(node.dateAdded) || 0
+          });
+        }
+      } else if (Array.isArray(node.children)) {
+        const isRoot = !node.title || node.id === 'root________';
+        const nextParts = isRoot ? folderParts : [...folderParts, node.title];
+        flattenBookmarkTree(node.children, nextParts, out);
+      }
+    }
+    return out;
+  }
+
+  async function getAllBookmarks() {
+    if (bookmarksCache) return bookmarksCache;
+    if (!browser.bookmarks || typeof browser.bookmarks.getTree !== 'function') {
+      return [];
+    }
+    try {
+      const tree = await browser.bookmarks.getTree();
+      bookmarksCache = flattenBookmarkTree(tree, [], []);
+      return bookmarksCache;
+    } catch {
+      return [];
+    }
   }
 
   async function queryContainers() {
@@ -443,6 +489,16 @@
     scheduleWarmPreview(tabId);
   });
 
+  if (browser.bookmarks) {
+    const invalidateBookmarks = () => {
+      bookmarksCache = null;
+    };
+    browser.bookmarks.onCreated.addListener(invalidateBookmarks);
+    browser.bookmarks.onRemoved.addListener(invalidateBookmarks);
+    browser.bookmarks.onChanged.addListener(invalidateBookmarks);
+    browser.bookmarks.onMoved.addListener(invalidateBookmarks);
+  }
+
   browser.runtime.onMessage.addListener((message, sender) => {
     if (!message || typeof message.type !== 'string') return undefined;
 
@@ -590,8 +646,44 @@
       case 'CREATE_TAB_IN_CONTAINER': {
         return (async () => {
           const props = { active: true };
+          if (typeof message.url === 'string' && message.url.trim()) {
+            props.url = message.url.trim();
+          }
           if (message.cookieStoreId && message.cookieStoreId !== 'firefox-default') {
             props.cookieStoreId = message.cookieStoreId;
+          }
+          const created = await browser.tabs.create(props);
+          return { ok: true, tabId: created.id };
+        })().catch(() => ({ ok: false }));
+      }
+
+      case 'SEARCH_BOOKMARKS': {
+        return (async () => {
+          const all = await getAllBookmarks();
+          const { matchedCount, results } = matcher.scoreAndFilterBookmarks(all, message.query || '', 200);
+          return { totalCount: all.length, matchedCount, results };
+        })();
+      }
+
+      case 'OPEN_BOOKMARK': {
+        if (typeof message.url !== 'string' || !message.url.trim()) {
+          return Promise.resolve({ ok: false });
+        }
+        const url = message.url.trim();
+        const openMode = message.mode === 'current' ? 'current' : 'new_tab';
+        return (async () => {
+          let activeTab = sender && sender.tab ? sender.tab : null;
+          if (!activeTab) {
+            const activeTabs = await browser.tabs.query({ active: true, currentWindow: true });
+            activeTab = activeTabs[0] || null;
+          }
+          if (openMode === 'current' && activeTab && Number.isInteger(activeTab.id)) {
+            await browser.tabs.update(activeTab.id, { url });
+            return { ok: true, tabId: activeTab.id };
+          }
+          const props = { url, active: true };
+          if (activeTab && activeTab.cookieStoreId && activeTab.cookieStoreId !== 'firefox-default') {
+            props.cookieStoreId = activeTab.cookieStoreId;
           }
           const created = await browser.tabs.create(props);
           return { ok: true, tabId: created.id };

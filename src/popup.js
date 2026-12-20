@@ -19,44 +19,71 @@
 
   const pickerApi = {
     getContainers: () => browser.runtime.sendMessage({ type: 'GET_CONTAINERS' }),
-    createTabInContainer: (cookieStoreId) =>
-      browser.runtime.sendMessage({ type: 'CREATE_TAB_IN_CONTAINER', cookieStoreId })
+    createTabInContainer: (cookieStoreId, url) =>
+      browser.runtime.sendMessage({ type: 'CREATE_TAB_IN_CONTAINER', cookieStoreId, url })
   };
 
-  function clearShadow() {
-    shadow.textContent = '';
-  }
+  const bookmarkApi = {
+    searchBookmarks: (query) => browser.runtime.sendMessage({ type: 'SEARCH_BOOKMARKS', query }),
+    openBookmark: (url, openMode) =>
+      browser.runtime.sendMessage({ type: 'OPEN_BOOKMARK', url, mode: openMode })
+  };
 
-  function showPicker() {
-    if (!globalThis.TabPeekContainerPicker) return;
+  function destroyActive() {
     if (activeController) {
       const prev = activeController;
       activeController = null;
       prev.destroy();
     }
-    clearShadow();
+    shadow.textContent = '';
+  }
+
+  function showPicker({ targetUrl = '', targetTitle = '', onCancelReturn = null } = {}) {
+    if (!globalThis.TabPeekContainerPicker) return;
+    destroyActive();
     activeController = globalThis.TabPeekContainerPicker.createContainerPickerController({
       container: shadow,
       mode: 'popup',
+      targetUrl,
+      targetTitle,
       api: pickerApi,
-      onClose: () => showPanel(),
+      onClose: () => {
+        if (typeof onCancelReturn === 'function') {
+          onCancelReturn();
+        } else {
+          showPanel();
+        }
+      },
       onPicked: () => window.close()
     });
   }
 
+  function showBookmarks() {
+    if (!globalThis.TabPeekBookmarkPicker) return;
+    destroyActive();
+    activeController = globalThis.TabPeekBookmarkPicker.createBookmarkPickerController({
+      container: shadow,
+      mode: 'popup',
+      api: bookmarkApi,
+      onClose: () => window.close(),
+      onPickContainer: (bm) =>
+        showPicker({
+          targetUrl: bm.url,
+          targetTitle: bm.title,
+          onCancelReturn: () => showBookmarks()
+        })
+    });
+  }
+
   function showPanel() {
-    if (activeController) {
-      const prev = activeController;
-      activeController = null;
-      prev.destroy();
-    }
-    clearShadow();
+    destroyActive();
     activeController = globalThis.TabPeekPanel.createPanelController({
       container: shadow,
       mode: 'popup',
       api: panelApi,
       onClose: () => window.close(),
-      onOpenNewTab: () => showPicker()
+      onOpenNewTab: () => showPicker(),
+      onOpenBookmarks: () => showBookmarks()
     });
   }
 
