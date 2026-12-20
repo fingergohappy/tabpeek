@@ -1,0 +1,495 @@
+(function () {
+  'use strict';
+
+  const matcher = globalThis.TabScopeMatcher;
+
+  const SETTINGS_KEY = 'tabscopeSettings';
+  const SESSION_INDEX_KEY = 'contentIndex';
+  const DEFAULT_SETTINGS = {
+    enabled: true,
+    triggerKey: 't',
+    excludedHosts: []
+  };
+
+  const MAX_SESSION_CONTENT_CHARS = 25000;
+  const MAX_SESSION_ENTRIES = 150;
+  const MAX_PREVIEW_ENTRIES = 60;
+  const PREVIEW_TTL_MS = 30000;
+  const BACKFILL_BATCH_SIZE = 5;
+
+  const RESTRICTED_PREFIXES = [
+    'about:',
+    'moz-extension:',
+    'chrome:',
+    'resource:',
+    'view-source:',
+    'data:',
+    'blob:',
+    'javascript:'
+  ];
+
+  const RESTRICTED_HOSTS = [
+    'addons.mozilla.org',
+    'accounts-static.cdn.mozilla.net',
+    'accounts.firefox.com',
+    'addons.cdn.mozilla.net',
+    'content.cdn.mozilla.net',
+    'discovery.addons.mozilla.org',
+    'oauth.accounts.firefox.com',
+    'profile.accounts.firefox.com',
+    'support.mozilla.org',
+    'sync.services.mozilla.com'
+  ];
+
+  /** @type {Map<number, { text: string, url: string, updatedAt: number }>} */
+  const contentIndex = new Map();
+  /** @type {Map<number, { dataUrl: string, url: string, capturedAt: number }>} */
+  const previewCache = new Map();
+  /** @type {Set<number>} */
+  const pendingBackfill = new Set();
+
+  let sessionHydrated = false;
+  let hydrationPromise = null;
+  let persistTimer = null;
+  let activeWarmTimer = null;
+
+  function hasSessionStorage() {
+    return Boolean(browser.storage && browser.storage.session);
+  }
+
+  function isRestrictedUrl(url) {
+    if (typeof url !== 'string' || !url) return true;
+    const lower = url.toLowerCase();
+    for (const prefix of RESTRICTED_PREFIXES) {
+      if (lower.startsWith(prefix)) return true;
+    }
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:' && parsed.protocol !== 'file:') {
+        return true;
+      }
+      if (RESTRICTED_HOSTS.includes(parsed.hostname.toLowerCase())) {
+        return true;
+      }
+      return false;
+    } catch {
+      return true;
+    }
+  }
+
+  function isIndexableHttpUrl(url) {
+    if (typeof url !== 'string' || !url) return false;
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+      return !RESTRICTED_HOSTS.includes(parsed.hostname.toLowerCase());
+    } catch {
+      return false;
+    }
+  }
+
+  function sanitizeSettings(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const enabled = typeof src.enabled === 'boolean' ? src.enabled : DEFAULT_SETTINGS.enabled;
+    let triggerKey = typeof src.triggerKey === 'string' ? src.triggerKey.trim() : DEFAULT_SETTINGS.triggerKey;
+    if (!triggerKey) triggerKey = DEFAULT_SETTINGS.triggerKey;
+    const excludedHosts = Array.isArray(src.excludedHosts)
+      ? Array.from(
+          new Set(
+            src.excludedHosts
+              .map((h) => String(h || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''))
+              .filter(Boolean)
+          )
+        )
+      : [];
+    return { enabled, triggerKey, excludedHosts };
+  }
+
+  async function getSettings() {
+    const data = await browser.storage.local.get(SETTINGS_KEY);
+    return sanitizeSettings(data[SETTINGS_KEY]);
+  }
+
+  async function saveSettings(next) {
+    const sanitized = sanitizeSettings(next);
+    await browser.storage.local.set({ [SETTINGS_KEY]: sanitized });
+    return sanitized;
+  }
+
+  async function ensureSessionHydrated() {
+    if (sessionHydrated) return;
+    if (hydrationPromise) {
+      await hydrationPromise;
+      return;
+    }
+    hydrationPromise = (async () => {
+      try {
+        if (hasSessionStorage()) {
+          const data = await browser.storage.session.get(SESSION_INDEX_KEY);
+          const stored = data[SESSION_INDEX_KEY];
+          if (stored && typeof stored === 'object') {
+            for (const [idStr, entry] of Object.entries(stored)) {
+              const tabId = Number(idStr);
+              if (!Number.isInteger(tabId) || !entry || typeof entry.text !== 'string') continue;
+              if (!contentIndex.has(tabId)) {
+                contentIndex.set(tabId, {
+                  text: entry.text,
+                  url: typeof entry.url === 'string' ? entry.url : '',
+                  updatedAt: Number(entry.updatedAt) || Date.now()
+                });
+              }
+            }
+          }
+        }
+      } catch {
+        // Ignore session storage errors and fall back to memory only.
+      } finally {
+        sessionHydrated = true;
+        hydrationPromise = null;
+      }
+    })();
+    await hydrationPromise;
+  }
+
+  function schedulePersistIndex() {
+    if (!hasSessionStorage()) return;
+    if (persistTimer) clearTimeout(persistTimer);
+    persistTimer = setTimeout(async () => {
+      persistTimer = null;
+      try {
+        const entries = Array.from(contentIndex.entries())
+          .sort((a, b) => b[1].updatedAt - a[1].updatedAt)
+          .slice(0, MAX_SESSION_ENTRIES);
+        const payload = {};
+        for (const [tabId, entry] of entries) {
+          payload[String(tabId)] = {
+            text: entry.text.slice(0, MAX_SESSION_CONTENT_CHARS),
+            url: entry.url,
+            updatedAt: entry.updatedAt
+          };
+        }
+        await browser.storage.session.set({ [SESSION_INDEX_KEY]: payload });
+      } catch {
+        // Ignore quota or transient storage failures.
+      }
+    }, 800);
+  }
+
+  function setIndexedContent(tabId, url, rawText) {
+    if (!Number.isInteger(tabId)) return;
+    const text = matcher.normalizeText(rawText).slice(0, matcher.MAX_CONTENT_CHARS);
+    contentIndex.set(tabId, {
+      text,
+      url: typeof url === 'string' ? url : '',
+      updatedAt: Date.now()
+    });
+    if (contentIndex.size > MAX_SESSION_ENTRIES * 2) {
+      const oldest = Array.from(contentIndex.entries())
+        .sort((a, b) => a[1].updatedAt - b[1].updatedAt)
+        .slice(0, contentIndex.size - MAX_SESSION_ENTRIES);
+      for (const [id] of oldest) {
+        contentIndex.delete(id);
+      }
+    }
+    schedulePersistIndex();
+  }
+
+  function getCachedPreview(tabId, currentUrl) {
+    const entry = previewCache.get(tabId);
+    if (!entry) return null;
+    if (entry.url !== currentUrl) {
+      previewCache.delete(tabId);
+      return null;
+    }
+    // Refresh LRU order.
+    previewCache.delete(tabId);
+    previewCache.set(tabId, entry);
+    return entry;
+  }
+
+  function setCachedPreview(tabId, url, dataUrl) {
+    if (previewCache.has(tabId)) {
+      previewCache.delete(tabId);
+    }
+    previewCache.set(tabId, {
+      dataUrl,
+      url,
+      capturedAt: Date.now()
+    });
+    while (previewCache.size > MAX_PREVIEW_ENTRIES) {
+      const oldestKey = previewCache.keys().next().value;
+      if (oldestKey === undefined) break;
+      previewCache.delete(oldestKey);
+    }
+  }
+
+  async function captureTabPreview(tabId, { force = false } = {}) {
+    let tab;
+    try {
+      tab = await browser.tabs.get(tabId);
+    } catch {
+      return { ok: false, reason: 'unavailable' };
+    }
+
+    if (tab.discarded) {
+      return { ok: false, reason: 'discarded' };
+    }
+    if (isRestrictedUrl(tab.url)) {
+      return { ok: false, reason: 'restricted' };
+    }
+
+    if (!force) {
+      const cached = getCachedPreview(tabId, tab.url);
+      if (cached && Date.now() - cached.capturedAt < PREVIEW_TTL_MS) {
+        return { ok: true, dataUrl: cached.dataUrl, cached: true };
+      }
+    }
+
+    try {
+      const dataUrl = await browser.tabs.captureTab(tabId, {
+        format: 'jpeg',
+        quality: 68,
+        scale: 0.5
+      });
+      if (!dataUrl) {
+        return { ok: false, reason: 'unavailable' };
+      }
+      setCachedPreview(tabId, tab.url, dataUrl);
+      return { ok: true, dataUrl, cached: false };
+    } catch {
+      const stale = getCachedPreview(tabId, tab.url);
+      if (stale) {
+        return { ok: true, dataUrl: stale.dataUrl, cached: true };
+      }
+      return { ok: false, reason: 'unavailable' };
+    }
+  }
+
+  async function backfillTab(tab) {
+    if (!tab || !Number.isInteger(tab.id) || tab.discarded || !isIndexableHttpUrl(tab.url)) {
+      return;
+    }
+    if (pendingBackfill.has(tab.id)) return;
+    pendingBackfill.add(tab.id);
+    try {
+      const results = await browser.scripting.executeScript({
+        target: { tabId: tab.id },
+        func: () => (document.body ? document.body.innerText : '')
+      });
+      const text = results && results[0] && typeof results[0].result === 'string'
+        ? results[0].result
+        : '';
+      if (text) {
+        setIndexedContent(tab.id, tab.url, text);
+      }
+    } catch {
+      // Tab may be restricted, still loading, or closed.
+    } finally {
+      pendingBackfill.delete(tab.id);
+    }
+  }
+
+  async function backfillUnindexedTabs(tabs) {
+    const targets = tabs.filter((tab) => {
+      if (!tab || !Number.isInteger(tab.id) || tab.discarded || !isIndexableHttpUrl(tab.url)) {
+        return false;
+      }
+      if (pendingBackfill.has(tab.id)) return false;
+      const existing = contentIndex.get(tab.id);
+      return !existing || existing.url !== tab.url;
+    });
+
+    for (let i = 0; i < targets.length; i += BACKFILL_BATCH_SIZE) {
+      const batch = targets.slice(i, i + BACKFILL_BATCH_SIZE);
+      await Promise.all(batch.map((tab) => backfillTab(tab)));
+    }
+  }
+
+  async function searchTabs(query, senderTabId) {
+    await ensureSessionHydrated();
+    const tabs = await browser.tabs.query({});
+
+    const needsBackfill = tabs.some((tab) => {
+      if (!tab || tab.discarded || !isIndexableHttpUrl(tab.url)) return false;
+      const existing = contentIndex.get(tab.id);
+      return !existing || existing.url !== tab.url;
+    });
+
+    let backfilling = false;
+    if (needsBackfill) {
+      backfilling = true;
+      const backfillPromise = backfillUnindexedTabs(tabs);
+      if (contentIndex.size === 0 || !query) {
+        await Promise.race([
+          backfillPromise,
+          new Promise((resolve) => setTimeout(resolve, 350))
+        ]);
+      }
+    }
+
+    const enriched = tabs.map((tab) => {
+      const indexed = contentIndex.get(tab.id);
+      const validText = indexed && indexed.url === tab.url ? indexed.text : '';
+      const cached = getCachedPreview(tab.id, tab.url);
+      return {
+        id: tab.id,
+        windowId: tab.windowId,
+        title: tab.title || tab.url || 'Untitled',
+        url: tab.url || '',
+        favIconUrl: tab.favIconUrl || '',
+        active: Boolean(tab.active),
+        pinned: Boolean(tab.pinned),
+        audible: Boolean(tab.audible),
+        discarded: Boolean(tab.discarded),
+        lastAccessed: Number(tab.lastAccessed) || 0,
+        contentText: validText,
+        hasCachedPreview: Boolean(cached && Date.now() - cached.capturedAt < PREVIEW_TTL_MS)
+      };
+    });
+
+    const results = matcher.scoreAndFilterTabs(enriched, query || '');
+    const activeTab = tabs.find((t) => t.id === senderTabId) || tabs.find((t) => t.active);
+
+    return {
+      totalCount: tabs.length,
+      indexedCount: contentIndex.size,
+      backfilling,
+      currentTabId: activeTab ? activeTab.id : null,
+      currentWindowId: activeTab ? activeTab.windowId : null,
+      results
+    };
+  }
+
+  function scheduleWarmPreview(tabId) {
+    if (activeWarmTimer) clearTimeout(activeWarmTimer);
+    activeWarmTimer = setTimeout(async () => {
+      activeWarmTimer = null;
+      try {
+        const tab = await browser.tabs.get(tabId);
+        if (!tab.active) return;
+        await captureTabPreview(tabId, { force: false });
+      } catch {
+        // Tab closed or unavailable.
+      }
+    }, 350);
+  }
+
+  browser.tabs.onRemoved.addListener((tabId) => {
+    contentIndex.delete(tabId);
+    previewCache.delete(tabId);
+    pendingBackfill.delete(tabId);
+    schedulePersistIndex();
+  });
+
+  browser.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+    if (changeInfo.url || changeInfo.status === 'loading') {
+      previewCache.delete(tabId);
+      if (changeInfo.url) {
+        const existing = contentIndex.get(tabId);
+        if (existing && existing.url !== changeInfo.url) {
+          contentIndex.delete(tabId);
+          schedulePersistIndex();
+        }
+      }
+    }
+    if (changeInfo.status === 'complete' && tab && tab.active) {
+      scheduleWarmPreview(tabId);
+    }
+  });
+
+  browser.tabs.onActivated.addListener(({ tabId }) => {
+    scheduleWarmPreview(tabId);
+  });
+
+  browser.runtime.onMessage.addListener((message, sender) => {
+    if (!message || typeof message.type !== 'string') return undefined;
+
+    switch (message.type) {
+      case 'INDEX_CONTENT': {
+        if (sender && sender.tab && Number.isInteger(sender.tab.id)) {
+          const url = message.url || sender.tab.url || '';
+          setIndexedContent(sender.tab.id, url, message.text || '');
+        }
+        return Promise.resolve({ ok: true });
+      }
+
+      case 'SEARCH_TABS':
+      case 'GET_TABS': {
+        const senderTabId = sender && sender.tab ? sender.tab.id : null;
+        return searchTabs(message.query || '', senderTabId);
+      }
+
+      case 'GET_PREVIEW': {
+        if (!Number.isInteger(message.tabId)) {
+          return Promise.resolve({ ok: false, reason: 'unavailable' });
+        }
+        return captureTabPreview(message.tabId, { force: Boolean(message.force) });
+      }
+
+      case 'SWITCH_TAB': {
+        if (!Number.isInteger(message.tabId)) {
+          return Promise.resolve({ ok: false });
+        }
+        return (async () => {
+          const tab = await browser.tabs.get(message.tabId);
+          const windowId = Number.isInteger(message.windowId) ? message.windowId : tab.windowId;
+          await browser.tabs.update(message.tabId, { active: true });
+          if (Number.isInteger(windowId)) {
+            await browser.windows.update(windowId, { focused: true });
+          }
+          return { ok: true };
+        })().catch(() => ({ ok: false }));
+      }
+
+      case 'CLOSE_TAB': {
+        if (!Number.isInteger(message.tabId)) {
+          return Promise.resolve({ ok: false });
+        }
+        return (async () => {
+          await browser.tabs.remove(message.tabId);
+          contentIndex.delete(message.tabId);
+          previewCache.delete(message.tabId);
+          schedulePersistIndex();
+          return { ok: true };
+        })().catch(() => ({ ok: false }));
+      }
+
+      case 'GET_SETTINGS': {
+        return getSettings();
+      }
+
+      case 'SAVE_SETTINGS': {
+        return saveSettings(message.settings);
+      }
+
+      case 'CLEAR_CACHE': {
+        contentIndex.clear();
+        previewCache.clear();
+        if (persistTimer) {
+          clearTimeout(persistTimer);
+          persistTimer = null;
+        }
+        return (async () => {
+          if (hasSessionStorage()) {
+            await browser.storage.session.remove(SESSION_INDEX_KEY).catch(() => {});
+          }
+          return { ok: true };
+        })();
+      }
+
+      default:
+        return undefined;
+    }
+  });
+
+  // Warm up index for already-open tabs on startup.
+  (async () => {
+    await ensureSessionHydrated();
+    try {
+      const tabs = await browser.tabs.query({});
+      await backfillUnindexedTabs(tabs);
+    } catch {
+      // Ignore startup backfill errors.
+    }
+  })();
+})();

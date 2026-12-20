@@ -1,0 +1,50 @@
+# TabScope
+
+A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `t` with:
+
+- Left pane: fast tab list filtered in real time by **title**, **URL**, and **page body text**
+- Right pane: live **thumbnail preview** (`tabs.captureTab`) with status badges and matched text snippets
+- Shadow DOM overlay isolated from host page CSS, plus an `Alt+T` toolbar popup fallback for restricted pages (`about:newtab`, `about:config`, add-ons pages)
+
+## Shortcuts
+
+- `t` — open TabScope on normal web pages (single-key trigger, ignored inside inputs/editors; customizable in extension options)
+- `Alt+T` — open TabScope popup anywhere (including restricted Firefox pages)
+- `ArrowDown` / `Ctrl+n` / `Tab` — move down
+- `ArrowUp` / `Ctrl+p` / `Shift+Tab` — move up
+- `Enter` — switch to selected tab (works across windows)
+- `Alt+w` — close selected tab
+- `Escape` — close panel
+
+## Temporary Install (Development)
+
+1. Open `about:debugging#/runtime/this-firefox` in Firefox.
+2. Click **Load Temporary Add-on...**
+3. Select `manifest.json` in this repository.
+
+## Coexisting with Vimium
+
+TabScope listens in the capture phase at `document_start`, so `t` usually wins before Vimium. To keep behavior completely predictable, open Vimium Options and add:
+
+```text
+unmap t
+```
+
+If you prefer a different key (or want to disable the single-key trigger on specific sites like GitHub/Gmail/Notion), open TabScope's **Options** page from `about:addons`.
+
+## Permanent Self-Signed Install (AMO)
+
+Firefox Release requires signed extensions for permanent installation:
+
+1. Run `npm run pack` to generate `dist/tabscope.zip`.
+2. Sign in to [Mozilla Add-on Developer Hub](https://addons.mozilla.org/developers/).
+3. Submit a new add-on and choose **On your own** (self-distributed, not publicly listed).
+4. Upload `dist/tabscope.zip`, download the signed `.xpi`, and open it in Firefox to install permanently.
+
+## Development Checks
+
+```bash
+npm test
+npm run check
+npm run pack
+```

@@ -1,0 +1,1115 @@
+(function (root) {
+  'use strict';
+
+  const matcher = root.TabScopeMatcher;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const PANEL_CSS = `
+    :host {
+      all: initial;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: #e5e7eb;
+      font-size: 13px;
+      line-height: 1.4;
+      box-sizing: border-box;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    .ts-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: min(10vh, 72px) 20px 24px;
+      background: rgba(2, 6, 23, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      animation: ts-fade-in 120ms ease-out;
+    }
+
+    @keyframes ts-fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes ts-shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .ts-modal {
+      width: min(940px, 100%);
+      height: min(600px, calc(100vh - min(10vh, 72px) - 24px));
+      display: flex;
+      flex-direction: column;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 14px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      overflow: hidden;
+      color: #e5e7eb;
+    }
+
+    .ts-popup-root {
+      width: 780px;
+      height: 540px;
+      display: flex;
+      flex-direction: column;
+      background: #0f172a;
+      color: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .ts-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #111827;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      flex-shrink: 0;
+    }
+
+    .ts-search-icon {
+      width: 17px;
+      height: 17px;
+      color: #60a5fa;
+      flex-shrink: 0;
+    }
+
+    .ts-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #f9fafb;
+      font-size: 15px;
+      font-family: inherit;
+      line-height: 1.4;
+      caret-color: #60a5fa;
+    }
+
+    .ts-input::placeholder {
+      color: #64748b;
+    }
+
+    .ts-count-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      padding: 2px 9px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ts-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+
+    .ts-list-pane {
+      width: 46%;
+      min-width: 0;
+      border-right: 1px solid rgba(148, 163, 184, 0.16);
+      overflow-y: auto;
+      padding: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+    }
+
+    .ts-list-pane::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .ts-list-pane::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 999px;
+    }
+
+    .ts-item {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      border: 1px solid transparent;
+      transition: background-color 80ms ease;
+    }
+
+    .ts-item:hover {
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    .ts-item.is-selected {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(96, 165, 250, 0.4);
+    }
+
+    .ts-favicon-wrap {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .ts-favicon {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      object-fit: contain;
+    }
+
+    .ts-favicon-fallback {
+      width: 15px;
+      height: 15px;
+      color: #64748b;
+    }
+
+    .ts-active-dot {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 1.5px #0f172a;
+    }
+
+    .ts-item-main {
+      flex: 1;
+      min-width: 0;
+      padding-right: 18px;
+    }
+
+    .ts-item-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .ts-item-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ts-pill {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      flex-shrink: 0;
+    }
+
+    .ts-item-url {
+      font-size: 11px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .ts-item-snippet {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.35;
+    }
+
+    .ts-close-btn {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 20px;
+      height: 20px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 15px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 80ms ease, background-color 80ms ease, color 80ms ease;
+    }
+
+    .ts-item:hover .ts-close-btn,
+    .ts-item.is-selected .ts-close-btn {
+      opacity: 0.85;
+    }
+
+    .ts-close-btn:hover {
+      opacity: 1;
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+    }
+
+    .ts-empty {
+      padding: 36px 20px;
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .ts-preview-pane {
+      width: 54%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      background: #0b1220;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+    }
+
+    .ts-thumb-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #111827;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ts-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .ts-thumb-img.is-hidden {
+      display: none;
+    }
+
+    .ts-thumb-loading {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #111827 25%, #1e293b 50%, #111827 75%);
+      background-size: 200% 100%;
+      animation: ts-shimmer 1.3s ease-in-out infinite;
+    }
+
+    .ts-thumb-placeholder {
+      padding: 16px;
+      text-align: center;
+      color: #64748b;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ts-thumb-placeholder-icon {
+      width: 28px;
+      height: 28px;
+      color: #475569;
+    }
+
+    .ts-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .ts-meta-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #f8fafc;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .ts-meta-url {
+      font-size: 11px;
+      color: #60a5fa;
+      word-break: break-all;
+      line-height: 1.35;
+      opacity: 0.9;
+    }
+
+    .ts-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .ts-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.1);
+    }
+
+    .ts-badge.is-active {
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .ts-badge.is-content {
+      color: #93c5fd;
+      border-color: rgba(96, 165, 250, 0.35);
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    .ts-badge.is-warn {
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.35);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .ts-context {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .ts-context-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+    }
+
+    .ts-snippet-card {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 8px;
+      padding: 8px 10px;
+      word-break: break-word;
+    }
+
+    mark.ts-hl {
+      background: rgba(250, 204, 21, 0.28);
+      color: #fef08a;
+      border-radius: 3px;
+      padding: 0 1px;
+    }
+
+    .ts-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      background: #111827;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 11px;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .ts-hints {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .ts-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    kbd.ts-kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .ts-status {
+      font-size: 11px;
+      color: #64748b;
+      white-space: nowrap;
+    }
+  `;
+
+  function createSvgIcon(paths, className, viewBox = '0 0 24 24') {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', viewBox);
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    if (className) svg.setAttribute('class', className);
+    for (const spec of paths) {
+      const el = document.createElementNS(SVG_NS, spec.tag);
+      for (const [k, v] of Object.entries(spec.attrs)) {
+        el.setAttribute(k, v);
+      }
+      svg.appendChild(el);
+    }
+    return svg;
+  }
+
+  function createSearchIcon() {
+    return createSvgIcon(
+      [
+        { tag: 'circle', attrs: { cx: '11', cy: '11', r: '7' } },
+        { tag: 'path', attrs: { d: 'M20 20l-3.5-3.5' } }
+      ],
+      'ts-search-icon'
+    );
+  }
+
+  function createGlobeIcon(className) {
+    return createSvgIcon(
+      [
+        { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+        { tag: 'path', attrs: { d: 'M3 12h18' } },
+        { tag: 'path', attrs: { d: 'M12 3a14 14 0 0 1 0 18' } },
+        { tag: 'path', attrs: { d: 'M12 3a14 14 0 0 0 0 18' } }
+      ],
+      className
+    );
+  }
+
+  function createImageIcon(className) {
+    return createSvgIcon(
+      [
+        { tag: 'rect', attrs: { x: '3', y: '5', width: '18', height: '14', rx: '2' } },
+        { tag: 'circle', attrs: { cx: '9', cy: '10', r: '1.5' } },
+        { tag: 'path', attrs: { d: 'M21 15l-5-5-8 8' } }
+      ],
+      className
+    );
+  }
+
+  function formatDisplayUrl(rawUrl) {
+    if (!rawUrl) return '';
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        const host = parsed.hostname.replace(/^www\./, '');
+        const path = parsed.pathname === '/' ? '' : parsed.pathname;
+        return `${host}${path}${parsed.search}`;
+      }
+      return rawUrl;
+    } catch {
+      return rawUrl;
+    }
+  }
+
+  function appendHighlightedText(container, text, tokens) {
+    const safeText = typeof text === 'string' ? text : '';
+    const ranges = matcher ? matcher.findHighlightRanges(safeText, tokens) : [];
+    if (ranges.length === 0) {
+      container.textContent = safeText;
+      return;
+    }
+
+    let cursor = 0;
+    for (const range of ranges) {
+      if (range.start > cursor) {
+        container.appendChild(document.createTextNode(safeText.slice(cursor, range.start)));
+      }
+      const mark = document.createElement('mark');
+      mark.className = 'ts-hl';
+      mark.textContent = safeText.slice(range.start, range.end);
+      container.appendChild(mark);
+      cursor = range.end;
+    }
+    if (cursor < safeText.length) {
+      container.appendChild(document.createTextNode(safeText.slice(cursor)));
+    }
+  }
+
+  function createPanelController({ container, mode = 'overlay', onClose, api }) {
+    const styleEl = document.createElement('style');
+    styleEl.textContent = PANEL_CSS;
+    container.appendChild(styleEl);
+
+    const rootEl = document.createElement('div');
+    rootEl.className = mode === 'popup' ? 'ts-popup-root' : 'ts-backdrop';
+
+    const panelEl = mode === 'popup' ? rootEl : document.createElement('div');
+    if (mode !== 'popup') {
+      panelEl.className = 'ts-modal';
+      rootEl.appendChild(panelEl);
+    }
+    container.appendChild(rootEl);
+
+    // Search bar
+    const searchBar = document.createElement('div');
+    searchBar.className = 'ts-search-bar';
+    searchBar.appendChild(createSearchIcon());
+
+    const inputEl = document.createElement('input');
+    inputEl.type = 'text';
+    inputEl.className = 'ts-input';
+    inputEl.placeholder = 'Search tab title, URL, or page content…';
+    inputEl.setAttribute('autocomplete', 'off');
+    inputEl.setAttribute('spellcheck', 'false');
+    searchBar.appendChild(inputEl);
+
+    const countBadge = document.createElement('span');
+    countBadge.className = 'ts-count-badge';
+    countBadge.textContent = '0 tabs';
+    searchBar.appendChild(countBadge);
+    panelEl.appendChild(searchBar);
+
+    // Main split body
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'ts-body';
+
+    const listPane = document.createElement('div');
+    listPane.className = 'ts-list-pane';
+    bodyEl.appendChild(listPane);
+
+    const previewPane = document.createElement('div');
+    previewPane.className = 'ts-preview-pane';
+
+    const thumbFrame = document.createElement('div');
+    thumbFrame.className = 'ts-thumb-frame';
+    const thumbImg = document.createElement('img');
+    thumbImg.className = 'ts-thumb-img is-hidden';
+    thumbImg.alt = 'Tab preview';
+    const thumbLoading = document.createElement('div');
+    thumbLoading.className = 'ts-thumb-loading';
+    thumbLoading.style.display = 'none';
+    const thumbPlaceholder = document.createElement('div');
+    thumbPlaceholder.className = 'ts-thumb-placeholder';
+    thumbPlaceholder.appendChild(createImageIcon('ts-thumb-placeholder-icon'));
+    const thumbPlaceholderText = document.createElement('span');
+    thumbPlaceholderText.textContent = 'Select a tab to preview';
+    thumbPlaceholder.appendChild(thumbPlaceholderText);
+
+    thumbFrame.appendChild(thumbImg);
+    thumbFrame.appendChild(thumbLoading);
+    thumbFrame.appendChild(thumbPlaceholder);
+    previewPane.appendChild(thumbFrame);
+
+    const metaEl = document.createElement('div');
+    metaEl.className = 'ts-meta';
+    const metaTitle = document.createElement('div');
+    metaTitle.className = 'ts-meta-title';
+    const metaUrl = document.createElement('div');
+    metaUrl.className = 'ts-meta-url';
+    const badgesEl = document.createElement('div');
+    badgesEl.className = 'ts-badges';
+    metaEl.appendChild(metaTitle);
+    metaEl.appendChild(metaUrl);
+    metaEl.appendChild(badgesEl);
+    previewPane.appendChild(metaEl);
+
+    const contextEl = document.createElement('div');
+    contextEl.className = 'ts-context';
+    previewPane.appendChild(contextEl);
+
+    bodyEl.appendChild(previewPane);
+    panelEl.appendChild(bodyEl);
+
+    // Footer
+    const footerEl = document.createElement('div');
+    footerEl.className = 'ts-footer';
+    const hintsEl = document.createElement('div');
+    hintsEl.className = 'ts-hints';
+    const hintSpecs = [
+      ['↑↓ / ^N^P', 'Navigate'],
+      ['Enter', 'Switch'],
+      ['Alt+W', 'Close'],
+      ['Esc', 'Dismiss']
+    ];
+    for (const [keyText, label] of hintSpecs) {
+      const hint = document.createElement('span');
+      hint.className = 'ts-hint';
+      const kbd = document.createElement('kbd');
+      kbd.className = 'ts-kbd';
+      kbd.textContent = keyText;
+      const text = document.createElement('span');
+      text.textContent = label;
+      hint.appendChild(kbd);
+      hint.appendChild(text);
+      hintsEl.appendChild(hint);
+    }
+    const statusEl = document.createElement('span');
+    statusEl.className = 'ts-status';
+    footerEl.appendChild(hintsEl);
+    footerEl.appendChild(statusEl);
+    panelEl.appendChild(footerEl);
+
+    // State
+    let destroyed = false;
+    let tabs = [];
+    let totalCount = 0;
+    let selectedIndex = 0;
+    let currentQuery = '';
+    let searchSeq = 0;
+    let searchTimer = null;
+    let previewSeq = 0;
+    let previewTimer = null;
+    let firstPreview = true;
+    let lastPointerX = null;
+    let lastPointerY = null;
+    const localPreviewCache = new Map();
+    const rowElements = [];
+
+    function close() {
+      if (destroyed) return;
+      destroyed = true;
+      if (searchTimer) clearTimeout(searchTimer);
+      if (previewTimer) clearTimeout(previewTimer);
+      if (typeof onClose === 'function') onClose();
+    }
+
+    function setPreviewState(state, messageOrUrl) {
+      thumbLoading.style.display = state === 'loading' ? 'block' : 'none';
+      if (state === 'image' && messageOrUrl) {
+        thumbImg.src = messageOrUrl;
+        thumbImg.classList.remove('is-hidden');
+        thumbPlaceholder.style.display = 'none';
+      } else {
+        thumbImg.classList.add('is-hidden');
+        thumbImg.removeAttribute('src');
+        thumbPlaceholder.style.display = state === 'loading' ? 'none' : 'flex';
+        if (state === 'placeholder') {
+          thumbPlaceholderText.textContent = messageOrUrl || 'Preview unavailable';
+        }
+      }
+    }
+
+    function reasonToMessage(reason) {
+      switch (reason) {
+        case 'discarded':
+          return 'Tab is unloaded — press Enter to reload';
+        case 'restricted':
+          return 'Preview unavailable for this browser page';
+        default:
+          return 'No preview available yet';
+      }
+    }
+
+    function requestPreview(tab, immediate) {
+      if (previewTimer) {
+        clearTimeout(previewTimer);
+        previewTimer = null;
+      }
+      const seq = ++previewSeq;
+
+      if (!tab) {
+        setPreviewState('placeholder', 'No tab selected');
+        return;
+      }
+
+      const localUrl = localPreviewCache.get(tab.id);
+      if (localUrl) {
+        setPreviewState('image', localUrl);
+        return;
+      }
+
+      if (tab.discarded) {
+        setPreviewState('placeholder', reasonToMessage('discarded'));
+        return;
+      }
+
+      const runFetch = () => {
+        if (destroyed || seq !== previewSeq) return;
+        setPreviewState('loading');
+        api
+          .getPreview(tab.id)
+          .then((res) => {
+            if (destroyed || seq !== previewSeq) return;
+            if (res && res.ok && res.dataUrl) {
+              localPreviewCache.set(tab.id, res.dataUrl);
+              setPreviewState('image', res.dataUrl);
+            } else {
+              setPreviewState('placeholder', reasonToMessage(res && res.reason));
+            }
+          })
+          .catch(() => {
+            if (destroyed || seq !== previewSeq) return;
+            setPreviewState('placeholder', reasonToMessage('unavailable'));
+          });
+      };
+
+      if (immediate || firstPreview || tab.hasCachedPreview) {
+        firstPreview = false;
+        runFetch();
+      } else {
+        setPreviewState('loading');
+        previewTimer = setTimeout(runFetch, 60);
+      }
+    }
+
+    function renderPreview(tab, immediate = false) {
+      badgesEl.textContent = '';
+      contextEl.textContent = '';
+
+      if (!tab) {
+        metaTitle.textContent = 'No matching tabs';
+        metaUrl.textContent = '';
+        setPreviewState('placeholder', 'Try another keyword');
+        return;
+      }
+
+      const tokens = matcher ? matcher.tokenizeQuery(currentQuery) : [];
+      metaTitle.textContent = '';
+      appendHighlightedText(metaTitle, tab.title || 'Untitled', tokens);
+      metaUrl.textContent = tab.url || '';
+
+      const badges = [];
+      if (tab.active) badges.push({ label: 'Active', cls: 'is-active' });
+      if (tab.pinned) badges.push({ label: 'Pinned', cls: '' });
+      if (tab.audible) badges.push({ label: 'Playing audio', cls: '' });
+      if (tab.discarded) badges.push({ label: 'Unloaded', cls: 'is-warn' });
+      if (tab.matchedIn && tab.matchedIn.content) {
+        badges.push({ label: 'Matched in content', cls: 'is-content' });
+      }
+      for (const b of badges) {
+        const span = document.createElement('span');
+        span.className = `ts-badge ${b.cls}`.trim();
+        span.textContent = b.label;
+        badgesEl.appendChild(span);
+      }
+
+      if (tab.snippets && tab.snippets.length > 0) {
+        const label = document.createElement('div');
+        label.className = 'ts-context-label';
+        label.textContent = 'Matched page text';
+        contextEl.appendChild(label);
+
+        for (const snippet of tab.snippets) {
+          const card = document.createElement('div');
+          card.className = 'ts-snippet-card';
+          appendHighlightedText(card, snippet, tokens);
+          contextEl.appendChild(card);
+        }
+      } else if (tab.previewExcerpt) {
+        const label = document.createElement('div');
+        label.className = 'ts-context-label';
+        label.textContent = 'Page excerpt';
+        contextEl.appendChild(label);
+
+        const card = document.createElement('div');
+        card.className = 'ts-snippet-card';
+        card.textContent = tab.previewExcerpt;
+        contextEl.appendChild(card);
+      }
+
+      requestPreview(tab, immediate);
+    }
+
+    function updateSelectionUI(newIndex, scrollIntoView = true) {
+      if (tabs.length === 0) {
+        selectedIndex = 0;
+        renderPreview(null);
+        return;
+      }
+      const clamped = ((newIndex % tabs.length) + tabs.length) % tabs.length;
+      const prevEl = rowElements[selectedIndex];
+      if (prevEl) prevEl.classList.remove('is-selected');
+      selectedIndex = clamped;
+      const nextEl = rowElements[selectedIndex];
+      if (nextEl) {
+        nextEl.classList.add('is-selected');
+        if (scrollIntoView) {
+          nextEl.scrollIntoView({ block: 'nearest' });
+        }
+      }
+      renderPreview(tabs[selectedIndex], false);
+    }
+
+    function switchToTab(tab) {
+      if (!tab) return;
+      api.switchTab(tab.id, tab.windowId).finally(() => close());
+    }
+
+    function closeTabItem(tab) {
+      if (!tab) return;
+      localPreviewCache.delete(tab.id);
+      api.closeTab(tab.id).then(() => {
+        if (!destroyed) performSearch(currentQuery, { preserveSelection: true });
+      });
+    }
+
+    function renderList() {
+      listPane.textContent = '';
+      rowElements.length = 0;
+
+      const labelCount = currentQuery.trim()
+        ? `${tabs.length} / ${totalCount} tabs`
+        : `${totalCount} tabs`;
+      countBadge.textContent = labelCount;
+
+      if (tabs.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'ts-empty';
+        empty.textContent = currentQuery.trim()
+          ? `No tabs match "${currentQuery.trim()}"`
+          : 'No open tabs found';
+        listPane.appendChild(empty);
+        renderPreview(null);
+        return;
+      }
+
+      const tokens = matcher ? matcher.tokenizeQuery(currentQuery) : [];
+
+      tabs.forEach((tab, index) => {
+        const row = document.createElement('div');
+        row.className = 'ts-item';
+        if (index === selectedIndex) row.classList.add('is-selected');
+
+        // Favicon
+        const favWrap = document.createElement('div');
+        favWrap.className = 'ts-favicon-wrap';
+        if (tab.favIconUrl && !tab.favIconUrl.startsWith('chrome://')) {
+          const img = document.createElement('img');
+          img.className = 'ts-favicon';
+          img.src = tab.favIconUrl;
+          img.alt = '';
+          img.addEventListener('error', () => {
+            img.remove();
+            favWrap.insertBefore(createGlobeIcon('ts-favicon-fallback'), favWrap.firstChild);
+          });
+          favWrap.appendChild(img);
+        } else {
+          favWrap.appendChild(createGlobeIcon('ts-favicon-fallback'));
+        }
+        if (tab.active) {
+          const dot = document.createElement('span');
+          dot.className = 'ts-active-dot';
+          favWrap.appendChild(dot);
+        }
+        row.appendChild(favWrap);
+
+        // Main text
+        const main = document.createElement('div');
+        main.className = 'ts-item-main';
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'ts-item-title-row';
+        const titleEl = document.createElement('div');
+        titleEl.className = 'ts-item-title';
+        appendHighlightedText(titleEl, tab.title || 'Untitled', tokens);
+        titleRow.appendChild(titleEl);
+
+        if (tab.matchedIn && tab.matchedIn.content && !tab.matchedIn.title) {
+          const pill = document.createElement('span');
+          pill.className = 'ts-pill';
+          pill.textContent = 'text';
+          titleRow.appendChild(pill);
+        }
+        main.appendChild(titleRow);
+
+        const urlEl = document.createElement('div');
+        urlEl.className = 'ts-item-url';
+        appendHighlightedText(urlEl, formatDisplayUrl(tab.url), tokens);
+        main.appendChild(urlEl);
+
+        if (tab.matchedIn && tab.matchedIn.content && tab.snippets && tab.snippets[0]) {
+          const snipEl = document.createElement('div');
+          snipEl.className = 'ts-item-snippet';
+          appendHighlightedText(snipEl, tab.snippets[0], tokens);
+          main.appendChild(snipEl);
+        }
+        row.appendChild(main);
+
+        // Close button
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'ts-close-btn';
+        closeBtn.title = 'Close tab (Alt+W)';
+        closeBtn.textContent = '×';
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          closeTabItem(tab);
+        });
+        row.appendChild(closeBtn);
+
+        row.addEventListener('mousemove', (e) => {
+          if (e.clientX === lastPointerX && e.clientY === lastPointerY) return;
+          lastPointerX = e.clientX;
+          lastPointerY = e.clientY;
+          if (selectedIndex !== index) {
+            updateSelectionUI(index, false);
+          }
+        });
+
+        row.addEventListener('click', () => switchToTab(tab));
+
+        listPane.appendChild(row);
+        rowElements.push(row);
+      });
+
+      const activeRow = rowElements[selectedIndex];
+      if (activeRow) activeRow.scrollIntoView({ block: 'nearest' });
+      renderPreview(tabs[selectedIndex], firstPreview);
+    }
+
+    function performSearch(query, { preserveSelection = false } = {}) {
+      currentQuery = query;
+      const seq = ++searchSeq;
+      const prevTabId = preserveSelection && tabs[selectedIndex] ? tabs[selectedIndex].id : null;
+
+      return api
+        .searchTabs(query)
+        .then((res) => {
+          if (destroyed || seq !== searchSeq) return;
+          tabs = Array.isArray(res && res.results) ? res.results : [];
+          totalCount = typeof (res && res.totalCount) === 'number' ? res.totalCount : tabs.length;
+
+          if (preserveSelection && prevTabId !== null) {
+            const idx = tabs.findIndex((t) => t.id === prevTabId);
+            selectedIndex = idx !== -1 ? idx : Math.min(selectedIndex, Math.max(0, tabs.length - 1));
+          } else {
+            selectedIndex = 0;
+          }
+
+          statusEl.textContent = res && res.backfilling
+            ? `Indexing pages (${res.indexedCount || 0}/${totalCount})…`
+            : `${res && typeof res.indexedCount === 'number' ? res.indexedCount : 0} indexed`;
+
+          renderList();
+        })
+        .catch(() => {
+          if (destroyed || seq !== searchSeq) return;
+          statusEl.textContent = 'Error loading tabs';
+        });
+    }
+
+    function onKeyDown(e) {
+      e.stopPropagation();
+
+      if (e.isComposing || e.keyCode === 229) {
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+        return;
+      }
+
+      if (e.key === 'ArrowDown' || (e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'n') || (e.key === 'Tab' && !e.shiftKey)) {
+        e.preventDefault();
+        updateSelectionUI(selectedIndex + 1, true);
+        return;
+      }
+
+      if (e.key === 'ArrowUp' || (e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'p') || (e.key === 'Tab' && e.shiftKey)) {
+        e.preventDefault();
+        updateSelectionUI(selectedIndex - 1, true);
+        return;
+      }
+
+      if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        if (tabs[selectedIndex]) {
+          switchToTab(tabs[selectedIndex]);
+        }
+        return;
+      }
+
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'w') {
+        e.preventDefault();
+        if (tabs[selectedIndex]) {
+          closeTabItem(tabs[selectedIndex]);
+        }
+        return;
+      }
+    }
+
+    function stopEvent(e) {
+      e.stopPropagation();
+    }
+
+    rootEl.addEventListener('keydown', onKeyDown, true);
+    rootEl.addEventListener('keyup', stopEvent, true);
+    rootEl.addEventListener('keypress', stopEvent, true);
+
+    if (mode === 'overlay') {
+      rootEl.addEventListener('mousedown', (e) => {
+        if (e.target === rootEl) {
+          e.preventDefault();
+          close();
+        }
+      });
+    }
+
+    inputEl.addEventListener('input', () => {
+      if (searchTimer) clearTimeout(searchTimer);
+      const val = inputEl.value;
+      searchTimer = setTimeout(() => {
+        searchTimer = null;
+        performSearch(val);
+      }, 30);
+    });
+
+    // Initial load & focus
+    performSearch('');
+    setTimeout(() => {
+      if (!destroyed) inputEl.focus();
+    }, 0);
+
+    return {
+      focus: () => inputEl.focus(),
+      destroy: close
+    };
+  }
+
+  root.TabScopePanel = { createPanelController };
+})(typeof globalThis !== 'undefined' ? globalThis : self);

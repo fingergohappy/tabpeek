@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "TabScope",
+  "version": "0.1.0",
+  "description": "Quickly switch Firefox tabs with title, URL, and page content search plus live thumbnail preview.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "tabscope@mycode.local",
+      "strict_min_version": "127.0"
+    }
+  },
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "permissions": [
+    "tabs",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "src/shared/matcher.js",
+      "src/background.js"
+    ]
+  },
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "TabScope (Alt+T)",
+    "default_icon": "icons/icon.svg"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+T"
+      },
+      "description": "Open TabScope popup (works on restricted pages)"
+    }
+  },
+  "options_ui": {
+    "page": "src/options.html",
+    "open_in_tab": false
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "all_frames": false,
+      "run_at": "document_start",
+      "js": [
+        "src/shared/matcher.js",
+        "src/shared/panel.js",
+        "src/content.js"
+      ]
+    }
+  ]
+}

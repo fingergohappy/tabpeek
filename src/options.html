@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TabScope Options</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #e5e7eb;
+      background: #0f172a;
+      min-width: 460px;
+    }
+    h1 {
+      font-size: 17px;
+      margin: 0 0 14px;
+      color: #f8fafc;
+      font-weight: 600;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    label.title {
+      display: block;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .hint {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid #334155;
+      background: #111827;
+      color: #f8fafc;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      outline: none;
+    }
+    input[type="text"] {
+      max-width: 140px;
+    }
+    input[type="text"]:focus, textarea:focus {
+      border-color: #60a5fa;
+    }
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+    }
+    .tip-box {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #bfdbfe;
+      margin-bottom: 16px;
+    }
+    .tip-box code {
+      background: rgba(15, 23, 42, 0.65);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #fde68a;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    button {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    button.primary:hover {
+      background: #1d4ed8;
+    }
+    button.secondary {
+      background: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    button.secondary:hover {
+      background: #334155;
+    }
+    .status {
+      font-size: 12px;
+      color: #6ee7b7;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <h1>TabScope Settings</h1>
+
+  <form id="options-form">
+    <div class="field">
+      <div class="row">
+        <input type="checkbox" id="enabled">
+        <label for="enabled">Enable in-page single-key trigger</label>
+      </div>
+      <div class="hint">When disabled, you can still open TabScope using Alt+T or the toolbar icon.</div>
+    </div>
+
+    <div class="field">
+      <label class="title" for="trigger-key">Trigger key</label>
+      <input type="text" id="trigger-key" maxlength="16" placeholder="t">
+      <div class="hint">Default is <code>t</code>. Ignored while typing inside inputs, textareas, or editable areas.</div>
+    </div>
+
+    <div class="field">
+      <label class="title" for="excluded-hosts">Excluded hostnames (one per line)</label>
+      <textarea id="excluded-hosts" placeholder="github.com&#10;mail.google.com&#10;notion.so"></textarea>
+      <div class="hint">Matches exact host or subdomain suffix (e.g. <code>github.com</code> also excludes <code>gist.github.com</code>).</div>
+    </div>
+
+    <div class="tip-box">
+      <strong>Vimium &amp; Restricted Pages:</strong> To avoid any key conflict with Vimium, add <code>unmap t</code> in Vimium Options. On restricted Firefox pages (like <code>about:newtab</code> or Add-ons Manager), press <code>Alt+T</code> to open the fallback popup.
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="primary">Save Settings</button>
+      <button type="button" id="clear-cache" class="secondary">Clear Cache</button>
+      <span id="status" class="status" role="status" aria-live="polite"></span>
+    </div>
+  </form>
+
+  <script src="options.js"></script>
+</body>
+</html>
