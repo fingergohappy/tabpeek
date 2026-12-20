@@ -454,6 +454,24 @@
         })().catch(() => ({ ok: false }));
       }
 
+      case 'CLOSE_TABS': {
+        const ids = Array.isArray(message.tabIds)
+          ? Array.from(new Set(message.tabIds.filter((id) => Number.isInteger(id))))
+          : [];
+        if (ids.length === 0) {
+          return Promise.resolve({ ok: false });
+        }
+        return (async () => {
+          await browser.tabs.remove(ids);
+          for (const id of ids) {
+            contentIndex.delete(id);
+            previewCache.delete(id);
+          }
+          schedulePersistIndex();
+          return { ok: true };
+        })().catch(() => ({ ok: false }));
+      }
+
       case 'GET_SETTINGS': {
         return getSettings();
       }

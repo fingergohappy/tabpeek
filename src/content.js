@@ -122,7 +122,8 @@
       searchTabs: (query) => browser.runtime.sendMessage({ type: 'SEARCH_TABS', query }),
       getPreview: (tabId) => browser.runtime.sendMessage({ type: 'GET_PREVIEW', tabId }),
       switchTab: (tabId, windowId) => browser.runtime.sendMessage({ type: 'SWITCH_TAB', tabId, windowId }),
-      closeTab: (tabId) => browser.runtime.sendMessage({ type: 'CLOSE_TAB', tabId })
+      closeTab: (tabId) => browser.runtime.sendMessage({ type: 'CLOSE_TAB', tabId }),
+      closeTabs: (tabIds) => browser.runtime.sendMessage({ type: 'CLOSE_TABS', tabIds })
     };
 
     controller = globalThis.TabScopePanel.createPanelController({

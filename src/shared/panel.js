@@ -157,6 +157,12 @@
       flex-shrink: 0;
     }
 
+    .ts-count-badge.is-marked {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
     .ts-body {
       flex: 1;
       min-height: 0;
@@ -204,6 +210,36 @@
     .ts-item.is-selected {
       background: rgba(59, 130, 246, 0.18);
       border-color: rgba(96, 165, 250, 0.4);
+    }
+
+    .ts-item.is-marked {
+      background: rgba(16, 185, 129, 0.1);
+      box-shadow: inset 3px 0 0 #34d399;
+    }
+
+    .ts-item.is-selected.is-marked {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(96, 165, 250, 0.5);
+      box-shadow: inset 3px 0 0 #34d399;
+    }
+
+    .ts-mark-check {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      color: #052e16;
+      background: #34d399;
+      flex-shrink: 0;
+    }
+
+    .ts-item.is-marked .ts-mark-check {
+      display: inline-flex;
     }
 
     .ts-favicon-wrap {
@@ -702,17 +738,19 @@
 
     function renderHints(modeName) {
       hintsEl.textContent = '';
+      const closeLabel = markedTabIds.size > 0 ? `Close (${markedTabIds.size})` : 'Close';
       const hintSpecs = modeName === 'search'
         ? [
             ['Enter / Esc', 'Navigate'],
             [isMac ? '↑↓ ⌃N⌃P' : '↑↓ Ctrl+N/P', 'Move'],
-            [closeShortcutLabel, 'Close']
+            [closeShortcutLabel, closeLabel]
           ]
         : [
-            [isMac ? 'j/k ↑↓ ⌃N⌃P' : 'j/k ↑↓ Ctrl+N/P', 'Move'],
+            ['j/k ↑↓', 'Move'],
+            ['l / Enter', 'Switch'],
+            ['Space', 'Mark'],
             ['f', 'Search'],
-            ['Enter', 'Switch'],
-            [closeShortcutLabel, 'Close'],
+            [closeShortcutLabel, closeLabel],
             ['Esc', 'Dismiss']
           ];
       for (const [keyText, label] of hintSpecs) {
@@ -750,7 +788,21 @@
     let lastPointerX = null;
     let lastPointerY = null;
     const localPreviewCache = new Map();
+    const markedTabIds = new Set();
     const rowElements = [];
+
+    function updateCountBadge() {
+      const labelCount = currentQuery.trim()
+        ? `${tabs.length} / ${totalCount} tabs`
+        : `${totalCount} tabs`;
+      if (markedTabIds.size > 0) {
+        countBadge.textContent = `${markedTabIds.size} marked · ${labelCount}`;
+        countBadge.classList.add('is-marked');
+      } else {
+        countBadge.textContent = labelCount;
+        countBadge.classList.remove('is-marked');
+      }
+    }
 
     function setMode(nextMode, { selectAll = false } = {}) {
       if (destroyed) return;
@@ -929,20 +981,58 @@
 
     function closeTabItem(tab) {
       if (!tab) return;
+      markedTabIds.delete(tab.id);
       localPreviewCache.delete(tab.id);
+      updateCountBadge();
+      renderHints(interactionMode);
       api.closeTab(tab.id).then(() => {
         if (!destroyed) performSearch(currentQuery, { preserveSelection: true });
       });
+    }
+
+    function closeMarkedOrCurrent() {
+      if (markedTabIds.size > 0) {
+        const ids = Array.from(markedTabIds);
+        markedTabIds.clear();
+        for (const id of ids) {
+          localPreviewCache.delete(id);
+        }
+        updateCountBadge();
+        renderHints(interactionMode);
+        const doClose = typeof api.closeTabs === 'function'
+          ? api.closeTabs(ids)
+          : Promise.all(ids.map((id) => api.closeTab(id)));
+        doClose.then(() => {
+          if (!destroyed) performSearch(currentQuery, { preserveSelection: true });
+        });
+        return;
+      }
+      if (tabs[selectedIndex]) {
+        closeTabItem(tabs[selectedIndex]);
+      }
+    }
+
+    function toggleMarkAndAdvance() {
+      const tab = tabs[selectedIndex];
+      if (!tab) return;
+      const rowEl = rowElements[selectedIndex];
+      if (markedTabIds.has(tab.id)) {
+        markedTabIds.delete(tab.id);
+        if (rowEl) rowEl.classList.remove('is-marked');
+      } else {
+        markedTabIds.add(tab.id);
+        if (rowEl) rowEl.classList.add('is-marked');
+      }
+      updateCountBadge();
+      renderHints(interactionMode);
+      updateSelectionUI(selectedIndex + 1, true);
     }
 
     function renderList() {
       listPane.textContent = '';
       rowElements.length = 0;
 
-      const labelCount = currentQuery.trim()
-        ? `${tabs.length} / ${totalCount} tabs`
-        : `${totalCount} tabs`;
-      countBadge.textContent = labelCount;
+      updateCountBadge();
 
       if (tabs.length === 0) {
         const empty = document.createElement('div');
@@ -961,6 +1051,7 @@
         const row = document.createElement('div');
         row.className = 'ts-item';
         if (index === selectedIndex) row.classList.add('is-selected');
+        if (markedTabIds.has(tab.id)) row.classList.add('is-marked');
 
         // Favicon
         const favWrap = document.createElement('div');
@@ -991,6 +1082,11 @@
 
         const titleRow = document.createElement('div');
         titleRow.className = 'ts-item-title-row';
+        const markCheck = document.createElement('span');
+        markCheck.className = 'ts-mark-check';
+        markCheck.setAttribute('aria-hidden', 'true');
+        markCheck.textContent = '✓';
+        titleRow.appendChild(markCheck);
         const titleEl = document.createElement('div');
         titleEl.className = 'ts-item-title';
         appendHighlightedText(titleEl, tab.title || 'Untitled', tokens);
@@ -1098,9 +1194,7 @@
         }
         if (isClose) {
           e.preventDefault();
-          if (tabs[selectedIndex]) {
-            closeTabItem(tabs[selectedIndex]);
-          }
+          closeMarkedOrCurrent();
           return;
         }
         return;
@@ -1131,7 +1225,13 @@
         return;
       }
 
-      if (isEnter) {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'Space' || e.key === ' ')) {
+        e.preventDefault();
+        toggleMarkAndAdvance();
+        return;
+      }
+
+      if (isEnter || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyL' || e.key === 'l'))) {
         e.preventDefault();
         if (tabs[selectedIndex]) {
           switchToTab(tabs[selectedIndex]);
@@ -1141,9 +1241,7 @@
 
       if (isClose) {
         e.preventDefault();
-        if (tabs[selectedIndex]) {
-          closeTabItem(tabs[selectedIndex]);
-        }
+        closeMarkedOrCurrent();
         return;
       }
 
