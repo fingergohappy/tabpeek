@@ -65,6 +65,11 @@
       overflow: hidden;
     }
 
+    .ts-modal:focus,
+    .ts-popup-root:focus {
+      outline: none;
+    }
+
     .ts-search-bar {
       display: flex;
       align-items: center;
@@ -73,6 +78,31 @@
       background: #111827;
       border-bottom: 1px solid rgba(148, 163, 184, 0.16);
       flex-shrink: 0;
+      transition: border-color 100ms ease;
+    }
+
+    .ts-search-bar.is-search {
+      border-bottom-color: rgba(96, 165, 250, 0.55);
+    }
+
+    .ts-mode-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .ts-mode-badge.is-search {
+      color: #dbeafe;
+      background: rgba(37, 99, 235, 0.38);
+      border-color: rgba(96, 165, 250, 0.65);
     }
 
     .ts-search-icon {
@@ -550,6 +580,7 @@
       panelEl.className = 'ts-modal';
       rootEl.appendChild(panelEl);
     }
+    panelEl.tabIndex = -1;
     container.appendChild(rootEl);
 
     // Search bar
@@ -557,10 +588,15 @@
     searchBar.className = 'ts-search-bar';
     searchBar.appendChild(createSearchIcon());
 
+    const modeBadge = document.createElement('span');
+    modeBadge.className = 'ts-mode-badge';
+    modeBadge.textContent = 'NORMAL';
+    searchBar.appendChild(modeBadge);
+
     const inputEl = document.createElement('input');
     inputEl.type = 'text';
     inputEl.className = 'ts-input';
-    inputEl.placeholder = 'Search tab title, URL, or page content…';
+    inputEl.placeholder = 'Press f to search title, URL, or page content…';
     inputEl.setAttribute('autocomplete', 'off');
     inputEl.setAttribute('spellcheck', 'false');
     searchBar.appendChild(inputEl);
@@ -635,24 +671,36 @@
     footerEl.className = 'ts-footer';
     const hintsEl = document.createElement('div');
     hintsEl.className = 'ts-hints';
-    const hintSpecs = [
-      [isMac ? '↑↓ / ⌃N⌃P' : '↑↓ / Ctrl+N/P', 'Navigate'],
-      ['Enter', 'Switch'],
-      [closeShortcutLabel, 'Close'],
-      ['Esc', 'Dismiss']
-    ];
-    for (const [keyText, label] of hintSpecs) {
-      const hint = document.createElement('span');
-      hint.className = 'ts-hint';
-      const kbd = document.createElement('kbd');
-      kbd.className = 'ts-kbd';
-      kbd.textContent = keyText;
-      const text = document.createElement('span');
-      text.textContent = label;
-      hint.appendChild(kbd);
-      hint.appendChild(text);
-      hintsEl.appendChild(hint);
+
+    function renderHints(modeName) {
+      hintsEl.textContent = '';
+      const hintSpecs = modeName === 'search'
+        ? [
+            ['Enter / Esc', 'Navigate'],
+            [isMac ? '↑↓ ⌃N⌃P' : '↑↓ Ctrl+N/P', 'Move'],
+            [closeShortcutLabel, 'Close']
+          ]
+        : [
+            [isMac ? 'j/k ↑↓ ⌃N⌃P' : 'j/k ↑↓ Ctrl+N/P', 'Move'],
+            ['f', 'Search'],
+            ['Enter', 'Switch'],
+            [closeShortcutLabel, 'Close'],
+            ['Esc', 'Dismiss']
+          ];
+      for (const [keyText, label] of hintSpecs) {
+        const hint = document.createElement('span');
+        hint.className = 'ts-hint';
+        const kbd = document.createElement('kbd');
+        kbd.className = 'ts-kbd';
+        kbd.textContent = keyText;
+        const text = document.createElement('span');
+        text.textContent = label;
+        hint.appendChild(kbd);
+        hint.appendChild(text);
+        hintsEl.appendChild(hint);
+      }
     }
+
     const statusEl = document.createElement('span');
     statusEl.className = 'ts-status';
     footerEl.appendChild(hintsEl);
@@ -661,6 +709,7 @@
 
     // State
     let destroyed = false;
+    let interactionMode = 'normal';
     let tabs = [];
     let totalCount = 0;
     let selectedIndex = 0;
@@ -675,11 +724,37 @@
     const localPreviewCache = new Map();
     const rowElements = [];
 
+    function setMode(nextMode, { selectAll = false } = {}) {
+      if (destroyed) return;
+      interactionMode = nextMode === 'search' ? 'search' : 'normal';
+      const isSearch = interactionMode === 'search';
+      searchBar.classList.toggle('is-search', isSearch);
+      modeBadge.classList.toggle('is-search', isSearch);
+      modeBadge.textContent = isSearch ? 'SEARCH' : 'NORMAL';
+      inputEl.placeholder = isSearch
+        ? 'Type to filter… (Enter / Esc to navigate)'
+        : 'Press f to search title, URL, or page content…';
+      renderHints(interactionMode);
+
+      if (isSearch) {
+        inputEl.focus();
+        if (selectAll && inputEl.value) {
+          inputEl.select();
+        }
+      } else {
+        inputEl.blur();
+        panelEl.focus({ preventScroll: true });
+      }
+    }
+
     function close() {
       if (destroyed) return;
       destroyed = true;
       if (searchTimer) clearTimeout(searchTimer);
       if (previewTimer) clearTimeout(previewTimer);
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('keyup', stopEvent, true);
+      window.removeEventListener('keypress', stopEvent, true);
       if (typeof onClose === 'function') onClose();
     }
 
@@ -963,30 +1038,69 @@
 
     function onKeyDown(e) {
       e.stopPropagation();
+      e.stopImmediatePropagation();
 
       if (e.isComposing || e.keyCode === 229) {
         return;
       }
 
+      const isDown = e.key === 'ArrowDown' || (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyN' || e.key.toLowerCase() === 'n')) || (e.key === 'Tab' && !e.shiftKey);
+      const isUp = e.key === 'ArrowUp' || (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyP' || e.key.toLowerCase() === 'p')) || (e.key === 'Tab' && e.shiftKey);
+      const isClose = e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyX' || e.key.toLowerCase() === 'x');
+      const isEnter = e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey;
+
+      if (interactionMode === 'search') {
+        if (isEnter || e.key === 'Escape') {
+          e.preventDefault();
+          setMode('normal');
+          return;
+        }
+        if (isDown) {
+          e.preventDefault();
+          updateSelectionUI(selectedIndex + 1, true);
+          return;
+        }
+        if (isUp) {
+          e.preventDefault();
+          updateSelectionUI(selectedIndex - 1, true);
+          return;
+        }
+        if (isClose) {
+          e.preventDefault();
+          if (tabs[selectedIndex]) {
+            closeTabItem(tabs[selectedIndex]);
+          }
+          return;
+        }
+        return;
+      }
+
+      // Normal (navigation) mode
       if (e.key === 'Escape') {
         e.preventDefault();
         close();
         return;
       }
 
-      if (e.key === 'ArrowDown' || (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyN' || e.key.toLowerCase() === 'n')) || (e.key === 'Tab' && !e.shiftKey)) {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && ((!e.shiftKey && (e.code === 'KeyF' || e.key === 'f')) || e.key === '/')) {
+        e.preventDefault();
+        setMode('search', { selectAll: true });
+        return;
+      }
+
+      if (isDown || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyJ' || e.key === 'j'))) {
         e.preventDefault();
         updateSelectionUI(selectedIndex + 1, true);
         return;
       }
 
-      if (e.key === 'ArrowUp' || (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyP' || e.key.toLowerCase() === 'p')) || (e.key === 'Tab' && e.shiftKey)) {
+      if (isUp || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyK' || e.key === 'k'))) {
         e.preventDefault();
         updateSelectionUI(selectedIndex - 1, true);
         return;
       }
 
-      if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (isEnter) {
         e.preventDefault();
         if (tabs[selectedIndex]) {
           switchToTab(tabs[selectedIndex]);
@@ -994,22 +1108,33 @@
         return;
       }
 
-      if (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyX' || e.key.toLowerCase() === 'x')) {
+      if (isClose) {
         e.preventDefault();
         if (tabs[selectedIndex]) {
           closeTabItem(tabs[selectedIndex]);
         }
         return;
       }
+
+      if (!e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+      }
     }
 
     function stopEvent(e) {
       e.stopPropagation();
+      e.stopImmediatePropagation();
     }
 
-    rootEl.addEventListener('keydown', onKeyDown, true);
-    rootEl.addEventListener('keyup', stopEvent, true);
-    rootEl.addEventListener('keypress', stopEvent, true);
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('keyup', stopEvent, true);
+    window.addEventListener('keypress', stopEvent, true);
+
+    inputEl.addEventListener('focus', () => {
+      if (interactionMode !== 'search' && !destroyed) {
+        setMode('search', { selectAll: false });
+      }
+    });
 
     if (mode === 'overlay') {
       rootEl.addEventListener('mousedown', (e) => {
@@ -1029,14 +1154,15 @@
       }, 30);
     });
 
-    // Initial load & focus
+    // Initial load & start in Normal navigation mode
+    renderHints('normal');
     performSearch('');
     setTimeout(() => {
-      if (!destroyed) inputEl.focus();
+      if (!destroyed) panelEl.focus({ preventScroll: true });
     }, 0);
 
     return {
-      focus: () => inputEl.focus(),
+      focus: () => (interactionMode === 'search' ? inputEl.focus() : panelEl.focus({ preventScroll: true })),
       destroy: close
     };
   }

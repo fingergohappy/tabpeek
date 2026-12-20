@@ -10,11 +10,23 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 
 - `T` (`Shift+T`) — open TabScope on normal web pages (single-key trigger, ignored inside inputs/editors; customizable in extension options)
 - `⌥T` (macOS) / `Alt+T` — open TabScope popup anywhere (including restricted Firefox pages)
-- `ArrowDown` / `⌃N` (`Ctrl+N`) / `Tab` — move down
-- `ArrowUp` / `⌃P` (`Ctrl+P`) / `Shift+Tab` — move up
+
+### Normal Mode (default on open)
+
+- `j` / `ArrowDown` / `⌃N` (`Ctrl+N`) / `Tab` — move down
+- `k` / `ArrowUp` / `⌃P` (`Ctrl+P`) / `Shift+Tab` — move up
+- `f` / `/` — enter Search mode
 - `Enter` — switch to selected tab (works across windows)
 - `⌃X` (`Ctrl+X`) — close selected tab
-- `Escape` — close panel
+- `Escape` — dismiss panel
+
+### Search Mode
+
+- Type to filter by title, URL, and page body text
+- `ArrowDown` / `⌃N` (`Ctrl+N`) / `Tab` — move down
+- `ArrowUp` / `⌃P` (`Ctrl+P`) / `Shift+Tab` — move up
+- `Enter` / `Escape` — return to Normal mode to browse with `j`/`k`
+- `⌃X` (`Ctrl+X`) — close selected tab
 
 ## Temporary Install (Development)
 
