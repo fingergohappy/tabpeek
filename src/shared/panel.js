@@ -25,7 +25,7 @@
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      padding: min(5vh, 40px) 20px 20px;
+      padding: min(8vh, 64px) 20px 24px;
       background: rgba(2, 6, 23, 0.62);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -43,8 +43,8 @@
     }
 
     .ts-modal {
-      width: min(1240px, 100%);
-      height: min(760px, calc(100vh - min(5vh, 40px) - 20px));
+      width: min(1320px, 94vw);
+      height: min(630px, calc(100vh - min(8vh, 64px) - 24px));
       display: flex;
       flex-direction: column;
       background: #0f172a;
@@ -118,9 +118,9 @@
     }
 
     .ts-list-pane {
-      width: 34%;
+      width: 31%;
       min-width: 260px;
-      max-width: 380px;
+      max-width: 360px;
       flex-shrink: 0;
       border-right: 1px solid rgba(148, 163, 184, 0.16);
       overflow-y: auto;
@@ -294,7 +294,7 @@
     .ts-thumb-img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
       object-position: top center;
       background: #0f172a;
       display: block;
