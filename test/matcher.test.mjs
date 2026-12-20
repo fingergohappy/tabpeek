@@ -114,10 +114,10 @@ test('special regex characters match literally', () => {
 });
 
 test('findHighlightRanges merges overlapping ranges cleanly', () => {
-  const ranges = matcher.findHighlightRanges('TabScope scopes tabs', ['tabscope', 'scope']);
+  const ranges = matcher.findHighlightRanges('TabPeek peeks tabs', ['tabpeek', 'peek']);
   assert.deepEqual(ranges, [
-    { start: 0, end: 8 },
-    { start: 9, end: 14 }
+    { start: 0, end: 7 },
+    { start: 8, end: 12 }
   ]);
 });
 

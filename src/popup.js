@@ -2,7 +2,7 @@
   'use strict';
 
   const app = document.getElementById('app');
-  if (!app || !globalThis.TabScopePanel) return;
+  if (!app || !globalThis.TabPeekPanel) return;
 
   const shadow = app.attachShadow({ mode: 'open' });
   let activeController = null;
@@ -28,14 +28,14 @@
   }
 
   function showPicker() {
-    if (!globalThis.TabScopeContainerPicker) return;
+    if (!globalThis.TabPeekContainerPicker) return;
     if (activeController) {
       const prev = activeController;
       activeController = null;
       prev.destroy();
     }
     clearShadow();
-    activeController = globalThis.TabScopeContainerPicker.createContainerPickerController({
+    activeController = globalThis.TabPeekContainerPicker.createContainerPickerController({
       container: shadow,
       mode: 'popup',
       api: pickerApi,
@@ -51,7 +51,7 @@
       prev.destroy();
     }
     clearShadow();
-    activeController = globalThis.TabScopePanel.createPanelController({
+    activeController = globalThis.TabPeekPanel.createPanelController({
       container: shadow,
       mode: 'popup',
       api: panelApi,

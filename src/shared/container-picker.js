@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const matcher = root.TabScopeMatcher;
+  const matcher = root.TabPeekMatcher;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const PICKER_CSS = `
@@ -823,5 +823,5 @@
     };
   }
 
-  root.TabScopeContainerPicker = { createContainerPickerController };
+  root.TabPeekContainerPicker = { createContainerPickerController };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

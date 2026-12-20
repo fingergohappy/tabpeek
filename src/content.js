@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  const HOST_ID = 'tabscope-overlay-host';
-  const SETTINGS_KEY = 'tabscopeSettings';
+  const HOST_ID = 'tabpeek-overlay-host';
+  const SETTINGS_KEY = 'tabpeekSettings';
 
   let settings = {
     enabled: true,
@@ -120,7 +120,7 @@
   }
 
   function openContainerPicker() {
-    if (hostEl || !globalThis.TabScopeContainerPicker) return;
+    if (hostEl || !globalThis.TabPeekContainerPicker) return;
     if (!document.documentElement) return;
 
     const shadow = mountOverlayHost();
@@ -130,7 +130,7 @@
         browser.runtime.sendMessage({ type: 'CREATE_TAB_IN_CONTAINER', cookieStoreId })
     };
 
-    controller = globalThis.TabScopeContainerPicker.createContainerPickerController({
+    controller = globalThis.TabPeekContainerPicker.createContainerPickerController({
       container: shadow,
       mode: 'overlay',
       api,
@@ -140,7 +140,7 @@
   }
 
   function openOverlay() {
-    if (hostEl || !globalThis.TabScopePanel) return;
+    if (hostEl || !globalThis.TabPeekPanel) return;
     if (!document.documentElement) return;
 
     const shadow = mountOverlayHost();
@@ -155,7 +155,7 @@
       togglePinTabs: (tabIds) => browser.runtime.sendMessage({ type: 'TOGGLE_PIN_TABS', tabIds })
     };
 
-    controller = globalThis.TabScopePanel.createPanelController({
+    controller = globalThis.TabPeekPanel.createPanelController({
       container: shadow,
       mode: 'overlay',
       api,
@@ -204,7 +204,7 @@
     const raw = document.body.innerText || '';
     const trimmed = raw.trim();
     if (!trimmed) return;
-    const maxChars = globalThis.TabScopeMatcher ? globalThis.TabScopeMatcher.MAX_CONTENT_CHARS : 40000;
+    const maxChars = globalThis.TabPeekMatcher ? globalThis.TabPeekMatcher.MAX_CONTENT_CHARS : 40000;
     const sample = trimmed.slice(0, maxChars);
     const sig = `${window.location.href}|${sample.length}|${sample.slice(0, 120)}|${sample.slice(-120)}`;
     if (sig === lastIndexedSignature) return;

@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const matcher = root.TabScopeMatcher;
+  const matcher = root.TabPeekMatcher;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const PANEL_CSS = `
@@ -1592,5 +1592,5 @@
     };
   }
 
-  root.TabScopePanel = { createPanelController };
+  root.TabPeekPanel = { createPanelController };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -1,11 +1,11 @@
 {
-  "name": "tabscope",
+  "name": "tabpeek",
   "version": "0.1.0",
   "private": true,
   "description": "Firefox tab switcher with full-text page content search and live thumbnail preview.",
   "scripts": {
     "test": "node --test test/matcher.test.mjs",
     "check": "node scripts/check.mjs",
-    "pack": "rm -rf dist && mkdir -p dist && zip -r dist/tabscope.zip manifest.json LICENSE icons src -x '*.DS_Store'"
+    "pack": "rm -rf dist && mkdir -p dist && zip -r dist/tabpeek.zip manifest.json LICENSE icons src -x '*.DS_Store'"
   }
 }

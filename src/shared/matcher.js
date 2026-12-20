@@ -317,7 +317,7 @@
     computeMoveOperations
   };
 
-  root.TabScopeMatcher = api;
+  root.TabPeekMatcher = api;
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;

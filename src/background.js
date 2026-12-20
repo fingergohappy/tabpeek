@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  const matcher = globalThis.TabScopeMatcher;
+  const matcher = globalThis.TabPeekMatcher;
 
-  const SETTINGS_KEY = 'tabscopeSettings';
+  const SETTINGS_KEY = 'tabpeekSettings';
   const SESSION_INDEX_KEY = 'contentIndex';
   const DEFAULT_SETTINGS = {
     enabled: true,
