@@ -5,8 +5,11 @@
   "description": "Quickly switch Firefox tabs with title, URL, and page content search plus live thumbnail preview.",
   "browser_specific_settings": {
     "gecko": {
-      "id": "tabscope@mycode.local",
-      "strict_min_version": "127.0"
+      "id": "tabscope@fingergohappy.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   },
   "icons": {
