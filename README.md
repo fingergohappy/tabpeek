@@ -9,7 +9,7 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 ## Shortcuts
 
 - `T` (`Shift+T`) — open TabScope on normal web pages (single-key trigger, ignored inside inputs/editors; customizable in extension options)
-- `t` — open **New Tab in Container** picker (`j`/`k` move, `1`–`9` quick open, `l`/`Enter` open, `Esc` cancel; also works inside TabScope Normal mode)
+- `t` — open **New Tab in Container** picker (`j`/`k` move, `f`/`/` search, `1`–`9` quick open, `l`/`Enter` open, `Esc` cancel; also works inside TabScope Normal mode)
 - `⌥T` (macOS) / `Alt+T` — open TabScope popup anywhere (including restricted Firefox pages)
 
 ### Normal Mode (default on open)

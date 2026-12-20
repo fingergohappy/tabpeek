@@ -1,6 +1,9 @@
 (function (root) {
   'use strict';
 
+  const matcher = root.TabScopeMatcher;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
   const PICKER_CSS = `
     :host {
       all: initial;
@@ -35,8 +38,8 @@
     }
 
     .ts-cp-modal {
-      width: min(440px, 92vw);
-      max-height: min(500px, 80vh);
+      width: min(460px, 92vw);
+      max-height: min(540px, 82vh);
       display: flex;
       flex-direction: column;
       background: #0f172a;
@@ -58,8 +61,8 @@
     }
 
     .ts-cp-popup-root .ts-cp-modal {
-      width: 460px;
-      max-height: 520px;
+      width: 480px;
+      max-height: 540px;
     }
 
     .ts-cp-modal:focus,
@@ -88,20 +91,78 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 13px 16px;
+      padding: 11px 16px 8px;
       background: #111827;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
       flex-shrink: 0;
     }
 
     .ts-cp-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       color: #f8fafc;
     }
 
     .ts-cp-sub {
       font-size: 11px;
+      color: #64748b;
+    }
+
+    .ts-cp-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px 10px;
+      background: #111827;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      flex-shrink: 0;
+      transition: border-color 100ms ease;
+    }
+
+    .ts-cp-search-bar.is-search {
+      border-bottom-color: rgba(96, 165, 250, 0.55);
+    }
+
+    .ts-cp-search-icon {
+      width: 15px;
+      height: 15px;
+      color: #60a5fa;
+      flex-shrink: 0;
+    }
+
+    .ts-cp-mode-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .ts-cp-mode-badge.is-search {
+      color: #dbeafe;
+      background: rgba(37, 99, 235, 0.38);
+      border-color: rgba(96, 165, 250, 0.65);
+    }
+
+    .ts-cp-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #f9fafb;
+      font-size: 13px;
+      font-family: inherit;
+      line-height: 1.4;
+      caret-color: #60a5fa;
+    }
+
+    .ts-cp-input::placeholder {
       color: #64748b;
     }
 
@@ -174,6 +235,13 @@
       text-overflow: ellipsis;
     }
 
+    mark.ts-cp-hl {
+      background: rgba(250, 204, 21, 0.28);
+      color: #fef08a;
+      border-radius: 3px;
+      padding: 0 1px;
+    }
+
     .ts-cp-current {
       font-size: 10px;
       font-weight: 600;
@@ -222,6 +290,53 @@
     }
   `;
 
+  function createSearchIcon() {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('class', 'ts-cp-search-icon');
+
+    const circle = document.createElementNS(SVG_NS, 'circle');
+    circle.setAttribute('cx', '11');
+    circle.setAttribute('cy', '11');
+    circle.setAttribute('r', '7');
+    svg.appendChild(circle);
+
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', 'M20 20l-3.5-3.5');
+    svg.appendChild(path);
+
+    return svg;
+  }
+
+  function appendHighlightedText(container, text, tokens) {
+    const safeText = typeof text === 'string' ? text : '';
+    const ranges = matcher ? matcher.findHighlightRanges(safeText, tokens) : [];
+    if (ranges.length === 0) {
+      container.textContent = safeText;
+      return;
+    }
+
+    let cursor = 0;
+    for (const range of ranges) {
+      if (range.start > cursor) {
+        container.appendChild(document.createTextNode(safeText.slice(cursor, range.start)));
+      }
+      const mark = document.createElement('mark');
+      mark.className = 'ts-cp-hl';
+      mark.textContent = safeText.slice(range.start, range.end);
+      container.appendChild(mark);
+      cursor = range.end;
+    }
+    if (cursor < safeText.length) {
+      container.appendChild(document.createTextNode(safeText.slice(cursor)));
+    }
+  }
+
   function createContainerPickerController({
     container,
     mode = 'overlay',
@@ -243,7 +358,7 @@
     rootEl.appendChild(modalEl);
     container.appendChild(rootEl);
 
-    // Hidden non-readonly input so Vimium yields single-key shortcuts.
+    // Hidden non-readonly input so Vimium yields single-key shortcuts in Normal mode.
     const keySink = document.createElement('input');
     keySink.type = 'text';
     keySink.className = 'ts-key-sink';
@@ -263,45 +378,119 @@
     titleEl.textContent = 'New Tab in Container';
     const subEl = document.createElement('span');
     subEl.className = 'ts-cp-sub';
-    subEl.textContent = 'Pick identity';
+    subEl.textContent = 'Loading…';
     headerEl.appendChild(titleEl);
     headerEl.appendChild(subEl);
     modalEl.appendChild(headerEl);
+
+    const searchBar = document.createElement('div');
+    searchBar.className = 'ts-cp-search-bar';
+    searchBar.appendChild(createSearchIcon());
+
+    const modeBadge = document.createElement('span');
+    modeBadge.className = 'ts-cp-mode-badge';
+    modeBadge.textContent = 'NORMAL';
+    searchBar.appendChild(modeBadge);
+
+    const inputEl = document.createElement('input');
+    inputEl.type = 'text';
+    inputEl.className = 'ts-cp-input';
+    inputEl.placeholder = 'Press f to filter containers…';
+    inputEl.setAttribute('autocomplete', 'off');
+    inputEl.setAttribute('spellcheck', 'false');
+    searchBar.appendChild(inputEl);
+    modalEl.appendChild(searchBar);
 
     const listEl = document.createElement('div');
     listEl.className = 'ts-cp-list';
     modalEl.appendChild(listEl);
 
+    const isMac = /mac/i.test(
+      (navigator.userAgentData && navigator.userAgentData.platform) ||
+      navigator.platform ||
+      navigator.userAgent ||
+      ''
+    );
+
     const footerEl = document.createElement('div');
     footerEl.className = 'ts-cp-footer';
-    const hintSpecs = [
-      ['j/k ↑↓', 'Move'],
-      ['1-9', 'Quick open'],
-      ['l / Enter', 'Open'],
-      ['Esc', 'Cancel']
-    ];
-    for (const [keyText, label] of hintSpecs) {
-      const hint = document.createElement('span');
-      hint.className = 'ts-cp-hint';
-      const kbd = document.createElement('kbd');
-      kbd.className = 'ts-cp-kbd';
-      kbd.textContent = keyText;
-      const text = document.createElement('span');
-      text.textContent = label;
-      hint.appendChild(kbd);
-      hint.appendChild(text);
-      footerEl.appendChild(hint);
+
+    function renderHints(modeName) {
+      footerEl.textContent = '';
+      const hintSpecs = modeName === 'search'
+        ? [
+            ['Enter / Esc', 'Navigate'],
+            [isMac ? '↑↓ ⌃N⌃P' : '↑↓ Ctrl+N/P', 'Move']
+          ]
+        : [
+            ['j/k', 'Move'],
+            ['f', 'Search'],
+            ['1-9', 'Quick'],
+            ['l / Enter', 'Open'],
+            ['Esc', 'Cancel']
+          ];
+      for (const [keyText, label] of hintSpecs) {
+        const hint = document.createElement('span');
+        hint.className = 'ts-cp-hint';
+        const kbd = document.createElement('kbd');
+        kbd.className = 'ts-cp-kbd';
+        kbd.textContent = keyText;
+        const text = document.createElement('span');
+        text.textContent = label;
+        hint.appendChild(kbd);
+        hint.appendChild(text);
+        footerEl.appendChild(hint);
+      }
     }
+
     modalEl.appendChild(footerEl);
 
     let destroyed = false;
-    let items = [];
+    let interactionMode = 'normal';
+    let containersSupported = true;
+    let allItems = [];
+    let filteredItems = [];
+    let currentQuery = '';
     let currentCookieStoreId = 'firefox-default';
     let selectedIndex = 0;
     let opening = false;
     let lastPointerX = null;
     let lastPointerY = null;
     const rowElements = [];
+
+    function updateSubLabel() {
+      if (!containersSupported) {
+        subEl.textContent = 'Containers disabled in Firefox';
+        return;
+      }
+      subEl.textContent = currentQuery.trim()
+        ? `${filteredItems.length} / ${allItems.length}`
+        : `${allItems.length} options`;
+    }
+
+    function setMode(nextMode, { selectAll = false } = {}) {
+      if (destroyed) return;
+      interactionMode = nextMode === 'search' ? 'search' : 'normal';
+      const isSearch = interactionMode === 'search';
+      searchBar.classList.toggle('is-search', isSearch);
+      modeBadge.classList.toggle('is-search', isSearch);
+      modeBadge.textContent = isSearch ? 'SEARCH' : 'NORMAL';
+      inputEl.placeholder = isSearch
+        ? 'Type container name… (Enter / Esc to navigate)'
+        : 'Press f to filter containers…';
+      renderHints(interactionMode);
+
+      if (isSearch) {
+        inputEl.focus();
+        if (selectAll && inputEl.value) {
+          inputEl.select();
+        }
+      } else {
+        inputEl.blur();
+        keySink.value = '';
+        keySink.focus({ preventScroll: true });
+      }
+    }
 
     function close() {
       if (destroyed) return;
@@ -315,8 +504,8 @@
     }
 
     function updateSelection(newIndex, scrollIntoView = true) {
-      if (items.length === 0) return;
-      const clamped = ((newIndex % items.length) + items.length) % items.length;
+      if (filteredItems.length === 0) return;
+      const clamped = ((newIndex % filteredItems.length) + filteredItems.length) % filteredItems.length;
       const prevEl = rowElements[selectedIndex];
       if (prevEl) prevEl.classList.remove('is-selected');
       selectedIndex = clamped;
@@ -341,19 +530,40 @@
         });
     }
 
-    function renderList() {
+    function applyFilter(query) {
+      currentQuery = query;
+      const tokens = matcher
+        ? matcher.tokenizeQuery(query)
+        : query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+      if (tokens.length === 0) {
+        filteredItems = allItems.slice();
+      } else {
+        filteredItems = allItems.filter((item) => {
+          const nameLower = String(item.name || item.cookieStoreId || '').toLowerCase();
+          return tokens.every((token) => nameLower.includes(token));
+        });
+      }
+      selectedIndex = 0;
+      updateSubLabel();
+      renderList(tokens);
+    }
+
+    function renderList(tokens = []) {
       listEl.textContent = '';
       rowElements.length = 0;
 
-      if (items.length === 0) {
+      if (filteredItems.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'ts-cp-empty';
-        empty.textContent = 'No containers available';
+        empty.textContent = currentQuery.trim()
+          ? `No containers match "${currentQuery.trim()}"`
+          : 'No containers available';
         listEl.appendChild(empty);
         return;
       }
 
-      items.forEach((item, index) => {
+      filteredItems.forEach((item, index) => {
         const row = document.createElement('div');
         row.className = 'ts-cp-row';
         if (index === selectedIndex) row.classList.add('is-selected');
@@ -370,7 +580,7 @@
 
         const nameEl = document.createElement('span');
         nameEl.className = 'ts-cp-name';
-        nameEl.textContent = item.name || item.cookieStoreId;
+        appendHighlightedText(nameEl, item.name || item.cookieStoreId, tokens);
         row.appendChild(nameEl);
 
         if (item.cookieStoreId === currentCookieStoreId) {
@@ -402,46 +612,71 @@
 
       if (e.isComposing || e.keyCode === 229) return;
 
+      const isDown =
+        e.key === 'ArrowDown' ||
+        (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyN' || e.key.toLowerCase() === 'n')) ||
+        (e.key === 'Tab' && !e.shiftKey);
+
+      const isUp =
+        e.key === 'ArrowUp' ||
+        (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyP' || e.key.toLowerCase() === 'p')) ||
+        (e.key === 'Tab' && e.shiftKey);
+
+      const isEnter = e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey;
+
+      if (interactionMode === 'search') {
+        if (isEnter || e.key === 'Escape') {
+          e.preventDefault();
+          setMode('normal');
+          return;
+        }
+        if (isDown) {
+          e.preventDefault();
+          updateSelection(selectedIndex + 1, true);
+          return;
+        }
+        if (isUp) {
+          e.preventDefault();
+          updateSelection(selectedIndex - 1, true);
+          return;
+        }
+        return;
+      }
+
+      // Normal mode
       if (e.key === 'Escape') {
         e.preventDefault();
         close();
         return;
       }
 
-      const isDown =
-        e.key === 'ArrowDown' ||
-        (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyN' || e.key.toLowerCase() === 'n')) ||
-        (e.key === 'Tab' && !e.shiftKey) ||
-        (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyJ' || e.key === 'j'));
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && ((!e.shiftKey && (e.code === 'KeyF' || e.key === 'f')) || e.key === '/')) {
+        e.preventDefault();
+        setMode('search', { selectAll: true });
+        return;
+      }
 
-      if (isDown) {
+      if (isDown || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyJ' || e.key === 'j'))) {
         e.preventDefault();
         updateSelection(selectedIndex + 1, true);
         return;
       }
 
-      const isUp =
-        e.key === 'ArrowUp' ||
-        (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyP' || e.key.toLowerCase() === 'p')) ||
-        (e.key === 'Tab' && e.shiftKey) ||
-        (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyK' || e.key === 'k'));
-
-      if (isUp) {
+      if (isUp || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyK' || e.key === 'k'))) {
         e.preventDefault();
         updateSelection(selectedIndex - 1, true);
         return;
       }
 
-      const isEnter = e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey;
       if (isEnter || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyL' || e.key === 'l'))) {
         e.preventDefault();
-        if (items[selectedIndex]) openSelected(items[selectedIndex]);
+        if (filteredItems[selectedIndex]) openSelected(filteredItems[selectedIndex]);
         return;
       }
 
       if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.key >= '1' && e.key <= '9') {
         e.preventDefault();
-        const target = items[Number(e.key) - 1];
+        const target = filteredItems[Number(e.key) - 1];
         if (target) openSelected(target);
         return;
       }
@@ -462,10 +697,23 @@
       window.addEventListener('keypress', stopEvent, true);
     }
 
-    modalEl.addEventListener('mouseup', () => {
-      if (destroyed) return;
+    inputEl.addEventListener('focus', () => {
+      if (interactionMode !== 'search' && !destroyed) {
+        setMode('search', { selectAll: false });
+      }
+    });
+
+    inputEl.addEventListener('input', () => {
+      applyFilter(inputEl.value);
+    });
+
+    modalEl.addEventListener('mouseup', (e) => {
+      if (destroyed || interactionMode !== 'normal') return;
+      if (e.target === inputEl || e.composedPath().includes(inputEl)) return;
       setTimeout(() => {
-        if (!destroyed) keySink.focus({ preventScroll: true });
+        if (!destroyed && interactionMode === 'normal') {
+          keySink.focus({ preventScroll: true });
+        }
       }, 0);
     });
 
@@ -478,31 +726,32 @@
       });
     }
 
+    renderHints('normal');
+
     api
       .getContainers()
       .then((res) => {
         if (destroyed) return;
-        items = Array.isArray(res && res.items) ? res.items : [];
+        allItems = Array.isArray(res && res.items) ? res.items : [];
         currentCookieStoreId = (res && res.currentCookieStoreId) || 'firefox-default';
-        selectedIndex = 0;
-        subEl.textContent = res && res.supported
-          ? `${items.length} options`
-          : 'Containers disabled in Firefox';
-        renderList();
+        containersSupported = Boolean(!res || res.supported !== false);
+        applyFilter(currentQuery);
       })
       .catch(() => {
         if (destroyed) return;
         subEl.textContent = 'Failed to load';
-        renderList();
+        renderList([]);
       });
 
     keySink.focus({ preventScroll: true });
     setTimeout(() => {
-      if (!destroyed) keySink.focus({ preventScroll: true });
+      if (!destroyed && interactionMode === 'normal') {
+        keySink.focus({ preventScroll: true });
+      }
     }, 0);
 
     return {
-      focus: () => keySink.focus({ preventScroll: true }),
+      focus: () => (interactionMode === 'search' ? inputEl.focus() : keySink.focus({ preventScroll: true })),
       handleKeyDown: onKeyDown,
       handleKeyPass: stopEvent,
       destroy: close
