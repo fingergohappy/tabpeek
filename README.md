@@ -13,7 +13,7 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 - `ArrowDown` / `⌃N` (`Ctrl+N`) / `Tab` — move down
 - `ArrowUp` / `⌃P` (`Ctrl+P`) / `Shift+Tab` — move up
 - `Enter` — switch to selected tab (works across windows)
-- `⌥W` (macOS) / `Alt+W` — close selected tab
+- `⌃X` (`Ctrl+X`) — close selected tab
 - `Escape` — close panel
 
 ## Temporary Install (Development)

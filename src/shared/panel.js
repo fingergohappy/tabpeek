@@ -628,7 +628,7 @@
       navigator.userAgent ||
       ''
     );
-    const closeShortcutLabel = isMac ? '⌥W' : 'Alt+W';
+    const closeShortcutLabel = isMac ? '⌃X' : 'Ctrl+X';
 
     // Footer
     const footerEl = document.createElement('div');
@@ -994,7 +994,7 @@
         return;
       }
 
-      if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyW' || e.key.toLowerCase() === 'w')) {
+      if (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyX' || e.key.toLowerCase() === 'x')) {
         e.preventDefault();
         if (tabs[selectedIndex]) {
           closeTabItem(tabs[selectedIndex]);
