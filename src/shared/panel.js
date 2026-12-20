@@ -25,7 +25,7 @@
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      padding: min(10vh, 72px) 20px 24px;
+      padding: min(5vh, 40px) 20px 20px;
       background: rgba(2, 6, 23, 0.62);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -43,8 +43,8 @@
     }
 
     .ts-modal {
-      width: min(940px, 100%);
-      height: min(600px, calc(100vh - min(10vh, 72px) - 24px));
+      width: min(1240px, 100%);
+      height: min(760px, calc(100vh - min(5vh, 40px) - 20px));
       display: flex;
       flex-direction: column;
       background: #0f172a;
@@ -56,8 +56,8 @@
     }
 
     .ts-popup-root {
-      width: 780px;
-      height: 540px;
+      width: 800px;
+      height: 600px;
       display: flex;
       flex-direction: column;
       background: #0f172a;
@@ -118,8 +118,10 @@
     }
 
     .ts-list-pane {
-      width: 46%;
-      min-width: 0;
+      width: 34%;
+      min-width: 260px;
+      max-width: 380px;
+      flex-shrink: 0;
       border-right: 1px solid rgba(148, 163, 184, 0.16);
       overflow-y: auto;
       padding: 6px;
@@ -217,19 +219,6 @@
       text-overflow: ellipsis;
     }
 
-    .ts-pill {
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 1px 5px;
-      border-radius: 4px;
-      color: #93c5fd;
-      background: rgba(59, 130, 246, 0.2);
-      border: 1px solid rgba(96, 165, 250, 0.3);
-      flex-shrink: 0;
-    }
-
     .ts-item-url {
       font-size: 11px;
       color: #64748b;
@@ -237,17 +226,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
       margin-top: 1px;
-    }
-
-    .ts-item-snippet {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 3px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      line-height: 1.35;
     }
 
     .ts-close-btn {
@@ -289,26 +267,24 @@
     }
 
     .ts-preview-pane {
-      width: 54%;
+      flex: 1;
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      padding: 14px;
+      gap: 8px;
+      padding: 12px 14px 14px;
       background: #0b1220;
-      overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+      overflow: hidden;
     }
 
     .ts-thumb-frame {
       position: relative;
       width: 100%;
       flex: 1 1 auto;
-      min-height: 220px;
+      min-height: 0;
       border-radius: 10px;
       overflow: hidden;
-      background: #111827;
+      background: #0f172a;
       border: 1px solid rgba(148, 163, 184, 0.2);
       display: flex;
       align-items: center;
@@ -318,8 +294,9 @@
     .ts-thumb-img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       object-position: top center;
+      background: #0f172a;
       display: block;
     }
 
@@ -355,50 +332,56 @@
     .ts-meta {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 2px;
       min-width: 0;
       flex-shrink: 0;
     }
 
+    .ts-meta-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
     .ts-meta-title {
-      font-size: 14px;
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
       font-weight: 600;
       color: #f8fafc;
       line-height: 1.35;
-      word-break: break-word;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .ts-meta-url {
       font-size: 11px;
       color: #60a5fa;
-      word-break: break-all;
       line-height: 1.35;
       opacity: 0.9;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .ts-badges {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 2px;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .ts-badge {
       font-size: 10px;
       font-weight: 600;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
       border: 1px solid rgba(148, 163, 184, 0.22);
       color: #cbd5e1;
       background: rgba(148, 163, 184, 0.1);
+      white-space: nowrap;
     }
 
     .ts-badge.is-active {
@@ -407,42 +390,10 @@
       background: rgba(16, 185, 129, 0.14);
     }
 
-    .ts-badge.is-content {
-      color: #93c5fd;
-      border-color: rgba(96, 165, 250, 0.35);
-      background: rgba(59, 130, 246, 0.14);
-    }
-
     .ts-badge.is-warn {
       color: #fcd34d;
       border-color: rgba(251, 191, 36, 0.35);
       background: rgba(245, 158, 11, 0.14);
-    }
-
-    .ts-context {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .ts-context-label {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #64748b;
-    }
-
-    .ts-snippet-card {
-      font-size: 12px;
-      line-height: 1.5;
-      color: #cbd5e1;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 8px;
-      padding: 8px 10px;
-      word-break: break-word;
     }
 
     mark.ts-hl {
@@ -633,16 +584,19 @@
 
     const metaEl = document.createElement('div');
     metaEl.className = 'ts-meta';
+    const metaTitleRow = document.createElement('div');
+    metaTitleRow.className = 'ts-meta-title-row';
     const metaTitle = document.createElement('div');
     metaTitle.className = 'ts-meta-title';
-    const metaUrl = document.createElement('div');
-    metaUrl.className = 'ts-meta-url';
     const badgesEl = document.createElement('div');
     badgesEl.className = 'ts-badges';
     badgesEl.style.display = 'none';
-    metaEl.appendChild(metaTitle);
+    metaTitleRow.appendChild(metaTitle);
+    metaTitleRow.appendChild(badgesEl);
+    const metaUrl = document.createElement('div');
+    metaUrl.className = 'ts-meta-url';
+    metaEl.appendChild(metaTitleRow);
     metaEl.appendChild(metaUrl);
-    metaEl.appendChild(badgesEl);
     previewPane.appendChild(metaEl);
 
     const thumbFrame = document.createElement('div');
@@ -664,11 +618,6 @@
     thumbFrame.appendChild(thumbLoading);
     thumbFrame.appendChild(thumbPlaceholder);
     previewPane.appendChild(thumbFrame);
-
-    const contextEl = document.createElement('div');
-    contextEl.className = 'ts-context';
-    contextEl.style.display = 'none';
-    previewPane.appendChild(contextEl);
 
     bodyEl.appendChild(previewPane);
     panelEl.appendChild(bodyEl);
@@ -816,8 +765,6 @@
     function renderPreview(tab, immediate = false) {
       badgesEl.textContent = '';
       badgesEl.style.display = 'none';
-      contextEl.textContent = '';
-      contextEl.style.display = 'none';
 
       if (!tab) {
         metaTitle.textContent = 'No matching tabs';
@@ -834,11 +781,8 @@
       const badges = [];
       if (tab.active) badges.push({ label: 'Active', cls: 'is-active' });
       if (tab.pinned) badges.push({ label: 'Pinned', cls: '' });
-      if (tab.audible) badges.push({ label: 'Playing audio', cls: '' });
+      if (tab.audible) badges.push({ label: 'Playing', cls: '' });
       if (tab.discarded) badges.push({ label: 'Unloaded', cls: 'is-warn' });
-      if (tab.matchedIn && tab.matchedIn.content) {
-        badges.push({ label: 'Matched in content', cls: 'is-content' });
-      }
       if (badges.length > 0) {
         badgesEl.style.display = 'flex';
         for (const b of badges) {
@@ -846,21 +790,6 @@
           span.className = `ts-badge ${b.cls}`.trim();
           span.textContent = b.label;
           badgesEl.appendChild(span);
-        }
-      }
-
-      if (tab.snippets && tab.snippets.length > 0) {
-        contextEl.style.display = 'flex';
-        const label = document.createElement('div');
-        label.className = 'ts-context-label';
-        label.textContent = 'Matched page text';
-        contextEl.appendChild(label);
-
-        for (const snippet of tab.snippets) {
-          const card = document.createElement('div');
-          card.className = 'ts-snippet-card';
-          appendHighlightedText(card, snippet, tokens);
-          contextEl.appendChild(card);
         }
       }
 
@@ -960,26 +889,12 @@
         titleEl.className = 'ts-item-title';
         appendHighlightedText(titleEl, tab.title || 'Untitled', tokens);
         titleRow.appendChild(titleEl);
-
-        if (tab.matchedIn && tab.matchedIn.content && !tab.matchedIn.title) {
-          const pill = document.createElement('span');
-          pill.className = 'ts-pill';
-          pill.textContent = 'text';
-          titleRow.appendChild(pill);
-        }
         main.appendChild(titleRow);
 
         const urlEl = document.createElement('div');
         urlEl.className = 'ts-item-url';
         appendHighlightedText(urlEl, formatDisplayUrl(tab.url), tokens);
         main.appendChild(urlEl);
-
-        if (tab.matchedIn && tab.matchedIn.content && tab.snippets && tab.snippets[0]) {
-          const snipEl = document.createElement('div');
-          snipEl.className = 'ts-item-snippet';
-          appendHighlightedText(snipEl, tab.snippets[0], tokens);
-          main.appendChild(snipEl);
-        }
         row.appendChild(main);
 
         // Close button

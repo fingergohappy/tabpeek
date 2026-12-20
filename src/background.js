@@ -13,7 +13,7 @@
 
   const MAX_SESSION_CONTENT_CHARS = 25000;
   const MAX_SESSION_ENTRIES = 150;
-  const MAX_PREVIEW_ENTRIES = 60;
+  const MAX_PREVIEW_ENTRIES = 40;
   const PREVIEW_TTL_MS = 30000;
   const BACKFILL_BATCH_SIZE = 5;
 
@@ -248,8 +248,8 @@
     try {
       const dataUrl = await browser.tabs.captureTab(tabId, {
         format: 'jpeg',
-        quality: 68,
-        scale: 0.5
+        quality: 82,
+        scale: 1
       });
       if (!dataUrl) {
         return { ok: false, reason: 'unavailable' };
