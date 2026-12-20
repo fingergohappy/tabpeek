@@ -7,7 +7,7 @@
   const SESSION_INDEX_KEY = 'contentIndex';
   const DEFAULT_SETTINGS = {
     enabled: true,
-    triggerKey: 't',
+    triggerKey: 'T',
     excludedHosts: []
   };
 

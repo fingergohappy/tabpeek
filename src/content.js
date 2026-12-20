@@ -6,7 +6,7 @@
 
   let settings = {
     enabled: true,
-    triggerKey: 't',
+    triggerKey: 'T',
     excludedHosts: []
   };
 
@@ -23,7 +23,7 @@
         if (res && typeof res === 'object') {
           settings = {
             enabled: typeof res.enabled === 'boolean' ? res.enabled : true,
-            triggerKey: typeof res.triggerKey === 'string' && res.triggerKey ? res.triggerKey : 't',
+            triggerKey: typeof res.triggerKey === 'string' && res.triggerKey ? res.triggerKey : 'T',
             excludedHosts: Array.isArray(res.excludedHosts) ? res.excludedHosts : []
           };
         }
@@ -73,11 +73,13 @@
   }
 
   function matchesTriggerKey(e) {
-    const trigger = settings.triggerKey || 't';
+    const trigger = settings.triggerKey || 'T';
     if (e.ctrlKey || e.metaKey || e.altKey) return false;
     if (trigger.length === 1) {
       const isLowerLetter = trigger >= 'a' && trigger <= 'z';
       if (isLowerLetter && e.shiftKey) return false;
+      const isUpperLetter = trigger >= 'A' && trigger <= 'Z';
+      if (isUpperLetter && !e.shiftKey) return false;
       return e.key === trigger;
     }
     return e.key.toLowerCase() === trigger.toLowerCase();
@@ -174,7 +176,7 @@
       if (next && typeof next === 'object') {
         settings = {
           enabled: typeof next.enabled === 'boolean' ? next.enabled : true,
-          triggerKey: typeof next.triggerKey === 'string' && next.triggerKey ? next.triggerKey : 't',
+          triggerKey: typeof next.triggerKey === 'string' && next.triggerKey ? next.triggerKey : 'T',
           excludedHosts: Array.isArray(next.excludedHosts) ? next.excludedHosts : []
         };
       }

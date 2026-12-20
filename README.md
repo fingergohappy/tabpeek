@@ -1,6 +1,6 @@
 # TabScope
 
-A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `t` with:
+A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Shift+T`) with:
 
 - Left pane: fast tab list filtered in real time by **title**, **URL**, and **page body text**
 - Right pane: live **thumbnail preview** (`tabs.captureTab`) with status badges and matched text snippets
@@ -8,7 +8,7 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `t` with
 
 ## Shortcuts
 
-- `t` — open TabScope on normal web pages (single-key trigger, ignored inside inputs/editors; customizable in extension options)
+- `T` (`Shift+T`) — open TabScope on normal web pages (single-key trigger, ignored inside inputs/editors; customizable in extension options)
 - `Alt+T` — open TabScope popup anywhere (including restricted Firefox pages)
 - `ArrowDown` / `Ctrl+n` / `Tab` — move down
 - `ArrowUp` / `Ctrl+p` / `Shift+Tab` — move up
@@ -24,10 +24,10 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `t` with
 
 ## Coexisting with Vimium
 
-TabScope listens in the capture phase at `document_start`, so `t` usually wins before Vimium. To keep behavior completely predictable, open Vimium Options and add:
+TabScope listens in the capture phase at `document_start`, so `T` (`Shift+T`) usually wins before Vimium while leaving lowercase `t` free for Vimium's new-tab shortcut. To keep behavior completely predictable, open Vimium Options and add:
 
 ```text
-unmap t
+unmap T
 ```
 
 If you prefer a different key (or want to disable the single-key trigger on specific sites like GitHub/Gmail/Notion), open TabScope's **Options** page from `about:addons`.

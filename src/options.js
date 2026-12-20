@@ -22,7 +22,7 @@
   function applySettings(settings) {
     const data = settings && typeof settings === 'object' ? settings : {};
     enabledInput.checked = typeof data.enabled === 'boolean' ? data.enabled : true;
-    triggerKeyInput.value = typeof data.triggerKey === 'string' && data.triggerKey ? data.triggerKey : 't';
+    triggerKeyInput.value = typeof data.triggerKey === 'string' && data.triggerKey ? data.triggerKey : 'T';
     excludedHostsInput.value = Array.isArray(data.excludedHosts) ? data.excludedHosts.join('\n') : '';
   }
 
@@ -33,7 +33,7 @@
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const triggerKey = triggerKeyInput.value.trim() || 't';
+    const triggerKey = triggerKeyInput.value.trim() || 'T';
     const excludedHosts = excludedHostsInput.value
       .split(/\r?\n/)
       .map((line) => line.trim())
