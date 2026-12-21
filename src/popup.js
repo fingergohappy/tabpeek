@@ -20,7 +20,10 @@
   const pickerApi = {
     getContainers: () => browser.runtime.sendMessage({ type: 'GET_CONTAINERS' }),
     getBookmarkTree: () => browser.runtime.sendMessage({ type: 'GET_BOOKMARK_TREE' }),
-    searchBookmarks: (query) => browser.runtime.sendMessage({ type: 'SEARCH_BOOKMARKS', query }),
+    searchBookmarks: (query, includeHistory) =>
+      browser.runtime.sendMessage({ type: 'SEARCH_BOOKMARKS', query, includeHistory }),
+    setHistorySuggestions: (enabled) =>
+      browser.runtime.sendMessage({ type: 'SET_HISTORY_SUGGESTIONS', enabled }),
     openBookmark: (url, openMode) =>
       browser.runtime.sendMessage({ type: 'OPEN_BOOKMARK', url, mode: openMode }),
     createTabInContainer: (cookieStoreId, url) =>

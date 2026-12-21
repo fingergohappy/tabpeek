@@ -50,7 +50,7 @@ Key Features
   - l / Enter — switch to the selected tab (works across windows)
   - f / / — enter SEARCH mode (Enter / Esc returns to NORMAL mode)
   - Esc — clear all marks first, or dismiss panel
-• 2-Step New Tab Launcher (lowercase t): Step 1 picks a Firefox Container (1–9, j/k, f filter, n for instant blank tab); Step 2 opens a Miller-column hierarchical Bookmark Tree with live folder previews, l/h drill-down, cross-folder search, and direct URL entry (f or /), or o for the current tab.
+• 3-Column New Tab Launcher (lowercase t): Stable workspace with Containers (left), hierarchical Bookmark Tree + optional History suggestions + Direct URL entry (center), and live folder/item Preview (right). Lock any container with 1–9 or j/k, drill folders with l/h, search or enter URLs with f//, press o for the current tab, and toggle history suggestions live with Shift+H.
 • Restricted page fallback: Press Alt+T (Option+T on macOS) or click the toolbar icon to open TabPeek on about:newtab, about:config, and add-on pages.
 • Clean & isolated: Shadow DOM UI prevents style bleed from host pages. Zero external dependencies, zero analytics, zero network requests.
 
@@ -128,6 +128,7 @@ Thank you for reviewing TabPeek!
    - `storage`: Stores user preferences in `storage.local` and ephemeral content search index in `storage.session`.
    - `contextualIdentities` & `cookies`: Required together in Firefox to list the user's Containers and create new tabs inside a chosen `cookieStoreId` via `browser.tabs.create()`. TabPeek never reads, modifies, or transmits any cookie values.
    - `bookmarks`: Reads the user's bookmarks locally via `browser.bookmarks.getTree()` solely for the unified `t` New Tab Launcher so bookmarks can be searched and opened directly in any Firefox Container.
+   - `history`: Reads recent browsing history locally via `browser.history.search()` only when the user has history suggestions enabled (toggleable live with `Shift+H` or in Options). Nothing is stored externally or transmitted.
 
 3. Data collection & network:
    Zero network requests. `data_collection_permissions.required` is set to `["none"]`.

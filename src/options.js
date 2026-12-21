@@ -6,6 +6,7 @@
   const triggerKeyInput = document.getElementById('trigger-key');
   const newTabEnabledInput = document.getElementById('new-tab-enabled');
   const newTabTriggerKeyInput = document.getElementById('new-tab-trigger-key');
+  const historySuggestionsInput = document.getElementById('history-suggestions');
   const excludedHostsInput = document.getElementById('excluded-hosts');
   const clearCacheBtn = document.getElementById('clear-cache');
   const statusEl = document.getElementById('status');
@@ -27,6 +28,7 @@
     triggerKeyInput.value = typeof data.triggerKey === 'string' && data.triggerKey ? data.triggerKey : 'T';
     newTabEnabledInput.checked = typeof data.newTabEnabled === 'boolean' ? data.newTabEnabled : true;
     newTabTriggerKeyInput.value = typeof data.newTabTriggerKey === 'string' && data.newTabTriggerKey ? data.newTabTriggerKey : 't';
+    historySuggestionsInput.checked = typeof data.historySuggestionsEnabled === 'boolean' ? data.historySuggestionsEnabled : true;
     excludedHostsInput.value = Array.isArray(data.excludedHosts) ? data.excludedHosts.join('\n') : '';
   }
 
@@ -52,6 +54,7 @@
           triggerKey,
           newTabEnabled: newTabEnabledInput.checked,
           newTabTriggerKey,
+          historySuggestionsEnabled: historySuggestionsInput.checked,
           excludedHosts
         }
       })

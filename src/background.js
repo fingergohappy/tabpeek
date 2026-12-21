@@ -10,6 +10,7 @@
     triggerKey: 'T',
     newTabEnabled: true,
     newTabTriggerKey: 't',
+    historySuggestionsEnabled: true,
     excludedHosts: []
   };
 
@@ -54,6 +55,10 @@
   let bookmarkTreeCache = null;
   /** @type {Array<{ id: string, title: string, url: string, folder: string, dateAdded: number }> | null} */
   let bookmarksCache = null;
+  /** @type {{ items: Array<object>, fetchedAt: number } | null} */
+  let historyCache = null;
+  const HISTORY_CACHE_TTL_MS = 15000;
+  const HISTORY_LOOKBACK_MS = 90 * 24 * 60 * 60 * 1000;
 
   let sessionHydrated = false;
   let hydrationPromise = null;
@@ -103,6 +108,9 @@
     const newTabEnabled = typeof src.newTabEnabled === 'boolean' ? src.newTabEnabled : DEFAULT_SETTINGS.newTabEnabled;
     let newTabTriggerKey = typeof src.newTabTriggerKey === 'string' ? src.newTabTriggerKey.trim() : DEFAULT_SETTINGS.newTabTriggerKey;
     if (!newTabTriggerKey) newTabTriggerKey = DEFAULT_SETTINGS.newTabTriggerKey;
+    const historySuggestionsEnabled = typeof src.historySuggestionsEnabled === 'boolean'
+      ? src.historySuggestionsEnabled
+      : DEFAULT_SETTINGS.historySuggestionsEnabled;
     const excludedHosts = Array.isArray(src.excludedHosts)
       ? Array.from(
           new Set(
@@ -112,7 +120,7 @@
           )
         )
       : [];
-    return { enabled, triggerKey, newTabEnabled, newTabTriggerKey, excludedHosts };
+    return { enabled, triggerKey, newTabEnabled, newTabTriggerKey, historySuggestionsEnabled, excludedHosts };
   }
 
   async function loadBookmarkData() {
@@ -135,6 +143,27 @@
   async function getAllBookmarks() {
     const { flat } = await loadBookmarkData();
     return flat;
+  }
+
+  async function getRecentHistory() {
+    if (historyCache && Date.now() - historyCache.fetchedAt < HISTORY_CACHE_TTL_MS) {
+      return historyCache.items;
+    }
+    if (!browser.history || typeof browser.history.search !== 'function') {
+      return [];
+    }
+    try {
+      const items = await browser.history.search({
+        text: '',
+        maxResults: 500,
+        startTime: Date.now() - HISTORY_LOOKBACK_MS
+      });
+      const list = Array.isArray(items) ? items : [];
+      historyCache = { items: list, fetchedAt: Date.now() };
+      return list;
+    } catch {
+      return [];
+    }
   }
 
   async function queryContainers() {
@@ -481,6 +510,18 @@
     browser.bookmarks.onMoved.addListener(invalidateBookmarks);
   }
 
+  if (browser.history) {
+    const invalidateHistory = () => {
+      historyCache = null;
+    };
+    if (browser.history.onVisited) {
+      browser.history.onVisited.addListener(invalidateHistory);
+    }
+    if (browser.history.onVisitRemoved) {
+      browser.history.onVisitRemoved.addListener(invalidateHistory);
+    }
+  }
+
   browser.runtime.onMessage.addListener((message, sender) => {
     if (!message || typeof message.type !== 'string') return undefined;
 
@@ -641,16 +682,59 @@
 
       case 'GET_BOOKMARK_TREE': {
         return (async () => {
-          const { tree, flat } = await loadBookmarkData();
-          return { tree, totalCount: flat.length };
+          const [{ tree, flat }, settings] = await Promise.all([loadBookmarkData(), getSettings()]);
+          const historySuggestionsEnabled = Boolean(settings.historySuggestionsEnabled);
+          let recentHistory = [];
+          if (historySuggestionsEnabled) {
+            const rawHistory = await getRecentHistory();
+            const rootBookmarkUrls = tree.filter((n) => n.type === 'bookmark' && n.url).map((n) => n.url);
+            recentHistory = matcher.scoreAndFilterHistory(rawHistory, '', rootBookmarkUrls, 8).results;
+          }
+          return {
+            tree,
+            totalCount: flat.length,
+            historySuggestionsEnabled,
+            recentHistory
+          };
         })();
       }
 
       case 'SEARCH_BOOKMARKS': {
         return (async () => {
-          const all = await getAllBookmarks();
-          const { matchedCount, results } = matcher.scoreAndFilterBookmarks(all, message.query || '', 200);
-          return { totalCount: all.length, matchedCount, results };
+          const [all, settings] = await Promise.all([getAllBookmarks(), getSettings()]);
+          const query = message.query || '';
+          const { matchedCount, results } = matcher.scoreAndFilterBookmarks(all, query, 120);
+          const includeHistory = typeof message.includeHistory === 'boolean'
+            ? message.includeHistory
+            : Boolean(settings.historySuggestionsEnabled);
+          let historyResults = [];
+          let historyMatchedCount = 0;
+          if (includeHistory) {
+            const rawHistory = await getRecentHistory();
+            const excludeUrls = results.map((b) => b.url);
+            const limit = query.trim() ? 30 : 8;
+            const hRes = matcher.scoreAndFilterHistory(rawHistory, query, excludeUrls, limit);
+            historyResults = hRes.results;
+            historyMatchedCount = hRes.matchedCount;
+          }
+          return {
+            totalCount: all.length,
+            matchedCount,
+            results,
+            historyResults,
+            historyMatchedCount
+          };
+        })();
+      }
+
+      case 'SET_HISTORY_SUGGESTIONS': {
+        return (async () => {
+          const current = await getSettings();
+          const saved = await saveSettings({
+            ...current,
+            historySuggestionsEnabled: Boolean(message.enabled)
+          });
+          return saved;
         })();
       }
 

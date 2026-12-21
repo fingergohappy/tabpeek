@@ -38,8 +38,8 @@
     }
 
     .ts-cp-modal {
-      width: min(480px, 92vw);
-      max-height: min(640px, 84vh);
+      width: min(1120px, 94vw);
+      height: min(680px, 86vh);
       display: flex;
       flex-direction: column;
       background: #0f172a;
@@ -50,32 +50,19 @@
       color: #e5e7eb;
     }
 
-    .ts-cp-modal.is-step-bookmarks {
-      width: min(1040px, 92vw);
-      height: min(660px, 84vh);
-      max-height: none;
-    }
-
     .ts-cp-popup-root {
       width: 800px;
       height: 600px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0b1220;
+      flex-direction: column;
+      background: #0f172a;
       color: #e5e7eb;
       overflow: hidden;
     }
 
     .ts-cp-popup-root .ts-cp-modal {
-      width: 480px;
-      max-height: 540px;
-    }
-
-    .ts-cp-popup-root .ts-cp-modal.is-step-bookmarks {
       width: 100%;
       height: 100%;
-      max-height: none;
       border: none;
       border-radius: 0;
       box-shadow: none;
@@ -102,54 +89,35 @@
       color: transparent;
     }
 
-    /* Header (Step 1) */
-    .ts-cp-header {
+    /* Top bar */
+    .ts-cp-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px 8px;
-      background: #111827;
-      flex-shrink: 0;
-    }
-
-    .ts-cp-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: #f8fafc;
-    }
-
-    .ts-cp-sub {
-      font-size: 11px;
-      color: #64748b;
-    }
-
-    /* Search Bar */
-    .ts-cp-search-bar {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 9px 14px;
+      gap: 12px;
+      padding: 10px 16px;
       background: #111827;
       border-bottom: 1px solid rgba(148, 163, 184, 0.16);
       flex-shrink: 0;
-      transition: border-color 100ms ease;
     }
 
-    .ts-cp-search-bar.is-search {
-      border-bottom-color: rgba(96, 165, 250, 0.65);
+    .ts-cp-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
     }
 
-    .ts-cp-search-icon {
-      width: 16px;
-      height: 16px;
-      color: #60a5fa;
-      flex-shrink: 0;
+    .ts-cp-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
     }
 
     .ts-cp-mode-badge {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 9px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.06em;
       padding: 2px 6px;
@@ -167,6 +135,168 @@
       border-color: rgba(96, 165, 250, 0.65);
     }
 
+    .ts-cp-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ts-cp-opening-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #64748b;
+      min-width: 0;
+    }
+
+    .ts-cp-selected-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 999px;
+      padding: 2px 10px;
+      max-width: 210px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+
+    .ts-cp-history-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(148, 163, 184, 0.1);
+      color: #94a3b8;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 80ms ease, border-color 80ms ease, color 80ms ease;
+    }
+
+    .ts-cp-history-toggle:hover {
+      background: rgba(148, 163, 184, 0.2);
+      color: #e2e8f0;
+    }
+
+    .ts-cp-history-toggle.is-on {
+      color: #c4b5fd;
+      border-color: rgba(167, 139, 250, 0.42);
+      background: rgba(124, 58, 237, 0.18);
+    }
+
+    /* 3-Column body */
+    .ts-cp-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+
+    .ts-cp-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .ts-cp-pane-containers {
+      width: 22%;
+      min-width: 200px;
+      max-width: 250px;
+      flex-shrink: 0;
+      border-right: 1px solid rgba(148, 163, 184, 0.16);
+      background: #0d1526;
+    }
+
+    .ts-cp-pane-targets {
+      flex: 1;
+      min-width: 0;
+      border-right: 1px solid rgba(148, 163, 184, 0.16);
+      background: #0f172a;
+    }
+
+    .ts-cp-pane-preview {
+      width: 31%;
+      min-width: 230px;
+      max-width: 350px;
+      flex-shrink: 0;
+      background: #0b1220;
+    }
+
+    .ts-cp-popup-root .ts-cp-pane-preview {
+      width: 28%;
+      min-width: 190px;
+    }
+
+    .ts-cp-pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .ts-cp-pane.is-active .ts-cp-pane-header {
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .ts-cp-pane-count {
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: #64748b;
+    }
+
+    /* Search bars */
+    .ts-cp-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      flex-shrink: 0;
+      transition: border-color 100ms ease, background-color 100ms ease;
+    }
+
+    .ts-cp-search-bar.is-search {
+      border-bottom-color: rgba(96, 165, 250, 0.72);
+      background: rgba(30, 58, 138, 0.2);
+    }
+
+    .ts-cp-search-icon {
+      width: 14px;
+      height: 14px;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .ts-cp-pane.is-active .ts-cp-search-icon,
+    .ts-cp-search-bar.is-search .ts-cp-search-icon {
+      color: #60a5fa;
+    }
+
     .ts-cp-input {
       flex: 1;
       min-width: 0;
@@ -174,7 +304,7 @@
       outline: none;
       background: transparent;
       color: #f9fafb;
-      font-size: 14px;
+      font-size: 13px;
       font-family: inherit;
       line-height: 1.4;
       caret-color: #60a5fa;
@@ -184,52 +314,12 @@
       color: #64748b;
     }
 
-    .ts-cp-back-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      background: rgba(148, 163, 184, 0.12);
-      color: #f1f5f9;
-      border-radius: 999px;
-      padding: 3px 10px 3px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      max-width: 190px;
-      flex-shrink: 0;
-      transition: background-color 80ms ease, border-color 80ms ease;
-    }
-
-    .ts-cp-back-pill:hover {
-      background: rgba(148, 163, 184, 0.22);
-      border-color: rgba(148, 163, 184, 0.4);
-    }
-
-    .ts-cp-back-label {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .ts-cp-count-badge {
-      font-size: 11px;
-      font-weight: 600;
-      color: #94a3b8;
-      background: rgba(148, 163, 184, 0.12);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 999px;
-      padding: 2px 9px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* Breadcrumb Bar (Step 2) */
+    /* Breadcrumb strip */
     .ts-cp-breadcrumb {
       display: flex;
       align-items: center;
       gap: 4px;
-      padding: 6px 14px;
+      padding: 5px 12px;
       background: #0d1526;
       border-bottom: 1px solid rgba(148, 163, 184, 0.12);
       font-size: 11px;
@@ -249,7 +339,6 @@
       cursor: pointer;
       padding: 1px 5px;
       border-radius: 4px;
-      transition: background-color 80ms ease, color 80ms ease;
     }
 
     .ts-cp-crumb:hover {
@@ -273,16 +362,37 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 7px;
+      padding: 6px;
       scrollbar-width: thin;
       scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
     }
 
+    .ts-cp-section-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 8px 4px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a78bfa;
+      user-select: none;
+    }
+
+    .ts-cp-section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(167, 139, 250, 0.25);
+    }
+
+    /* Container rows */
     .ts-cp-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 9px 11px;
+      gap: 8px;
+      padding: 7px 9px;
       border-radius: 8px;
       cursor: pointer;
       user-select: none;
@@ -295,14 +405,19 @@
     }
 
     .ts-cp-row.is-selected {
-      background: rgba(59, 130, 246, 0.2);
-      border-color: rgba(96, 165, 250, 0.45);
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(52, 211, 153, 0.38);
+    }
+
+    .ts-cp-pane.is-active .ts-cp-row.is-selected {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(96, 165, 250, 0.52);
     }
 
     .ts-cp-key {
-      width: 20px;
-      height: 20px;
-      border-radius: 5px;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -320,8 +435,8 @@
     }
 
     .ts-cp-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       flex-shrink: 0;
       box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.1);
@@ -330,7 +445,7 @@
     .ts-cp-name {
       flex: 1;
       min-width: 0;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
       color: #f1f5f9;
       white-space: nowrap;
@@ -339,45 +454,22 @@
     }
 
     .ts-cp-current {
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 700;
       color: #6ee7b7;
       background: rgba(16, 185, 129, 0.14);
       border: 1px solid rgba(52, 211, 153, 0.35);
       border-radius: 999px;
-      padding: 1px 7px;
+      padding: 1px 5px;
       flex-shrink: 0;
     }
 
-    /* Step 2 Miller-column Body */
-    .ts-cp-miller {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-    }
-
-    .ts-cp-col-left {
-      width: 56%;
-      min-width: 0;
-      border-right: 1px solid rgba(148, 163, 184, 0.16);
-      display: flex;
-      flex-direction: column;
-      background: #0f172a;
-    }
-
-    .ts-cp-col-right {
-      width: 44%;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      background: #0b1220;
-    }
-
+    /* Center target rows */
     .ts-cp-item {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      padding: 8px 10px;
+      gap: 9px;
+      padding: 7px 9px;
       border-radius: 8px;
       cursor: pointer;
       user-select: none;
@@ -390,8 +482,13 @@
     }
 
     .ts-cp-item.is-selected {
-      background: rgba(59, 130, 246, 0.2);
-      border-color: rgba(96, 165, 250, 0.45);
+      background: rgba(148, 163, 184, 0.1);
+      border-color: rgba(148, 163, 184, 0.24);
+    }
+
+    .ts-cp-pane.is-active .ts-cp-item.is-selected {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(96, 165, 250, 0.52);
     }
 
     .ts-cp-icon {
@@ -401,22 +498,11 @@
       flex-shrink: 0;
     }
 
-    .ts-cp-icon.is-folder {
-      color: #f59e0b;
-    }
-
-    .ts-cp-icon.is-bookmark {
-      color: #fbbf24;
-      opacity: 0.9;
-    }
-
-    .ts-cp-icon.is-url {
-      color: #60a5fa;
-    }
-
-    .ts-cp-icon.is-blank {
-      color: #34d399;
-    }
+    .ts-cp-icon.is-folder { color: #f59e0b; }
+    .ts-cp-icon.is-bookmark { color: #fbbf24; opacity: 0.9; }
+    .ts-cp-icon.is-history { color: #a78bfa; opacity: 0.9; }
+    .ts-cp-icon.is-url { color: #60a5fa; }
+    .ts-cp-icon.is-blank { color: #34d399; }
 
     .ts-cp-item-main {
       flex: 1;
@@ -453,7 +539,7 @@
     .ts-cp-item-folder {
       font-size: 10px;
       color: #94a3b8;
-      margin-top: 2px;
+      margin-top: 1px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -478,20 +564,26 @@
     .ts-cp-pill {
       font-size: 9px;
       font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: 1px 6px;
+      letter-spacing: 0.04em;
+      padding: 1px 5px;
       border-radius: 4px;
       flex-shrink: 0;
     }
 
     .ts-cp-pill.is-url {
+      text-transform: uppercase;
       color: #93c5fd;
       background: rgba(59, 130, 246, 0.2);
       border: 1px solid rgba(96, 165, 250, 0.35);
     }
 
-    /* Right Preview Column */
+    .ts-cp-pill.is-visits {
+      color: #ddd6fe;
+      background: rgba(124, 58, 237, 0.2);
+      border: 1px solid rgba(167, 139, 250, 0.32);
+    }
+
+    /* Right preview column */
     .ts-cp-preview-head {
       padding: 12px 14px 10px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.12);
@@ -504,16 +596,16 @@
       color: #f8fafc;
       word-break: break-word;
       display: -webkit-box;
-      -webkit-line-clamp: 2;
+      -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
 
     .ts-cp-preview-sub {
       font-size: 11px;
-      color: #64748b;
-      margin-top: 3px;
-      word-break: break-all;
+      color: #94a3b8;
+      margin-top: 4px;
+      word-break: break-word;
     }
 
     .ts-cp-preview-url {
@@ -571,7 +663,7 @@
     }
 
     .ts-cp-empty {
-      padding: 28px 16px;
+      padding: 24px 14px;
       text-align: center;
       color: #64748b;
       font-size: 12px;
@@ -663,6 +755,16 @@
     );
   }
 
+  function createHistoryIcon(className = 'ts-cp-icon is-history') {
+    return createSvgIcon(
+      [
+        { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+        { tag: 'path', attrs: { d: 'M12 7v5l3 2' } }
+      ],
+      className
+    );
+  }
+
   function createLinkIcon() {
     return createSvgIcon(
       [
@@ -698,6 +800,20 @@
     } catch {
       return rawUrl;
     }
+  }
+
+  function formatRelativeTime(timestamp) {
+    const ts = Number(timestamp);
+    if (!ts) return '';
+    const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (diffSec < 60) return 'just now';
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin}m ago`;
+    const diffHour = Math.floor(diffMin / 60);
+    if (diffHour < 24) return `${diffHour}h ago`;
+    const diffDay = Math.floor(diffHour / 24);
+    if (diffDay < 30) return `${diffDay}d ago`;
+    return new Date(ts).toLocaleDateString();
   }
 
   function appendHighlightedText(container, text, tokens) {
@@ -758,81 +874,133 @@
     });
     modalEl.appendChild(keySink);
 
-    // Step 1 Header
-    const headerEl = document.createElement('div');
-    headerEl.className = 'ts-cp-header';
+    // Top bar
+    const topBar = document.createElement('div');
+    topBar.className = 'ts-cp-topbar';
+
+    const topLeft = document.createElement('div');
+    topLeft.className = 'ts-cp-topbar-left';
     const titleEl = document.createElement('span');
     titleEl.className = 'ts-cp-title';
-    titleEl.textContent = 'Step 1 · Choose Container';
-    const subEl = document.createElement('span');
-    subEl.className = 'ts-cp-sub';
-    subEl.textContent = 'Loading…';
-    headerEl.appendChild(titleEl);
-    headerEl.appendChild(subEl);
-
-    // Search bar (shared structure, swapped context between steps)
-    const searchBar = document.createElement('div');
-    searchBar.className = 'ts-cp-search-bar';
-    const backPill = document.createElement('button');
-    backPill.type = 'button';
-    backPill.className = 'ts-cp-back-pill';
-    backPill.title = 'Back to Container selection (h)';
-    const searchIcon = createSearchIcon();
+    titleEl.textContent = 'New Tab';
     const modeBadge = document.createElement('span');
     modeBadge.className = 'ts-cp-mode-badge';
     modeBadge.textContent = 'NORMAL';
-    const inputEl = document.createElement('input');
-    inputEl.type = 'text';
-    inputEl.className = 'ts-cp-input';
-    inputEl.setAttribute('autocomplete', 'off');
-    inputEl.setAttribute('spellcheck', 'false');
-    const countBadge = document.createElement('span');
-    countBadge.className = 'ts-cp-count-badge';
-    searchBar.appendChild(backPill);
-    searchBar.appendChild(searchIcon);
-    searchBar.appendChild(modeBadge);
-    searchBar.appendChild(inputEl);
-    searchBar.appendChild(countBadge);
+    topLeft.appendChild(titleEl);
+    topLeft.appendChild(modeBadge);
 
-    // Step 1 List
+    const topRight = document.createElement('div');
+    topRight.className = 'ts-cp-topbar-right';
+    const openingWrap = document.createElement('div');
+    openingWrap.className = 'ts-cp-opening-wrap';
+    const openingLabel = document.createElement('span');
+    openingLabel.textContent = 'Opening in';
+    const selectedPill = document.createElement('span');
+    selectedPill.className = 'ts-cp-selected-pill';
+    openingWrap.appendChild(openingLabel);
+    openingWrap.appendChild(selectedPill);
+
+    const historyToggleBtn = document.createElement('button');
+    historyToggleBtn.type = 'button';
+    historyToggleBtn.className = 'ts-cp-history-toggle is-on';
+    historyToggleBtn.title = 'Toggle browsing history suggestions (Shift+H)';
+    historyToggleBtn.textContent = 'History: ON';
+
+    topRight.appendChild(openingWrap);
+    topRight.appendChild(historyToggleBtn);
+    topBar.appendChild(topLeft);
+    topBar.appendChild(topRight);
+    modalEl.appendChild(topBar);
+
+    // 3-Column body
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'ts-cp-body';
+
+    // Column 1: Containers
+    const containersPane = document.createElement('div');
+    containersPane.className = 'ts-cp-pane ts-cp-pane-containers is-active';
+    const containersHeader = document.createElement('div');
+    containersHeader.className = 'ts-cp-pane-header';
+    const containersTitle = document.createElement('span');
+    containersTitle.textContent = 'Containers';
+    const containersCount = document.createElement('span');
+    containersCount.className = 'ts-cp-pane-count';
+    containersHeader.appendChild(containersTitle);
+    containersHeader.appendChild(containersCount);
+
+    const containerSearchBar = document.createElement('div');
+    containerSearchBar.className = 'ts-cp-search-bar';
+    containerSearchBar.appendChild(createSearchIcon());
+    const containerInputEl = document.createElement('input');
+    containerInputEl.type = 'text';
+    containerInputEl.className = 'ts-cp-input';
+    containerInputEl.placeholder = 'f to filter…';
+    containerInputEl.setAttribute('autocomplete', 'off');
+    containerInputEl.setAttribute('spellcheck', 'false');
+    containerSearchBar.appendChild(containerInputEl);
+
     const containerListEl = document.createElement('div');
     containerListEl.className = 'ts-cp-list';
 
-    // Step 2 Breadcrumb + Miller body
+    containersPane.appendChild(containersHeader);
+    containersPane.appendChild(containerSearchBar);
+    containersPane.appendChild(containerListEl);
+
+    // Column 2: Bookmarks Tree / History / Direct URL
+    const targetsPane = document.createElement('div');
+    targetsPane.className = 'ts-cp-pane ts-cp-pane-targets';
+    const targetsHeader = document.createElement('div');
+    targetsHeader.className = 'ts-cp-pane-header';
+    const targetsTitle = document.createElement('span');
+    targetsTitle.textContent = 'Bookmarks · History · URL';
+    const targetsCount = document.createElement('span');
+    targetsCount.className = 'ts-cp-pane-count';
+    targetsHeader.appendChild(targetsTitle);
+    targetsHeader.appendChild(targetsCount);
+
+    const targetSearchBar = document.createElement('div');
+    targetSearchBar.className = 'ts-cp-search-bar';
+    targetSearchBar.appendChild(createSearchIcon());
+    const targetInputEl = document.createElement('input');
+    targetInputEl.type = 'text';
+    targetInputEl.className = 'ts-cp-input';
+    targetInputEl.placeholder = '/ or f to search bookmarks, history, or enter URL…';
+    targetInputEl.setAttribute('autocomplete', 'off');
+    targetInputEl.setAttribute('spellcheck', 'false');
+    targetSearchBar.appendChild(targetInputEl);
+
     const breadcrumbEl = document.createElement('div');
     breadcrumbEl.className = 'ts-cp-breadcrumb';
-
-    const millerEl = document.createElement('div');
-    millerEl.className = 'ts-cp-miller';
-
-    const leftCol = document.createElement('div');
-    leftCol.className = 'ts-cp-col-left';
     const targetListEl = document.createElement('div');
     targetListEl.className = 'ts-cp-list';
-    leftCol.appendChild(targetListEl);
 
-    const rightCol = document.createElement('div');
-    rightCol.className = 'ts-cp-col-right';
+    targetsPane.appendChild(targetsHeader);
+    targetsPane.appendChild(targetSearchBar);
+    targetsPane.appendChild(breadcrumbEl);
+    targetsPane.appendChild(targetListEl);
+
+    // Column 3: Preview
+    const previewPane = document.createElement('div');
+    previewPane.className = 'ts-cp-pane ts-cp-pane-preview';
+    const previewPaneHeader = document.createElement('div');
+    previewPaneHeader.className = 'ts-cp-pane-header';
+    const previewPaneTitle = document.createElement('span');
+    previewPaneTitle.textContent = 'Preview';
+    previewPaneHeader.appendChild(previewPaneTitle);
+
     const previewHead = document.createElement('div');
     previewHead.className = 'ts-cp-preview-head';
     const previewList = document.createElement('div');
     previewList.className = 'ts-cp-preview-list';
-    rightCol.appendChild(previewHead);
-    rightCol.appendChild(previewList);
 
-    millerEl.appendChild(leftCol);
-    millerEl.appendChild(rightCol);
+    previewPane.appendChild(previewPaneHeader);
+    previewPane.appendChild(previewHead);
+    previewPane.appendChild(previewList);
 
-    // Footer
-    const footerEl = document.createElement('div');
-    footerEl.className = 'ts-cp-footer';
-
-    modalEl.appendChild(headerEl);
-    modalEl.appendChild(searchBar);
-    modalEl.appendChild(containerListEl);
-    modalEl.appendChild(breadcrumbEl);
-    modalEl.appendChild(millerEl);
-    modalEl.appendChild(footerEl);
+    bodyEl.appendChild(containersPane);
+    bodyEl.appendChild(targetsPane);
+    bodyEl.appendChild(previewPane);
+    modalEl.appendChild(bodyEl);
 
     const isMac = /mac/i.test(
       (navigator.userAgentData && navigator.userAgentData.platform) ||
@@ -841,40 +1009,40 @@
       ''
     );
 
+    const footerEl = document.createElement('div');
+    footerEl.className = 'ts-cp-footer';
+    modalEl.appendChild(footerEl);
+
     // State
     let destroyed = false;
-    let step = 'containers'; // 'containers' | 'bookmarks'
-    let interactionMode = 'normal'; // 'normal' | 'search'
+    let interactionMode = 'normal';
+    let activePane = 'containers'; // 'containers' | 'targets'
     let internalFocusChange = false;
     let pointerDownInside = false;
     let pointerResetTimer = null;
     let opening = false;
 
-    // Step 1 state
     let containersSupported = true;
     let allContainers = [];
     let visibleContainers = [];
     let containerQuery = '';
     let containerIndex = 0;
-    let selectedContainer = {
-      cookieStoreId: 'firefox-default',
-      name: 'Default (No Container)',
-      colorCode: '#94a3b8'
-    };
+    let selectedContainerId = 'firefox-default';
     let currentCookieStoreId = 'firefox-default';
     const containerRowEls = [];
 
-    // Step 2 state
+    let historySuggestionsEnabled = true;
     let bookmarkTree = [];
     let totalBookmarkCount = 0;
-    let treeLoaded = false;
+    let recentHistory = [];
     let folderStack = []; // [{ node, parentIndex }]
     let targetQuery = '';
     let targetItems = [];
     let targetIndex = 0;
+    let bookmarkMatchedCount = 0;
+    let historyMatchedCount = 0;
     let searchSeq = 0;
     let searchTimer = null;
-    let bookmarkMatchedCount = 0;
     const targetRowEls = [];
 
     let lastPointerX = null;
@@ -900,49 +1068,73 @@
       }, 0);
     }
 
-    function onWindowFocus() {
-      if (destroyed || interactionMode !== 'normal') return;
-      withInternalFocus(() => keySink.focus({ preventScroll: true }));
+    function getActiveInput() {
+      return activePane === 'targets' ? targetInputEl : containerInputEl;
     }
 
-    function renderBackPill() {
-      backPill.textContent = '';
-      const arrow = document.createElement('span');
-      arrow.textContent = '←';
+    function getSelectedContainer() {
+      return (
+        visibleContainers.find((c) => c.cookieStoreId === selectedContainerId) ||
+        allContainers.find((c) => c.cookieStoreId === selectedContainerId) ||
+        visibleContainers[containerIndex] ||
+        allContainers[0] ||
+        { cookieStoreId: 'firefox-default', name: 'Default (No Container)', colorCode: '#94a3b8' }
+      );
+    }
+
+    function updateSelectedPill() {
+      selectedPill.textContent = '';
+      const chosen = getSelectedContainer();
       const dot = document.createElement('span');
       dot.className = 'ts-cp-dot';
-      dot.style.backgroundColor = selectedContainer.colorCode || '#94a3b8';
+      dot.style.backgroundColor = chosen.colorCode || '#94a3b8';
       const label = document.createElement('span');
-      label.className = 'ts-cp-back-label';
-      label.textContent = selectedContainer.name || selectedContainer.cookieStoreId;
-      backPill.appendChild(arrow);
-      backPill.appendChild(dot);
-      backPill.appendChild(label);
+      label.textContent = chosen.name || chosen.cookieStoreId;
+      label.style.overflow = 'hidden';
+      label.style.textOverflow = 'ellipsis';
+      selectedPill.appendChild(dot);
+      selectedPill.appendChild(label);
+    }
+
+    function updateHistoryToggleUI() {
+      historyToggleBtn.classList.toggle('is-on', historySuggestionsEnabled);
+      historyToggleBtn.textContent = historySuggestionsEnabled ? 'History: ON' : 'History: OFF';
+      targetsTitle.textContent = historySuggestionsEnabled
+        ? 'Bookmarks · History · URL'
+        : 'Bookmarks · URL';
+      targetInputEl.placeholder = historySuggestionsEnabled
+        ? '/ or f to search bookmarks, history, or enter URL…'
+        : '/ or f to search bookmarks or enter URL…';
     }
 
     function renderHints() {
       footerEl.textContent = '';
+      const histLabel = historySuggestionsEnabled ? 'History: On' : 'History: Off';
       let hintSpecs;
       if (interactionMode === 'search') {
         hintSpecs = [
-          ['Enter / Esc', 'Navigate'],
-          [isMac ? '↑↓ ⌃N⌃P' : '↑↓ Ctrl+N/P', 'Move']
+          ['Enter / Esc', 'Done typing'],
+          [isMac ? '↑↓ ⌃N⌃P' : '↑↓ Ctrl+N/P', 'Move'],
+          ['Tab', activePane === 'containers' ? 'To bookmarks' : 'To containers']
         ];
-      } else if (step === 'containers') {
+      } else if (activePane === 'containers') {
         hintSpecs = [
           ['j/k', 'Move'],
-          ['f / /', 'Filter'],
-          ['1-9 / l / Enter', 'Pick & browse bookmarks'],
-          ['n', 'Blank tab now'],
+          ['l / → / Tab / 1-9', 'Pick & browse'],
+          ['/', 'Search URL/bookmarks'],
+          ['f', 'Filter'],
+          ['Enter / n', 'Open now'],
+          ['H', histLabel],
           ['Esc', 'Cancel']
         ];
       } else {
         hintSpecs = [
           ['j/k', 'Move'],
-          ['l / Enter', 'Open / Enter folder'],
-          ['h / ←', folderStack.length > 0 || targetQuery.trim() ? 'Up' : 'Change container'],
+          ['l / Enter', 'Open / Folder'],
+          ['h / ←', folderStack.length > 0 || targetQuery.trim() ? 'Up' : 'Containers'],
           ['f / /', 'Search / URL'],
           ['o', 'Current tab'],
+          ['H', histLabel],
           ['Esc', 'Cancel']
         ];
       }
@@ -960,52 +1152,48 @@
       }
     }
 
-    function syncStepUI() {
-      const isBookmarks = step === 'bookmarks';
-      modalEl.classList.toggle('is-step-bookmarks', isBookmarks);
-      headerEl.style.display = isBookmarks ? 'none' : 'flex';
-      backPill.style.display = isBookmarks ? 'inline-flex' : 'none';
-      countBadge.style.display = isBookmarks ? 'inline-flex' : 'none';
-      containerListEl.style.display = isBookmarks ? 'none' : 'block';
-      breadcrumbEl.style.display = isBookmarks ? 'flex' : 'none';
-      millerEl.style.display = isBookmarks ? 'flex' : 'none';
-
-      if (isBookmarks) {
-        renderBackPill();
-        inputEl.value = targetQuery;
-        inputEl.placeholder = interactionMode === 'search'
-          ? 'Search all bookmarks or type URL… (Enter / Esc to navigate)'
-          : 'Press f or / to search all bookmarks or enter URL…';
-      } else {
-        inputEl.value = containerQuery;
-        inputEl.placeholder = interactionMode === 'search'
-          ? 'Type container name… (Enter / Esc to navigate)'
-          : 'Press f to filter containers…';
-      }
+    function syncVisualState() {
+      containersPane.classList.toggle('is-active', activePane === 'containers');
+      targetsPane.classList.toggle('is-active', activePane === 'targets');
+      const isSearch = interactionMode === 'search';
+      modeBadge.classList.toggle('is-search', isSearch);
+      modeBadge.textContent = isSearch ? 'SEARCH' : 'NORMAL';
+      containerSearchBar.classList.toggle('is-search', isSearch && activePane === 'containers');
+      targetSearchBar.classList.toggle('is-search', isSearch && activePane === 'targets');
+      updateHistoryToggleUI();
       renderHints();
     }
 
-    function setMode(nextMode, { selectAll = false } = {}) {
+    function setActivePane(pane) {
+      activePane = pane === 'targets' ? 'targets' : 'containers';
+      syncVisualState();
+    }
+
+    function setMode(nextMode, { pane = activePane, selectAll = false } = {}) {
       if (destroyed) return;
+      activePane = pane === 'targets' ? 'targets' : 'containers';
       interactionMode = nextMode === 'search' ? 'search' : 'normal';
-      const isSearch = interactionMode === 'search';
-      searchBar.classList.toggle('is-search', isSearch);
-      modeBadge.classList.toggle('is-search', isSearch);
-      modeBadge.textContent = isSearch ? 'SEARCH' : 'NORMAL';
-      syncStepUI();
+      syncVisualState();
 
       withInternalFocus(() => {
-        if (isSearch) {
-          inputEl.focus();
-          if (selectAll && inputEl.value) {
-            inputEl.select();
+        if (interactionMode === 'search') {
+          const input = getActiveInput();
+          input.focus();
+          if (selectAll && input.value) {
+            input.select();
           }
         } else {
-          inputEl.blur();
+          containerInputEl.blur();
+          targetInputEl.blur();
           keySink.value = '';
           keySink.focus({ preventScroll: true });
         }
       });
+    }
+
+    function onWindowFocus() {
+      if (destroyed || interactionMode !== 'normal') return;
+      withInternalFocus(() => keySink.focus({ preventScroll: true }));
     }
 
     function close() {
@@ -1028,7 +1216,7 @@
     function launch(containerItem, url) {
       if (opening) return;
       opening = true;
-      const chosen = containerItem || selectedContainer;
+      const chosen = containerItem || getSelectedContainer();
       api
         .createTabInContainer(chosen.cookieStoreId, url || '')
         .finally(() => {
@@ -1046,18 +1234,43 @@
       api.openBookmark(url, 'current').finally(() => close());
     }
 
-    // ---- Step 1: Containers ----
+    function toggleHistorySuggestions() {
+      historySuggestionsEnabled = !historySuggestionsEnabled;
+      syncVisualState();
+      if (typeof api.setHistorySuggestions === 'function') {
+        api.setHistorySuggestions(historySuggestionsEnabled).catch(() => {});
+      }
+      if (targetQuery.trim()) {
+        applyTargetSearch(targetQuery);
+      } else if (historySuggestionsEnabled && recentHistory.length === 0 && typeof api.getBookmarkTree === 'function') {
+        api
+          .getBookmarkTree()
+          .then((res) => {
+            if (destroyed) return;
+            recentHistory = Array.isArray(res && res.recentHistory) ? res.recentHistory : [];
+            if (!targetQuery.trim()) renderFolderView(targetIndex);
+          })
+          .catch(() => {});
+      } else {
+        renderFolderView(targetIndex);
+      }
+    }
+
+    // ---- Left Column: Containers ----
     function updateContainerSelection(newIndex, scrollIntoView = true) {
       if (visibleContainers.length === 0) return;
       const clamped = ((newIndex % visibleContainers.length) + visibleContainers.length) % visibleContainers.length;
       const prevEl = containerRowEls[containerIndex];
       if (prevEl) prevEl.classList.remove('is-selected');
       containerIndex = clamped;
+      selectedContainerId = visibleContainers[containerIndex].cookieStoreId;
       const nextEl = containerRowEls[containerIndex];
       if (nextEl) {
         nextEl.classList.add('is-selected');
         if (scrollIntoView) nextEl.scrollIntoView({ block: 'nearest' });
       }
+      updateSelectedPill();
+      renderTargetPreview(targetItems[targetIndex]);
     }
 
     function applyContainerFilter(query) {
@@ -1074,14 +1287,23 @@
           return tokens.every((token) => nameLower.includes(token));
         });
       }
-      containerIndex = 0;
+
+      const existingIdx = visibleContainers.findIndex((c) => c.cookieStoreId === selectedContainerId);
+      if (existingIdx !== -1) {
+        containerIndex = existingIdx;
+      } else if (visibleContainers.length > 0) {
+        containerIndex = 0;
+        selectedContainerId = visibleContainers[0].cookieStoreId;
+      } else {
+        containerIndex = 0;
+      }
 
       if (!containersSupported) {
-        subEl.textContent = 'Containers disabled in Firefox';
+        containersCount.textContent = 'Disabled';
       } else if (containerQuery.trim()) {
-        subEl.textContent = `${visibleContainers.length} / ${allContainers.length}`;
+        containersCount.textContent = `${visibleContainers.length}/${allContainers.length}`;
       } else {
-        subEl.textContent = `${allContainers.length} options`;
+        containersCount.textContent = String(allContainers.length);
       }
 
       containerListEl.textContent = '';
@@ -1090,8 +1312,9 @@
       if (visibleContainers.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'ts-cp-empty';
-        empty.textContent = `No containers match "${containerQuery.trim()}"`;
+        empty.textContent = `No match for "${containerQuery.trim()}"`;
         containerListEl.appendChild(empty);
+        updateSelectedPill();
         return;
       }
 
@@ -1118,7 +1341,7 @@
         if (item.cookieStoreId === currentCookieStoreId) {
           const cur = document.createElement('span');
           cur.className = 'ts-cp-current';
-          cur.textContent = 'Current';
+          cur.textContent = 'Now';
           row.appendChild(cur);
         }
 
@@ -1126,76 +1349,34 @@
           if (e.clientX === lastPointerX && e.clientY === lastPointerY) return;
           lastPointerX = e.clientX;
           lastPointerY = e.clientY;
-          if (containerIndex !== index) {
-            updateContainerSelection(index, false);
-          }
+          if (interactionMode === 'normal') setActivePane('containers');
+          if (containerIndex !== index) updateContainerSelection(index, false);
         });
 
         row.addEventListener('click', () => {
-          chooseContainerAndAdvance(item);
+          updateContainerSelection(index, false);
+          setActivePane('targets');
+          if (interactionMode === 'search') setMode('normal', { pane: 'targets' });
         });
 
         containerListEl.appendChild(row);
         containerRowEls.push(row);
       });
+
+      updateSelectedPill();
+      renderTargetPreview(targetItems[targetIndex]);
     }
 
-    function ensureBookmarkTreeLoaded() {
-      if (treeLoaded) return Promise.resolve();
-      if (typeof api.getBookmarkTree !== 'function') {
-        treeLoaded = true;
-        return Promise.resolve();
-      }
-      return api
-        .getBookmarkTree()
-        .then((res) => {
-          if (destroyed) return;
-          bookmarkTree = Array.isArray(res && res.tree) ? res.tree : [];
-          totalBookmarkCount = typeof (res && res.totalCount) === 'number' ? res.totalCount : 0;
-          treeLoaded = true;
-        })
-        .catch(() => {
-          treeLoaded = true;
-        });
-    }
-
-    function chooseContainerAndAdvance(containerItem) {
-      if (!containerItem) return;
-      selectedContainer = containerItem;
-      step = 'bookmarks';
-      interactionMode = 'normal';
-      modeBadge.classList.remove('is-search');
-      modeBadge.textContent = 'NORMAL';
-      searchBar.classList.remove('is-search');
-      syncStepUI();
-      ensureBookmarkTreeLoaded().then(() => {
-        if (destroyed || step !== 'bookmarks') return;
-        if (targetQuery.trim()) {
-          applyTargetSearch(targetQuery);
-        } else {
-          renderFolderView(targetIndex);
-        }
-      });
-      withInternalFocus(() => keySink.focus({ preventScroll: true }));
-    }
-
-    function goBackToContainers() {
-      step = 'containers';
-      setMode('normal');
-      const idx = visibleContainers.findIndex((c) => c.cookieStoreId === selectedContainer.cookieStoreId);
-      if (idx !== -1) {
-        updateContainerSelection(idx, true);
-      }
-    }
-
-    // ---- Step 2: Hierarchical Bookmarks & URL ----
+    // ---- Center Column: Bookmarks Tree / History / URL ----
     function renderBreadcrumb() {
       breadcrumbEl.textContent = '';
 
       if (targetQuery.trim()) {
         const label = document.createElement('span');
         label.className = 'ts-cp-crumb is-current';
-        label.textContent = `Search results across all folders (${bookmarkMatchedCount})`;
+        label.textContent = historySuggestionsEnabled
+          ? `Matches: ${bookmarkMatchedCount} bookmarks · ${historyMatchedCount} history`
+          : `Matches: ${bookmarkMatchedCount} bookmarks`;
         breadcrumbEl.appendChild(label);
         return;
       }
@@ -1235,11 +1416,26 @@
       previewHead.textContent = '';
       previewList.textContent = '';
 
+      const chosenContainer = getSelectedContainer();
+      const addContainerPill = () => {
+        const targetBadge = document.createElement('div');
+        targetBadge.className = 'ts-cp-preview-target';
+        const dot = document.createElement('span');
+        dot.className = 'ts-cp-dot';
+        dot.style.backgroundColor = chosenContainer.colorCode || '#94a3b8';
+        const label = document.createElement('span');
+        label.textContent = `Open in ${chosenContainer.name || chosenContainer.cookieStoreId}`;
+        targetBadge.appendChild(dot);
+        targetBadge.appendChild(label);
+        previewHead.appendChild(targetBadge);
+      };
+
       if (!item) {
         const title = document.createElement('div');
         title.className = 'ts-cp-preview-title';
         title.textContent = 'Nothing selected';
         previewHead.appendChild(title);
+        addContainerPill();
         return;
       }
 
@@ -1250,7 +1446,7 @@
         const sub = document.createElement('div');
         sub.className = 'ts-cp-preview-sub';
         const children = Array.isArray(item.children) ? item.children : [];
-        sub.textContent = `${children.length} direct items · ${item.count || 0} bookmarks total`;
+        sub.textContent = `${children.length} items · ${item.count || 0} bookmarks total`;
         previewHead.appendChild(title);
         previewHead.appendChild(sub);
 
@@ -1262,8 +1458,7 @@
           return;
         }
 
-        const shown = children.slice(0, 60);
-        for (const child of shown) {
+        for (const child of children.slice(0, 60)) {
           const row = document.createElement('div');
           row.className = 'ts-cp-preview-row';
           row.appendChild(
@@ -1291,7 +1486,14 @@
       title.textContent = item.title || item.url || 'Untitled';
       previewHead.appendChild(title);
 
-      if (item.folder) {
+      if (item.type === 'history') {
+        const sub = document.createElement('div');
+        sub.className = 'ts-cp-preview-sub';
+        const rel = formatRelativeTime(item.lastVisitTime);
+        const visits = item.visitCount > 0 ? `Visited ${item.visitCount}×` : 'History';
+        sub.textContent = rel ? `${visits} · ${rel}` : visits;
+        previewHead.appendChild(sub);
+      } else if (item.folder) {
         const sub = document.createElement('div');
         sub.className = 'ts-cp-preview-sub';
         sub.textContent = item.folder;
@@ -1310,16 +1512,7 @@
         previewHead.appendChild(sub);
       }
 
-      const targetBadge = document.createElement('div');
-      targetBadge.className = 'ts-cp-preview-target';
-      const dot = document.createElement('span');
-      dot.className = 'ts-cp-dot';
-      dot.style.backgroundColor = selectedContainer.colorCode || '#94a3b8';
-      const label = document.createElement('span');
-      label.textContent = `Open in ${selectedContainer.name || selectedContainer.cookieStoreId}`;
-      targetBadge.appendChild(dot);
-      targetBadge.appendChild(label);
-      previewHead.appendChild(targetBadge);
+      addContainerPill();
     }
 
     function updateTargetSelection(newIndex, scrollIntoView = true) {
@@ -1347,20 +1540,32 @@
         const empty = document.createElement('div');
         empty.className = 'ts-cp-empty';
         empty.textContent = targetQuery.trim()
-          ? `No bookmarks match "${targetQuery.trim()}"`
+          ? `No matches for "${targetQuery.trim()}"`
           : 'This folder is empty';
         targetListEl.appendChild(empty);
         renderTargetPreview(null);
         return;
       }
 
+      let renderedHistoryDivider = false;
+
       targetItems.forEach((item, index) => {
+        if (item.type === 'history' && !renderedHistoryDivider) {
+          renderedHistoryDivider = true;
+          const divider = document.createElement('div');
+          divider.className = 'ts-cp-section-divider';
+          divider.textContent = targetQuery.trim() ? 'History' : 'Recent History';
+          targetListEl.appendChild(divider);
+        }
+
         const row = document.createElement('div');
         row.className = 'ts-cp-item';
         if (index === targetIndex) row.classList.add('is-selected');
 
         if (item.type === 'folder') {
           row.appendChild(createFolderIcon());
+        } else if (item.type === 'history') {
+          row.appendChild(createHistoryIcon());
         } else if (item.type === 'url') {
           row.appendChild(createLinkIcon());
         } else if (item.type === 'blank') {
@@ -1377,7 +1582,7 @@
 
         const title = document.createElement('div');
         title.className = 'ts-cp-item-title';
-        if (item.type === 'bookmark' && tokens.length > 0) {
+        if ((item.type === 'bookmark' || item.type === 'history') && tokens.length > 0) {
           appendHighlightedText(title, item.title || item.url || 'Untitled', tokens);
         } else {
           title.textContent = item.title || item.url || 'Untitled';
@@ -1389,11 +1594,16 @@
           pill.className = 'ts-cp-pill is-url';
           pill.textContent = 'URL';
           titleRow.appendChild(pill);
+        } else if (item.type === 'history' && item.visitCount > 1) {
+          const pill = document.createElement('span');
+          pill.className = 'ts-cp-pill is-visits';
+          pill.textContent = `${item.visitCount}×`;
+          titleRow.appendChild(pill);
         }
 
         main.appendChild(titleRow);
 
-        if (item.type === 'bookmark' && item.url) {
+        if ((item.type === 'bookmark' || item.type === 'history') && item.url) {
           const urlEl = document.createElement('div');
           urlEl.className = 'ts-cp-item-url';
           if (tokens.length > 0) {
@@ -1403,7 +1613,7 @@
           }
           main.appendChild(urlEl);
 
-          if (showFolderPath && item.folder) {
+          if (item.type === 'bookmark' && showFolderPath && item.folder) {
             const folderEl = document.createElement('div');
             folderEl.className = 'ts-cp-item-folder';
             appendHighlightedText(folderEl, item.folder, tokens);
@@ -1435,9 +1645,8 @@
           if (e.clientX === lastPointerX && e.clientY === lastPointerY) return;
           lastPointerX = e.clientX;
           lastPointerY = e.clientY;
-          if (targetIndex !== index) {
-            updateTargetSelection(index, false);
-          }
+          if (interactionMode === 'normal') setActivePane('targets');
+          if (targetIndex !== index) updateTargetSelection(index, false);
         });
 
         row.addEventListener('click', () => {
@@ -1466,10 +1675,15 @@
       for (const child of currentChildren) {
         nextItems.push(child);
       }
+      if (folderStack.length === 0 && historySuggestionsEnabled && recentHistory.length > 0) {
+        for (const h of recentHistory) {
+          nextItems.push(h);
+        }
+      }
 
       targetItems = nextItems;
       targetIndex = Math.max(0, Math.min(focusIndex, Math.max(0, targetItems.length - 1)));
-      countBadge.textContent = `${totalBookmarkCount} bookmarks`;
+      targetsCount.textContent = `${totalBookmarkCount}`;
       renderBreadcrumb();
       renderTargetList([], false);
       renderHints();
@@ -1492,14 +1706,20 @@
 
       const seq = ++searchSeq;
       const promise = typeof api.searchBookmarks === 'function'
-        ? api.searchBookmarks(query).catch(() => ({ totalCount: totalBookmarkCount, matchedCount: 0, results: [] }))
-        : Promise.resolve({ totalCount: totalBookmarkCount, matchedCount: 0, results: [] });
+        ? api
+            .searchBookmarks(query, historySuggestionsEnabled)
+            .catch(() => ({ totalCount: totalBookmarkCount, matchedCount: 0, results: [], historyResults: [], historyMatchedCount: 0 }))
+        : Promise.resolve({ totalCount: totalBookmarkCount, matchedCount: 0, results: [], historyResults: [], historyMatchedCount: 0 });
 
       promise.then((res) => {
-        if (destroyed || seq !== searchSeq || step !== 'bookmarks') return;
+        if (destroyed || seq !== searchSeq) return;
         const bmList = Array.isArray(res && res.results) ? res.results : [];
+        const hList = historySuggestionsEnabled && Array.isArray(res && res.historyResults)
+          ? res.historyResults
+          : [];
         totalBookmarkCount = typeof (res && res.totalCount) === 'number' ? res.totalCount : totalBookmarkCount;
         bookmarkMatchedCount = typeof (res && res.matchedCount) === 'number' ? res.matchedCount : bmList.length;
+        historyMatchedCount = typeof (res && res.historyMatchedCount) === 'number' ? res.historyMatchedCount : hList.length;
 
         const nextItems = [];
         if (directUrl) {
@@ -1513,13 +1733,16 @@
             folder: bm.folder || ''
           });
         }
+        for (const h of hList) {
+          nextItems.push(h);
+        }
         if (nextItems.length === 0) {
           nextItems.push({ type: 'blank', title: 'New Blank Tab', url: '' });
         }
 
         targetItems = nextItems;
         targetIndex = 0;
-        countBadge.textContent = `${bookmarkMatchedCount} / ${totalBookmarkCount}`;
+        targetsCount.textContent = `${bookmarkMatchedCount + historyMatchedCount}`;
         renderBreadcrumb();
         renderTargetList(tokens, true);
         renderHints();
@@ -1533,13 +1756,13 @@
         renderFolderView(0);
         return;
       }
-      launch(selectedContainer, item.url || '');
+      launch(getSelectedContainer(), item.url || '');
     }
 
-    function stepBackInBookmarks() {
+    function stepBackInTargets() {
       if (targetQuery.trim()) {
         targetQuery = '';
-        inputEl.value = '';
+        targetInputEl.value = '';
         renderFolderView(0);
         return;
       }
@@ -1548,7 +1771,15 @@
         renderFolderView(popped ? popped.parentIndex : 0);
         return;
       }
-      goBackToContainers();
+      setActivePane('containers');
+    }
+
+    function moveInActivePane(delta) {
+      if (activePane === 'targets') {
+        updateTargetSelection(targetIndex + delta, true);
+      } else {
+        updateContainerSelection(containerIndex + delta, true);
+      }
     }
 
     // ---- Keyboard ----
@@ -1560,32 +1791,33 @@
 
       const isDown =
         e.key === 'ArrowDown' ||
-        (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyN' || e.key.toLowerCase() === 'n')) ||
-        (e.key === 'Tab' && !e.shiftKey);
+        (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyN' || e.key.toLowerCase() === 'n'));
 
       const isUp =
         e.key === 'ArrowUp' ||
-        (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyP' || e.key.toLowerCase() === 'p')) ||
-        (e.key === 'Tab' && e.shiftKey);
+        (e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'KeyP' || e.key.toLowerCase() === 'p'));
 
       const isEnter = e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
 
       if (interactionMode === 'search') {
         if (isEnter || e.key === 'Escape') {
           e.preventDefault();
-          setMode('normal');
+          setMode('normal', { pane: activePane });
+          return;
+        }
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          setMode('normal', { pane: activePane === 'containers' ? 'targets' : 'containers' });
           return;
         }
         if (isDown) {
           e.preventDefault();
-          if (step === 'containers') updateContainerSelection(containerIndex + 1, true);
-          else updateTargetSelection(targetIndex + 1, true);
+          moveInActivePane(1);
           return;
         }
         if (isUp) {
           e.preventDefault();
-          if (step === 'containers') updateContainerSelection(containerIndex - 1, true);
-          else updateTargetSelection(targetIndex - 1, true);
+          moveInActivePane(-1);
           return;
         }
         return;
@@ -1598,91 +1830,103 @@
         return;
       }
 
-      if (!e.ctrlKey && !e.metaKey && !e.altKey && ((!e.shiftKey && (e.code === 'KeyF' || e.key === 'f')) || e.key === '/')) {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.shiftKey && (e.code === 'KeyH' || e.key === 'H')) {
         e.preventDefault();
-        setMode('search', { selectAll: true });
+        toggleHistorySuggestions();
         return;
       }
 
-      if (step === 'containers') {
-        if (isDown || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyJ' || e.key === 'j'))) {
+      if (isDown || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyJ' || e.key === 'j'))) {
+        e.preventDefault();
+        moveInActivePane(1);
+        return;
+      }
+
+      if (isUp || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyK' || e.key === 'k'))) {
+        e.preventDefault();
+        moveInActivePane(-1);
+        return;
+      }
+
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        setActivePane(activePane === 'containers' ? 'targets' : 'containers');
+        return;
+      }
+
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '/') {
+        e.preventDefault();
+        setMode('search', { pane: 'targets', selectAll: true });
+        return;
+      }
+
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyF' || e.key === 'f')) {
+        e.preventDefault();
+        setMode('search', { pane: activePane, selectAll: true });
+        return;
+      }
+
+      if (activePane === 'containers') {
+        if (
+          (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyL' || e.key === 'l')) ||
+          (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'ArrowRight')
+        ) {
           e.preventDefault();
-          updateContainerSelection(containerIndex + 1, true);
+          setActivePane('targets');
           return;
         }
-        if (isUp || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyK' || e.key === 'k'))) {
+        if (isEnter || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyN' || e.key === 'n'))) {
           e.preventDefault();
-          updateContainerSelection(containerIndex - 1, true);
+          const curTarget = targetItems[targetIndex];
+          launch(getSelectedContainer(), curTarget && curTarget.type !== 'folder' ? curTarget.url : '');
           return;
         }
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.key >= '1' && e.key <= '9') {
+          e.preventDefault();
+          const idx = Number(e.key) - 1;
+          if (visibleContainers[idx]) {
+            updateContainerSelection(idx, false);
+            setActivePane('targets');
+          }
+          return;
+        }
+      } else {
         if (
           isEnter ||
           (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyL' || e.key === 'l')) ||
           (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'ArrowRight')
         ) {
           e.preventDefault();
-          if (visibleContainers[containerIndex]) {
-            chooseContainerAndAdvance(visibleContainers[containerIndex]);
-          }
+          if (targetItems[targetIndex]) activateTargetItem(targetItems[targetIndex]);
           return;
         }
         if (
-          (e.shiftKey && e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey) ||
-          (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyN' || e.key === 'n'))
+          (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyH' || e.key === 'h')) ||
+          (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'ArrowLeft' || e.key === 'Backspace'))
         ) {
           e.preventDefault();
-          if (visibleContainers[containerIndex]) {
-            launch(visibleContainers[containerIndex], '');
-          }
+          stepBackInTargets();
+          return;
+        }
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyO' || e.key === 'o')) {
+          e.preventDefault();
+          const cur = targetItems[targetIndex];
+          if (cur && cur.url) openInCurrentTab(cur.url);
           return;
         }
         if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.key >= '1' && e.key <= '9') {
           e.preventDefault();
-          const chosen = visibleContainers[Number(e.key) - 1];
+          const idx = Number(e.key) - 1;
+          const chosen = visibleContainers[idx];
           if (chosen) {
-            chooseContainerAndAdvance(chosen);
+            updateContainerSelection(idx, false);
+            const cur = targetItems[targetIndex];
+            if (cur && cur.type !== 'folder') {
+              launch(chosen, cur.url || '');
+            }
           }
           return;
         }
-        if (!e.metaKey && !e.ctrlKey) e.preventDefault();
-        return;
-      }
-
-      // Step 2: Bookmarks & URL
-      if (isDown || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyJ' || e.key === 'j'))) {
-        e.preventDefault();
-        updateTargetSelection(targetIndex + 1, true);
-        return;
-      }
-      if (isUp || (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyK' || e.key === 'k'))) {
-        e.preventDefault();
-        updateTargetSelection(targetIndex - 1, true);
-        return;
-      }
-      if (
-        isEnter ||
-        (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyL' || e.key === 'l')) ||
-        (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'ArrowRight')
-      ) {
-        e.preventDefault();
-        if (targetItems[targetIndex]) {
-          activateTargetItem(targetItems[targetIndex]);
-        }
-        return;
-      }
-      if (
-        (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyH' || e.key === 'h')) ||
-        (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'ArrowLeft' || e.key === 'Backspace'))
-      ) {
-        e.preventDefault();
-        stepBackInBookmarks();
-        return;
-      }
-      if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyO' || e.key === 'o')) {
-        e.preventDefault();
-        const cur = targetItems[targetIndex];
-        if (cur && cur.url) openInCurrentTab(cur.url);
-        return;
       }
 
       if (!e.metaKey && !e.ctrlKey) {
@@ -1702,9 +1946,12 @@
       window.addEventListener('keypress', stopEvent, true);
     }
 
-    backPill.addEventListener('click', (e) => {
+    historyToggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      goBackToContainers();
+      toggleHistorySuggestions();
+      if (interactionMode === 'normal') {
+        withInternalFocus(() => keySink.focus({ preventScroll: true }));
+      }
     });
 
     rootEl.addEventListener('mousedown', () => {
@@ -1718,6 +1965,19 @@
 
     rootEl.addEventListener('mouseup', clearPointerFlagSoon, true);
 
+    function handleSearchInputBlur(e, pane) {
+      if (destroyed || interactionMode !== 'search' || activePane !== pane || internalFocusChange || pointerDownInside) {
+        return;
+      }
+      if (e.relatedTarget !== null || !document.hasFocus()) return;
+      setMode('normal', { pane });
+      setTimeout(() => {
+        if (!destroyed && interactionMode === 'normal') {
+          withInternalFocus(() => keySink.focus({ preventScroll: true }));
+        }
+      }, 0);
+    }
+
     // Vimium's InsertMode intercepts Escape before our keydown runs and calls blur().
     keySink.addEventListener('blur', (e) => {
       if (destroyed || interactionMode !== 'normal' || internalFocusChange || pointerDownInside) return;
@@ -1725,30 +1985,28 @@
       close();
     });
 
-    inputEl.addEventListener('blur', (e) => {
-      if (destroyed || interactionMode !== 'search' || internalFocusChange || pointerDownInside) return;
-      if (e.relatedTarget !== null || !document.hasFocus()) return;
-      setMode('normal');
-      setTimeout(() => {
-        if (!destroyed && interactionMode === 'normal') {
-          withInternalFocus(() => keySink.focus({ preventScroll: true }));
-        }
-      }, 0);
-    });
+    containerInputEl.addEventListener('blur', (e) => handleSearchInputBlur(e, 'containers'));
+    targetInputEl.addEventListener('blur', (e) => handleSearchInputBlur(e, 'targets'));
 
-    inputEl.addEventListener('focus', () => {
-      if (!destroyed && interactionMode !== 'search') {
-        setMode('search', { selectAll: false });
+    containerInputEl.addEventListener('focus', () => {
+      if (!destroyed && (interactionMode !== 'search' || activePane !== 'containers')) {
+        setMode('search', { pane: 'containers', selectAll: false });
       }
     });
 
-    inputEl.addEventListener('input', () => {
-      const val = inputEl.value;
-      if (step === 'containers') {
-        applyContainerFilter(val);
-        return;
+    targetInputEl.addEventListener('focus', () => {
+      if (!destroyed && (interactionMode !== 'search' || activePane !== 'targets')) {
+        setMode('search', { pane: 'targets', selectAll: false });
       }
+    });
+
+    containerInputEl.addEventListener('input', () => {
+      applyContainerFilter(containerInputEl.value);
+    });
+
+    targetInputEl.addEventListener('input', () => {
       if (searchTimer) clearTimeout(searchTimer);
+      const val = targetInputEl.value;
       searchTimer = setTimeout(() => {
         searchTimer = null;
         applyTargetSearch(val);
@@ -1758,7 +2016,9 @@
     modalEl.addEventListener('mouseup', (e) => {
       if (destroyed || interactionMode !== 'normal') return;
       const path = e.composedPath();
-      if (path.includes(inputEl) || path.includes(backPill)) return;
+      if (path.includes(containerInputEl) || path.includes(targetInputEl) || path.includes(historyToggleBtn)) {
+        return;
+      }
       setTimeout(() => {
         if (!destroyed && interactionMode === 'normal') {
           withInternalFocus(() => keySink.focus({ preventScroll: true }));
@@ -1775,7 +2035,7 @@
       });
     }
 
-    syncStepUI();
+    syncVisualState();
 
     api
       .getContainers()
@@ -1783,18 +2043,36 @@
         if (destroyed) return;
         allContainers = Array.isArray(res && res.items) ? res.items : [];
         currentCookieStoreId = (res && res.currentCookieStoreId) || 'firefox-default';
-        if (allContainers[0]) selectedContainer = allContainers[0];
+        selectedContainerId = allContainers[0] ? allContainers[0].cookieStoreId : 'firefox-default';
         containersSupported = Boolean(!res || res.supported !== false);
         applyContainerFilter(containerQuery);
       })
       .catch(() => {
         if (destroyed) return;
-        subEl.textContent = 'Failed to load';
+        containersCount.textContent = 'Error';
         applyContainerFilter(containerQuery);
       });
 
-    // Preload bookmark tree in the background so Step 2 opens instantaneously.
-    ensureBookmarkTreeLoaded();
+    if (typeof api.getBookmarkTree === 'function') {
+      api
+        .getBookmarkTree()
+        .then((res) => {
+          if (destroyed) return;
+          bookmarkTree = Array.isArray(res && res.tree) ? res.tree : [];
+          totalBookmarkCount = typeof (res && res.totalCount) === 'number' ? res.totalCount : 0;
+          if (typeof (res && res.historySuggestionsEnabled) === 'boolean') {
+            historySuggestionsEnabled = res.historySuggestionsEnabled;
+          }
+          recentHistory = Array.isArray(res && res.recentHistory) ? res.recentHistory : [];
+          syncVisualState();
+          renderFolderView(0);
+        })
+        .catch(() => {
+          renderFolderView(0);
+        });
+    } else {
+      renderFolderView(0);
+    }
 
     withInternalFocus(() => keySink.focus({ preventScroll: true }));
     setTimeout(() => {
@@ -1806,7 +2084,7 @@
     return {
       focus: () =>
         withInternalFocus(() =>
-          interactionMode === 'search' ? inputEl.focus() : keySink.focus({ preventScroll: true })
+          interactionMode === 'search' ? getActiveInput().focus() : keySink.focus({ preventScroll: true })
         ),
       handleKeyDown: onKeyDown,
       handleKeyPass: stopEvent,

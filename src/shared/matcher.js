@@ -493,6 +493,83 @@
     return out;
   }
 
+  function scoreAndFilterHistory(historyItems, query, excludeUrls = [], limit = 30) {
+    if (!Array.isArray(historyItems)) {
+      return { matchedCount: 0, results: [] };
+    }
+
+    const excludeSet = new Set(Array.isArray(excludeUrls) ? excludeUrls : []);
+    const blockedPrefixes = ['about:', 'moz-extension:', 'javascript:', 'data:', 'place:'];
+    const normalizedQuery = typeof query === 'string' ? query.trim().toLowerCase() : '';
+    const tokens = tokenizeQuery(normalizedQuery);
+    const maxItems = Number.isInteger(limit) && limit > 0 ? limit : 30;
+
+    const seenUrls = new Set();
+    const candidates = [];
+    for (const item of historyItems) {
+      if (!item || typeof item.url !== 'string' || !item.url) continue;
+      const lowerUrl = item.url.toLowerCase();
+      if (blockedPrefixes.some((p) => lowerUrl.startsWith(p))) continue;
+      if (excludeSet.has(item.url) || seenUrls.has(item.url)) continue;
+      seenUrls.add(item.url);
+      candidates.push({
+        id: item.id || item.url,
+        type: 'history',
+        title: item.title || item.url,
+        url: item.url,
+        visitCount: Number(item.visitCount) || 0,
+        lastVisitTime: Number(item.lastVisitTime) || 0
+      });
+    }
+
+    if (tokens.length === 0) {
+      candidates.sort((a, b) => b.lastVisitTime - a.lastVisitTime);
+      return {
+        matchedCount: candidates.length,
+        results: candidates.slice(0, maxItems)
+      };
+    }
+
+    const scored = [];
+    for (const entry of candidates) {
+      const titleLower = entry.title.toLowerCase();
+      const urlLower = entry.url.toLowerCase();
+
+      let allMatched = true;
+      let score = 0;
+
+      for (const token of tokens) {
+        const inTitle = titleLower.includes(token);
+        const inUrl = urlLower.includes(token);
+        if (!inTitle && !inUrl) {
+          allMatched = false;
+          break;
+        }
+        if (inTitle) {
+          score += titleLower.startsWith(token) ? 120 : 80;
+        }
+        if (inUrl) {
+          score += 45;
+        }
+      }
+
+      if (!allMatched) continue;
+
+      if (titleLower.includes(normalizedQuery)) {
+        score += 100;
+      }
+      score += Math.min(entry.visitCount, 50);
+
+      scored.push({ entry, score });
+    }
+
+    scored.sort((a, b) => b.score - a.score || b.entry.lastVisitTime - a.entry.lastVisitTime);
+    return {
+      matchedCount: scored.length,
+      results: scored.slice(0, maxItems).map((s) => s.entry)
+    };
+  }
+
   const api = {
     MAX_CONTENT_CHARS,
     normalizeText,
@@ -501,6 +578,7 @@
     extractSnippets,
     scoreAndFilterTabs,
     scoreAndFilterBookmarks,
+    scoreAndFilterHistory,
     buildBookmarkTree,
     flattenBookmarkTreeNodes,
     parseDirectUrl,

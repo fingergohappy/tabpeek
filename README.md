@@ -9,9 +9,10 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 ## Shortcuts
 
 - `T` (`Shift+T`) — open TabPeek on normal web pages (single-key trigger, ignored inside inputs/editors; customizable in extension options)
-- `t` — open 2-step **New Tab Launcher**:
-  - **Step 1 (Choose Container)**: `j`/`k` move, `f`/`/` filter, `1`–`9`/`l`/`Enter` select container & enter Bookmarks, `n` (or `Shift+Enter`) open blank tab immediately, `Esc` cancel
-  - **Step 2 (Hierarchical Bookmarks & URL)**: Miller-column browser with live folder preview; `j`/`k` move, `l`/`→`/`Enter` enter folder or open bookmark/URL in chosen container, `h`/`←`/`Backspace` go up a folder (or back to Step 1), `f`/`/` search across all folders or type a URL, `o` open in current tab, `Esc` cancel
+- `t` — open 3-column **New Tab Launcher** (stable workspace: **Containers** | **Bookmarks Tree / History / URL** | **Live Preview**)
+  - **Containers (left)**: `j`/`k` move (locks `Opening in` container), `f` filter containers, `l`/`→`/`Tab`/`1`–`9` lock container & move to center pane, `/` jump straight into bookmark/history/URL search, `Enter`/`n` open blank tab immediately
+  - **Bookmarks / History / URL (center)**: `j`/`k` move (updates right preview live), `l`/`→`/`Enter` drill into folder or open in selected container, `h`/`←`/`Backspace` go up a folder (or back to Containers), `f`/`/` search bookmarks & history or enter a direct URL, `o` open in current tab
+  - **`H` (`Shift+H`)** or top-right button — toggle browsing history suggestions ON/OFF live (also configurable in Options)
   - Also works inside TabPeek Normal mode (`t`)
 - `⌥T` (macOS) / `Alt+T` — open TabPeek popup anywhere (including restricted Firefox pages)
 

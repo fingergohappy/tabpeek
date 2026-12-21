@@ -310,3 +310,24 @@ test('buildBookmarkTree preserves nested hierarchy, counts, and filters invalid 
   assert.equal(flat[0].folder, 'Bookmarks Toolbar › Work');
   assert.equal(flat[1].folder, 'Bookmarks Toolbar › Work › Prod');
 });
+
+test('scoreAndFilterHistory orders by recency, deduplicates URLs, filters schemes, and ranks matches', () => {
+  const historyItems = [
+    { id: 'h1', title: 'Old Docs', url: 'https://docs.example.com/old', visitCount: 2, lastVisitTime: 100 },
+    { id: 'h2', title: 'GitHub TabPeek', url: 'https://github.com/fingergohappy/tabpeek', visitCount: 15, lastVisitTime: 300 },
+    { id: 'h3', title: 'Duplicate Bookmark URL', url: 'https://bookmarked.example.com', visitCount: 99, lastVisitTime: 500 },
+    { id: 'h4', title: 'Internal', url: 'about:debugging', visitCount: 10, lastVisitTime: 600 },
+    { id: 'h5', title: 'GitHub PR', url: 'https://github.com/org/repo/pulls', visitCount: 5, lastVisitTime: 250 }
+  ];
+
+  const recent = matcher.scoreAndFilterHistory(historyItems, '', ['https://bookmarked.example.com'], 5);
+  assert.deepEqual(recent.results.map((h) => h.id), ['h2', 'h5', 'h1']);
+
+  const searched = matcher.scoreAndFilterHistory(historyItems, 'github', ['https://bookmarked.example.com'], 5);
+  assert.equal(searched.matchedCount, 2);
+  assert.deepEqual(searched.results.map((h) => h.id), ['h2', 'h5']);
+
+  const multi = matcher.scoreAndFilterHistory(historyItems, 'github pulls', [], 5);
+  assert.equal(multi.matchedCount, 1);
+  assert.equal(multi.results[0].id, 'h5');
+});
