@@ -54,9 +54,6 @@
     "page": "src/options.html",
     "open_in_tab": false
   },
-  "chrome_url_overrides": {
-    "newtab": "src/newtab.html"
-  },
   "content_scripts": [
     {
       "matches": [

@@ -51,8 +51,8 @@ Key Features
   - f / / — enter SEARCH mode (Enter switches immediately, Esc returns to NORMAL mode)
   - Esc — clear all marks first, or dismiss panel
 • 3-Column New Tab Launcher (lowercase t): Stable workspace with Containers (left), indented expandable Bookmark Tree (Bookmarks Toolbar auto-expanded) + optional History suggestions + Direct URL entry + Firefox default search engine fallback (center), and live folder/item Preview (right). Lock any container with Enter (jumps straight to search/URL) or 1–9/j/k, press n/Shift+Enter for an instant blank tab, toggle/expand/collapse folders with Enter/l/h, search bookmarks/history/URLs/web with f//, press o for the current tab, and toggle history suggestions live with Shift+H.
-• Custom New Tab Page: Minimalist obsidian command start page with live clock, current Container & open-tab badges, instant bookmark/history/URL/web omnibox, and a curated bookmarks dock—with direct single-key T, t, and / support right on every new tab.
-• Restricted page fallback: Press Alt+T (Option+T on macOS) or click the toolbar icon to open TabPeek on other restricted Firefox pages (about:config, add-on pages, etc.).
+• Optional New Tab Page (off by default): Enable in Options to replace new about:newtab tabs with a minimalist matte start page (clock, Container & open-tab status, bookmark/history/URL/web omnibox, 4-column bookmark tile grid & folder chips) with direct single-key T, t, and / support.
+• Restricted page fallback: Press Alt+T (Option+T on macOS) or click the toolbar icon to open TabPeek on about:newtab, about:config, and add-on pages.
 • Clean & isolated: Shadow DOM UI prevents style bleed from host pages. Zero external dependencies, zero analytics, zero network requests.
 
 Coexisting with Vimium
@@ -86,8 +86,8 @@ TabPeek 是一款轻量、零依赖、键盘优先的 Firefox 标签页切换器
   - f / /：进入 SEARCH 搜索模式（Enter 直接切换，Esc 退回 NORMAL）
   - Esc：有标记先清空标记，无标记直接关闭面板
 • Container 选择器（小写 t）：支持 f 搜索与 1–9 数字键一键在指定 Firefox 容器中新建标签页。
-• 自定义新标签页：深色玻璃感极简起始页（时钟、当前 Container / 标签数徽章、书签/历史/URL/网页搜索框与精选书签坞），打开新标签页就能直接按 T / t / /。
-• 受限页面兜底：在 about:config、扩展页等受限页面按 ⌥T（macOS）/ Alt+T 或点击工具栏图标唤起。
+• 可选极简新标签页（默认关闭）：可在设置中按需开启，用哑光极简起始页（时钟、当前 Container / 标签数、书签/历史/URL/网页搜索框与四列书签网格）替换 about:newtab，直接支持单键 T / t / /。
+• 受限页面兜底：在 about:newtab、about:config、扩展页等受限页面按 ⌥T（macOS）/ Alt+T 或点击工具栏图标唤起。
 • 纯本地、零依赖、零遥测、零网络请求；Shadow DOM 样式隔离不污染原网页。
 
 与 Vimium 共存
@@ -132,7 +132,7 @@ Thank you for reviewing TabPeek!
    - `bookmarks`: Reads the user's bookmarks locally via `browser.bookmarks.getTree()` solely for the unified `t` New Tab Launcher so bookmarks can be searched and opened directly in any Firefox Container.
    - `history`: Reads recent browsing history locally via `browser.history.search()` only when the user has history suggestions enabled (toggleable live with `Shift+H` or in Options). Nothing is stored externally or transmitted.
    - `search`: Calls `browser.search.search({ query, tabId })` solely when the user explicitly selects the web search fallback item inside the `t` New Tab Launcher or New Tab omnibox, running the query with Firefox's configured default search engine inside the chosen Container (or current tab).
-   - `chrome_url_overrides.newtab` (`src/newtab.html`): Replaces the default New Tab page with a 100% local, zero-network command dashboard so single-key `T` / `t` / `/` shortcuts work directly on new tabs (since Firefox blocks content scripts on `about:newtab`).
+   - `src/newtab.html` (optional, off by default): Does NOT use `chrome_url_overrides.newtab`. Only when the user explicitly checks "Use TabPeek minimalist New Tab page" in Options (`customNewTabEnabled: true`), `background.js` redirects newly opened `about:newtab` tabs to the local `src/newtab.html` via `browser.tabs.update(tabId, { url, loadReplace: true })` (never touching `about:blank` or normal links). Zero network requests.
 
 3. Data collection & network:
    Zero network requests. `data_collection_permissions.required` is set to `["none"]`.

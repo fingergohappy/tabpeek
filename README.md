@@ -4,7 +4,7 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 
 - Left pane: fast tab list filtered in real time by **title**, **URL**, and **page body text**
 - Right pane: live **thumbnail preview** (`tabs.captureTab`) with status badges and matched text snippets
-- Shadow DOM overlay isolated from host page CSS, a custom obsidian **New Tab** command page (`T`, `t`, and `/` work natively on every new tab), plus an `⌥T` (macOS) / `Alt+T` toolbar popup fallback for other restricted pages (`about:config`, add-ons pages)
+- Shadow DOM overlay isolated from host page CSS, an **optional** minimalist New Tab page (off by default — enable in extension Options to use `T`, `t`, and `/` directly on new tabs), plus an `⌥T` (macOS) / `Alt+T` toolbar popup fallback for `about:newtab` and other restricted pages (`about:config`, add-ons pages)
 
 ## Shortcuts
 

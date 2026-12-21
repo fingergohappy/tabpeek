@@ -158,13 +158,21 @@
     </div>
 
     <div class="field">
+      <div class="row">
+        <input type="checkbox" id="custom-newtab-page">
+        <label for="custom-newtab-page">Use TabPeek minimalist New Tab page</label>
+      </div>
+      <div class="hint">Optional (off by default). Replaces new <code>about:newtab</code> pages with TabPeek's built-in minimalist start page so single-key <code>T</code>, <code>t</code>, and <code>/</code> work directly on new tabs.</div>
+    </div>
+
+    <div class="field">
       <label class="title" for="excluded-hosts">Excluded hostnames (one per line)</label>
       <textarea id="excluded-hosts" placeholder="github.com&#10;mail.google.com&#10;notion.so"></textarea>
       <div class="hint">Matches exact host or subdomain suffix (e.g. <code>github.com</code> also excludes <code>gist.github.com</code>).</div>
     </div>
 
     <div class="tip-box">
-      <strong>Vimium &amp; Restricted Pages:</strong> To avoid key conflicts with Vimium, add <code>unmap T</code> and <code>unmap t</code> in Vimium Options. TabPeek's custom New Tab page supports <code>T</code>, <code>t</code>, and <code>/</code> directly; on other restricted Firefox pages (like <code>about:config</code> or Add-ons Manager), press <code>⌥T</code> (macOS) / <code>Alt+T</code> to open the fallback popup (then press <code>t</code> for the unified New Tab launcher).
+      <strong>Vimium &amp; Restricted Pages:</strong> To avoid key conflicts with Vimium, add <code>unmap T</code> and <code>unmap t</code> in Vimium Options. You can optionally enable TabPeek's minimalist New Tab page above; on default <code>about:newtab</code> or other restricted Firefox pages (like <code>about:config</code> or Add-ons Manager), press <code>⌥T</code> (macOS) / <code>Alt+T</code> to open the fallback popup (then press <code>t</code> for the unified New Tab launcher).
     </div>
 
     <div class="actions">

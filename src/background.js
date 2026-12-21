@@ -11,6 +11,7 @@
     newTabEnabled: true,
     newTabTriggerKey: 't',
     historySuggestionsEnabled: true,
+    customNewTabEnabled: false,
     excludedHosts: []
   };
 
@@ -64,6 +65,7 @@
   let hydrationPromise = null;
   let persistTimer = null;
   let activeWarmTimer = null;
+  let cachedSettings = null;
 
   function hasSessionStorage() {
     return Boolean(browser.storage && browser.storage.session);
@@ -111,6 +113,9 @@
     const historySuggestionsEnabled = typeof src.historySuggestionsEnabled === 'boolean'
       ? src.historySuggestionsEnabled
       : DEFAULT_SETTINGS.historySuggestionsEnabled;
+    const customNewTabEnabled = typeof src.customNewTabEnabled === 'boolean'
+      ? src.customNewTabEnabled
+      : DEFAULT_SETTINGS.customNewTabEnabled;
     const excludedHosts = Array.isArray(src.excludedHosts)
       ? Array.from(
           new Set(
@@ -120,7 +125,15 @@
           )
         )
       : [];
-    return { enabled, triggerKey, newTabEnabled, newTabTriggerKey, historySuggestionsEnabled, excludedHosts };
+    return {
+      enabled,
+      triggerKey,
+      newTabEnabled,
+      newTabTriggerKey,
+      historySuggestionsEnabled,
+      customNewTabEnabled,
+      excludedHosts
+    };
   }
 
   async function loadBookmarkData() {
@@ -193,13 +206,29 @@
 
   async function getSettings() {
     const data = await browser.storage.local.get(SETTINGS_KEY);
-    return sanitizeSettings(data[SETTINGS_KEY]);
+    cachedSettings = sanitizeSettings(data[SETTINGS_KEY]);
+    return cachedSettings;
   }
 
   async function saveSettings(next) {
     const sanitized = sanitizeSettings(next);
     await browser.storage.local.set({ [SETTINGS_KEY]: sanitized });
+    cachedSettings = sanitized;
     return sanitized;
+  }
+
+  function maybeRedirectToCustomNewTab(tabId, url) {
+    if (!Number.isInteger(tabId) || url !== 'about:newtab') return;
+    const run = (s) => {
+      if (!s || !s.customNewTabEnabled) return;
+      const targetUrl = browser.runtime.getURL('src/newtab.html');
+      browser.tabs.update(tabId, { url: targetUrl, loadReplace: true }).catch(() => {});
+    };
+    if (cachedSettings) {
+      run(cachedSettings);
+    } else {
+      getSettings().then(run).catch(() => {});
+    }
   }
 
   async function ensureSessionHydrated() {
@@ -479,7 +508,16 @@
     schedulePersistIndex();
   });
 
+  browser.tabs.onCreated.addListener((tab) => {
+    if (tab && Number.isInteger(tab.id)) {
+      maybeRedirectToCustomNewTab(tab.id, tab.url);
+    }
+  });
+
   browser.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+    if (changeInfo.url === 'about:newtab') {
+      maybeRedirectToCustomNewTab(tabId, changeInfo.url);
+    }
     if (changeInfo.url || changeInfo.status === 'loading') {
       previewCache.delete(tabId);
       if (changeInfo.url) {
@@ -671,6 +709,11 @@
           const props = { active: true };
           if (typeof message.url === 'string' && message.url.trim()) {
             props.url = message.url.trim();
+          } else {
+            const s = cachedSettings || (await getSettings());
+            if (s && s.customNewTabEnabled) {
+              props.url = browser.runtime.getURL('src/newtab.html');
+            }
           }
           if (message.cookieStoreId && message.cookieStoreId !== 'firefox-default') {
             props.cookieStoreId = message.cookieStoreId;
@@ -822,9 +865,9 @@
     }
   });
 
-  // Warm up index for already-open tabs on startup.
+  // Warm up settings and index for already-open tabs on startup.
   (async () => {
-    await ensureSessionHydrated();
+    await Promise.all([ensureSessionHydrated(), getSettings().catch(() => {})]);
     try {
       const tabs = await browser.tabs.query({});
       await backfillUnindexedTabs(tabs);
