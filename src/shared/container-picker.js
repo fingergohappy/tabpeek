@@ -1185,8 +1185,8 @@
       } else if (activePane === 'containers') {
         hintSpecs = [
           ['j/k', 'Move'],
-          ['Enter / 1-9', 'Search/URL'],
-          ['l / →', 'Browse tree'],
+          ['Enter / l / 1-9', 'Search/URL'],
+          ['Tab', 'Browse tree'],
           ['f / /', 'Filter'],
           ['n', 'Blank tab'],
           ['H', histLabel],
@@ -2127,17 +2127,13 @@
       }
 
       if (activePane === 'containers') {
-        if (isEnter) {
-          e.preventDefault();
-          setMode('search', { pane: 'targets', selectAll: true });
-          return;
-        }
         if (
+          isEnter ||
           (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyL' || e.key === 'l')) ||
           (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'ArrowRight')
         ) {
           e.preventDefault();
-          setActivePane('targets');
+          setMode('search', { pane: 'targets', selectAll: true });
           return;
         }
         if (
