@@ -983,7 +983,7 @@
     const containerInputEl = document.createElement('input');
     containerInputEl.type = 'text';
     containerInputEl.className = 'ts-cp-input';
-    containerInputEl.placeholder = 'f to filter…';
+    containerInputEl.placeholder = 'f or / to filter…';
     containerInputEl.setAttribute('autocomplete', 'off');
     containerInputEl.setAttribute('spellcheck', 'false');
     containerSearchBar.appendChild(containerInputEl);
@@ -1185,7 +1185,7 @@
           ['j/k', 'Move'],
           ['Enter / 1-9', 'Search/URL'],
           ['l / →', 'Browse tree'],
-          ['f', 'Filter'],
+          ['f / /', 'Filter'],
           ['n', 'Blank tab'],
           ['H', histLabel],
           ['Esc', 'Cancel']
@@ -1428,11 +1428,17 @@
         }
 
         row.addEventListener('mousemove', (e) => {
+          if (lastPointerX === null || lastPointerY === null) {
+            lastPointerX = e.clientX;
+            lastPointerY = e.clientY;
+            return;
+          }
           if (e.clientX === lastPointerX && e.clientY === lastPointerY) return;
           lastPointerX = e.clientX;
           lastPointerY = e.clientY;
-          if (interactionMode === 'normal') setActivePane('containers');
-          if (containerIndex !== index) updateContainerSelection(index, false);
+          if (activePane === 'containers' && containerIndex !== index) {
+            updateContainerSelection(index, false);
+          }
         });
 
         row.addEventListener('click', () => {
@@ -1797,14 +1803,21 @@
         }
 
         row.addEventListener('mousemove', (e) => {
+          if (lastPointerX === null || lastPointerY === null) {
+            lastPointerX = e.clientX;
+            lastPointerY = e.clientY;
+            return;
+          }
           if (e.clientX === lastPointerX && e.clientY === lastPointerY) return;
           lastPointerX = e.clientX;
           lastPointerY = e.clientY;
-          if (interactionMode === 'normal') setActivePane('targets');
-          if (targetIndex !== index) updateTargetSelection(index, false);
+          if (activePane === 'targets' && targetIndex !== index) {
+            updateTargetSelection(index, false);
+          }
         });
 
         row.addEventListener('click', () => {
+          setActivePane('targets');
           updateTargetSelection(index, false);
           activateTargetItem(item);
         });
@@ -2085,13 +2098,10 @@
         return;
       }
 
-      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '/') {
-        e.preventDefault();
-        setMode('search', { pane: 'targets', selectAll: true });
-        return;
-      }
-
-      if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.code === 'KeyF' || e.key === 'f')) {
+      if (
+        !e.ctrlKey && !e.metaKey && !e.altKey &&
+        (e.key === '/' || (!e.shiftKey && (e.code === 'KeyF' || e.key === 'f')))
+      ) {
         e.preventDefault();
         setMode('search', { pane: activePane, selectAll: true });
         return;
