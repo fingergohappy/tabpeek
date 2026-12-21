@@ -9,9 +9,9 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 ## Shortcuts
 
 - `T` (`Shift+T`) — open TabPeek on normal web pages (single-key trigger, ignored inside inputs/editors; customizable in extension options)
-- `t` — open 3-column **New Tab Launcher** (stable workspace: **Containers** | **Bookmarks Tree / History / URL** | **Live Preview**)
-  - **Containers (left)**: `j`/`k` move (locks `Opening in` container), `f` filter containers, `l`/`→`/`Tab`/`1`–`9` lock container & move to center pane, `/` jump straight into bookmark/history/URL search, `Enter`/`n` open blank tab immediately
-  - **Bookmarks / History / URL (center)**: `j`/`k` move (updates right preview live), `l`/`→`/`Enter` drill into folder or open in selected container, `h`/`←`/`Backspace` go up a folder (or back to Containers), `f`/`/` search bookmarks & history or enter a direct URL, `o` open in current tab
+- `t` — open 3-column **New Tab Launcher** (stable workspace: **Containers** | **Bookmarks Tree / History / URL / Web Search** | **Live Preview**)
+  - **Containers (left)**: `j`/`k` move (locks `Opening in` container), `Enter` lock container & jump straight to center search/URL input, `f` filter containers, `l`/`→`/`Tab`/`1`–`9` lock container & browse the expanded tree, `n`/`Shift+Enter` open a blank tab immediately
+  - **Bookmarks / History / URL / Search (center)**: indented expandable tree with Firefox's **Bookmarks Toolbar** auto-expanded on open; `j`/`k` move (updates breadcrumb & right preview live), `Enter` toggle folder or open item, `l`/`→` expand folder (or descend into first child) / open item, `h`/`←`/`Backspace` collapse expanded folder, jump to parent, or return to Containers, `f`/`/` search bookmarks & history, enter a direct URL, or fall back to **Firefox's default search engine** in the selected container (`o` opens in current tab)
   - **`H` (`Shift+H`)** or top-right button — toggle browsing history suggestions ON/OFF live (also configurable in Options)
   - Also works inside TabPeek Normal mode (`t`)
 - `⌥T` (macOS) / `Alt+T` — open TabPeek popup anywhere (including restricted Firefox pages)

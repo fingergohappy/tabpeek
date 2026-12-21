@@ -493,6 +493,51 @@
     return out;
   }
 
+  function flattenVisibleBookmarkTree(treeNodes, expandedIds) {
+    if (!Array.isArray(treeNodes)) return [];
+    const expandedSet = expandedIds instanceof Set
+      ? expandedIds
+      : new Set(Array.isArray(expandedIds) ? expandedIds : []);
+    const out = [];
+
+    function walk(nodes, depth, parentId, ancestorIds, ancestorTitles) {
+      if (!Array.isArray(nodes)) return;
+      for (const node of nodes) {
+        if (!node) continue;
+        if (node.type === 'folder') {
+          const isExpanded = expandedSet.has(node.id);
+          const nextAncestorIds = [...ancestorIds, node.id];
+          const nextAncestorTitles = [...ancestorTitles, node.title || 'Folder'];
+          out.push({
+            ...node,
+            depth,
+            parentId,
+            isExpanded,
+            ancestorIds,
+            ancestorTitles,
+            pathTitles: nextAncestorTitles
+          });
+          if (isExpanded && Array.isArray(node.children)) {
+            walk(node.children, depth + 1, node.id, nextAncestorIds, nextAncestorTitles);
+          }
+        } else if (node.type === 'bookmark') {
+          out.push({
+            ...node,
+            depth,
+            parentId,
+            isExpanded: false,
+            ancestorIds,
+            ancestorTitles,
+            pathTitles: ancestorTitles
+          });
+        }
+      }
+    }
+
+    walk(treeNodes, 0, null, [], []);
+    return out;
+  }
+
   function scoreAndFilterHistory(historyItems, query, excludeUrls = [], limit = 30) {
     if (!Array.isArray(historyItems)) {
       return { matchedCount: 0, results: [] };
@@ -581,6 +626,7 @@
     scoreAndFilterHistory,
     buildBookmarkTree,
     flattenBookmarkTreeNodes,
+    flattenVisibleBookmarkTree,
     parseDirectUrl,
     computeMoveOperations
   };

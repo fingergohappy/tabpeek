@@ -134,7 +134,14 @@
       openBookmark: (url, openMode) =>
         browser.runtime.sendMessage({ type: 'OPEN_BOOKMARK', url, mode: openMode }),
       createTabInContainer: (cookieStoreId, url) =>
-        browser.runtime.sendMessage({ type: 'CREATE_TAB_IN_CONTAINER', cookieStoreId, url })
+        browser.runtime.sendMessage({ type: 'CREATE_TAB_IN_CONTAINER', cookieStoreId, url }),
+      searchWebInContainer: (query, cookieStoreId, openMode) =>
+        browser.runtime.sendMessage({
+          type: 'SEARCH_WEB_IN_CONTAINER',
+          query,
+          cookieStoreId,
+          mode: openMode
+        })
     };
 
     controller = globalThis.TabPeekContainerPicker.createContainerPickerController({

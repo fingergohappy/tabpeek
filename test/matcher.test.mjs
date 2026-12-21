@@ -331,3 +331,72 @@ test('scoreAndFilterHistory orders by recency, deduplicates URLs, filters scheme
   assert.equal(multi.matchedCount, 1);
   assert.equal(multi.results[0].id, 'h5');
 });
+
+test('flattenVisibleBookmarkTree honors expandedIds, depth, parentId, and pathTitles', () => {
+  const rawTree = [
+    {
+      id: 'root________',
+      title: '',
+      children: [
+        {
+          id: 'toolbar_____',
+          title: 'Bookmarks Toolbar',
+          children: [
+            { id: 'b0', title: 'Home', url: 'https://home.example.com', dateAdded: 1 },
+            {
+              id: 'f1',
+              title: 'Work',
+              children: [
+                { id: 'b1', title: 'Console', url: 'https://console.example.com', dateAdded: 10 },
+                {
+                  id: 'f2',
+                  title: 'Prod',
+                  children: [
+                    { id: 'b2', title: 'Admin', url: 'https://admin.example.com', dateAdded: 20 }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'menu________',
+          title: 'Bookmarks Menu',
+          children: [
+            { id: 'b3', title: 'Docs', url: 'https://docs.example.com', dateAdded: 5 }
+          ]
+        }
+      ]
+    }
+  ];
+
+  const tree = matcher.buildBookmarkTree(rawTree);
+
+  // All collapsed: only top-level folders appear
+  const collapsed = matcher.flattenVisibleBookmarkTree(tree, new Set());
+  assert.deepEqual(collapsed.map((n) => n.id), ['toolbar_____', 'menu________']);
+  assert.equal(collapsed[0].depth, 0);
+  assert.equal(collapsed[0].parentId, null);
+  assert.equal(collapsed[0].isExpanded, false);
+
+  // Expanding toolbar reveals immediate children at depth 1; nested f1 stays collapsed
+  const toolbarOpen = matcher.flattenVisibleBookmarkTree(tree, new Set(['toolbar_____']));
+  assert.deepEqual(toolbarOpen.map((n) => n.id), ['toolbar_____', 'b0', 'f1', 'menu________']);
+  assert.equal(toolbarOpen[0].isExpanded, true);
+  assert.equal(toolbarOpen[1].depth, 1);
+  assert.equal(toolbarOpen[1].parentId, 'toolbar_____');
+  assert.deepEqual(toolbarOpen[1].pathTitles, ['Bookmarks Toolbar']);
+  assert.equal(toolbarOpen[2].depth, 1);
+  assert.equal(toolbarOpen[2].parentId, 'toolbar_____');
+  assert.equal(toolbarOpen[2].isExpanded, false);
+  assert.deepEqual(toolbarOpen[2].pathTitles, ['Bookmarks Toolbar', 'Work']);
+
+  // Expanding f1 and f2 reveals nested grandchildren with accurate depth, parentId, pathTitles
+  const allOpen = matcher.flattenVisibleBookmarkTree(tree, ['toolbar_____', 'f1', 'f2']);
+  assert.deepEqual(allOpen.map((n) => n.id), ['toolbar_____', 'b0', 'f1', 'b1', 'f2', 'b2', 'menu________']);
+  const admin = allOpen.find((n) => n.id === 'b2');
+  assert.equal(admin.depth, 3);
+  assert.equal(admin.parentId, 'f2');
+  assert.deepEqual(admin.ancestorIds, ['toolbar_____', 'f1', 'f2']);
+  assert.deepEqual(admin.pathTitles, ['Bookmarks Toolbar', 'Work', 'Prod']);
+});

@@ -25,7 +25,8 @@
     "contextualIdentities",
     "cookies",
     "bookmarks",
-    "history"
+    "history",
+    "search"
   ],
   "host_permissions": [
     "<all_urls>"

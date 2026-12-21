@@ -680,6 +680,37 @@
         })().catch(() => ({ ok: false }));
       }
 
+      case 'SEARCH_WEB_IN_CONTAINER': {
+        const query = typeof message.query === 'string' ? message.query.trim() : '';
+        if (!query) {
+          return Promise.resolve({ ok: false });
+        }
+        const openMode = message.mode === 'current' ? 'current' : 'new_tab';
+        return (async () => {
+          if (!browser.search || typeof browser.search.search !== 'function') {
+            return { ok: false, reason: 'unavailable' };
+          }
+          if (openMode === 'current') {
+            let activeTab = sender && sender.tab ? sender.tab : null;
+            if (!activeTab) {
+              const activeTabs = await browser.tabs.query({ active: true, currentWindow: true });
+              activeTab = activeTabs[0] || null;
+            }
+            if (activeTab && Number.isInteger(activeTab.id)) {
+              await browser.search.search({ query, tabId: activeTab.id });
+              return { ok: true, tabId: activeTab.id };
+            }
+          }
+          const props = { active: true };
+          if (message.cookieStoreId && message.cookieStoreId !== 'firefox-default') {
+            props.cookieStoreId = message.cookieStoreId;
+          }
+          const created = await browser.tabs.create(props);
+          await browser.search.search({ query, tabId: created.id });
+          return { ok: true, tabId: created.id };
+        })().catch(() => ({ ok: false }));
+      }
+
       case 'GET_BOOKMARK_TREE': {
         return (async () => {
           const [{ tree, flat }, settings] = await Promise.all([loadBookmarkData(), getSettings()]);

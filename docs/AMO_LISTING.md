@@ -50,7 +50,7 @@ Key Features
   - l / Enter — switch to the selected tab (works across windows)
   - f / / — enter SEARCH mode (Enter / Esc returns to NORMAL mode)
   - Esc — clear all marks first, or dismiss panel
-• 3-Column New Tab Launcher (lowercase t): Stable workspace with Containers (left), hierarchical Bookmark Tree + optional History suggestions + Direct URL entry (center), and live folder/item Preview (right). Lock any container with 1–9 or j/k, drill folders with l/h, search or enter URLs with f//, press o for the current tab, and toggle history suggestions live with Shift+H.
+• 3-Column New Tab Launcher (lowercase t): Stable workspace with Containers (left), indented expandable Bookmark Tree (Bookmarks Toolbar auto-expanded) + optional History suggestions + Direct URL entry + Firefox default search engine fallback (center), and live folder/item Preview (right). Lock any container with Enter (jumps straight to search/URL) or 1–9/j/k, press n/Shift+Enter for an instant blank tab, toggle/expand/collapse folders with Enter/l/h, search bookmarks/history/URLs/web with f//, press o for the current tab, and toggle history suggestions live with Shift+H.
 • Restricted page fallback: Press Alt+T (Option+T on macOS) or click the toolbar icon to open TabPeek on about:newtab, about:config, and add-on pages.
 • Clean & isolated: Shadow DOM UI prevents style bleed from host pages. Zero external dependencies, zero analytics, zero network requests.
 
@@ -129,6 +129,7 @@ Thank you for reviewing TabPeek!
    - `contextualIdentities` & `cookies`: Required together in Firefox to list the user's Containers and create new tabs inside a chosen `cookieStoreId` via `browser.tabs.create()`. TabPeek never reads, modifies, or transmits any cookie values.
    - `bookmarks`: Reads the user's bookmarks locally via `browser.bookmarks.getTree()` solely for the unified `t` New Tab Launcher so bookmarks can be searched and opened directly in any Firefox Container.
    - `history`: Reads recent browsing history locally via `browser.history.search()` only when the user has history suggestions enabled (toggleable live with `Shift+H` or in Options). Nothing is stored externally or transmitted.
+   - `search`: Calls `browser.search.search({ query, tabId })` solely when the user explicitly selects the web search fallback item inside the `t` New Tab Launcher, running the query with Firefox's configured default search engine inside the chosen Container (or current tab).
 
 3. Data collection & network:
    Zero network requests. `data_collection_permissions.required` is set to `["none"]`.
