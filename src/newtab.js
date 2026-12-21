@@ -8,15 +8,6 @@
   const MAX_DOCK_TILES = 24;
   const MAX_FOLDER_TABS = 6;
 
-  const MONOGRAM_PALETTES = [
-    { bg: 'rgba(56, 139, 253, 0.16)', fg: '#93c5fd', border: 'rgba(96, 165, 250, 0.28)' },
-    { bg: 'rgba(212, 175, 114, 0.16)', fg: '#e6c68e', border: 'rgba(212, 175, 114, 0.30)' },
-    { bg: 'rgba(16, 185, 129, 0.15)', fg: '#6ee7b7', border: 'rgba(52, 211, 153, 0.26)' },
-    { bg: 'rgba(139, 92, 246, 0.16)', fg: '#c4b5fd', border: 'rgba(167, 139, 250, 0.28)' },
-    { bg: 'rgba(244, 114, 182, 0.14)', fg: '#f9a8d4', border: 'rgba(244, 114, 182, 0.26)' },
-    { bg: 'rgba(45, 212, 191, 0.14)', fg: '#5eead4', border: 'rgba(45, 212, 191, 0.26)' }
-  ];
-
   const matcher = globalThis.TabPeekMatcher;
 
   let settings = {
@@ -60,14 +51,9 @@
 
   const actionTabsEl = document.getElementById('nt-action-tabs');
   const actionTabsKeyEl = document.getElementById('nt-action-tabs-key');
-  const actionTabsSubEl = document.getElementById('nt-action-tabs-sub');
   const actionLauncherEl = document.getElementById('nt-action-launcher');
   const actionLauncherKeyEl = document.getElementById('nt-action-launcher-key');
-  const actionLauncherSubEl = document.getElementById('nt-action-launcher-sub');
-
-  const footerTabsKeyEl = document.getElementById('nt-footer-tabs-key');
-  const footerLauncherKeyEl = document.getElementById('nt-footer-launcher-key');
-  const footerPopupHintEl = document.getElementById('nt-footer-popup-hint');
+  const footerEl = document.getElementById('nt-footer');
 
   const dockSectionEl = document.getElementById('nt-bookmarks-section');
   const folderTabsEl = document.getElementById('nt-folder-tabs');
@@ -80,20 +66,12 @@
     ''
   );
 
-  if (footerPopupHintEl) {
-    footerPopupHintEl.textContent = '';
-    const kbd = document.createElement('kbd');
-    kbd.textContent = isMac ? '⌥T' : 'Alt+T';
-    footerPopupHintEl.appendChild(kbd);
-    footerPopupHintEl.appendChild(document.createTextNode('Popup'));
-  }
-
   function createSvgIcon(paths, className) {
     const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('fill', 'none');
     svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-width', '1.75');
     svg.setAttribute('stroke-linecap', 'round');
     svg.setAttribute('stroke-linejoin', 'round');
     if (className) svg.setAttribute('class', className);
@@ -107,10 +85,10 @@
     return svg;
   }
 
-  function createBookmarkIcon() {
+  function createBookmarkIcon(className = 'nt-dd-icon') {
     return createSvgIcon(
       [{ tag: 'path', attrs: { d: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z' } }],
-      'nt-dd-icon is-bookmark'
+      className
     );
   }
 
@@ -120,7 +98,7 @@
         { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
         { tag: 'path', attrs: { d: 'M12 7v5l3 2' } }
       ],
-      'nt-dd-icon is-history'
+      'nt-dd-icon'
     );
   }
 
@@ -132,7 +110,7 @@
         { tag: 'path', attrs: { d: 'M12 3a14 14 0 0 1 0 18' } },
         { tag: 'path', attrs: { d: 'M12 3a14 14 0 0 0 0 18' } }
       ],
-      'nt-dd-icon is-url'
+      'nt-dd-icon'
     );
   }
 
@@ -142,25 +120,27 @@
         { tag: 'circle', attrs: { cx: '11', cy: '11', r: '7' } },
         { tag: 'path', attrs: { d: 'M20 20l-3.5-3.5' } }
       ],
-      'nt-dd-icon is-web-search'
+      'nt-dd-icon'
     );
   }
 
-  function createFolderIcon() {
-    return createSvgIcon([
-      {
-        tag: 'path',
-        attrs: { d: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' }
-      }
-    ]);
+  function createFolderIcon(className = 'nt-bm-icon') {
+    return createSvgIcon(
+      [
+        {
+          tag: 'path',
+          attrs: { d: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' }
+        }
+      ],
+      className
+    );
   }
 
-  function hashString(str) {
-    let hash = 0;
-    for (let i = 0; i < str.length; i += 1) {
-      hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
-    }
-    return Math.abs(hash);
+  function createLinkDotIcon() {
+    return createSvgIcon(
+      [{ tag: 'circle', attrs: { cx: '12', cy: '12', r: '3' } }],
+      'nt-bm-icon'
+    );
   }
 
   function extractHost(rawUrl) {
@@ -191,30 +171,18 @@
     }
   }
 
-  function getMonogram(title, host) {
-    const source = (host || title || '?').trim();
-    const match = source.match(/[a-zA-Z0-9\u4e00-\u9fff]/);
-    return match ? match[0].toUpperCase() : '?';
-  }
-
   function updateClock() {
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
     if (clockEl) clockEl.textContent = `${hh}:${mm}`;
 
-    const hour = now.getHours();
-    let greeting = 'Late night';
-    if (hour >= 5 && hour < 12) greeting = 'Good morning';
-    else if (hour >= 12 && hour < 18) greeting = 'Good afternoon';
-    else if (hour >= 18 && hour < 23) greeting = 'Good evening';
-
     const dateText = new Intl.DateTimeFormat(undefined, {
       weekday: 'long',
       month: 'short',
       day: 'numeric'
     }).format(now);
-    if (dateLineEl) dateLineEl.textContent = `${greeting} · ${dateText}`;
+    if (dateLineEl) dateLineEl.textContent = dateText;
   }
 
   function applyKeyLabels() {
@@ -222,8 +190,10 @@
     const launcherKey = settings.newTabTriggerKey || 't';
     if (actionTabsKeyEl) actionTabsKeyEl.textContent = tabsKey;
     if (actionLauncherKeyEl) actionLauncherKeyEl.textContent = launcherKey;
-    if (footerTabsKeyEl) footerTabsKeyEl.textContent = tabsKey;
-    if (footerLauncherKeyEl) footerLauncherKeyEl.textContent = launcherKey;
+    if (footerEl) {
+      const popupKey = isMac ? '⌥T' : 'Alt+T';
+      footerEl.textContent = `${tabsKey} tabs · ${launcherKey} containers · / search · ${popupKey} popup`;
+    }
   }
 
   function matchesKey(e, targetKey) {
@@ -402,14 +372,8 @@
         currentCookieStoreId = res.currentCookieStoreId || 'firefox-default';
         const current = items.find((c) => c.cookieStoreId === currentCookieStoreId) || items[0];
         if (current) {
-          containerDotEl.style.backgroundColor = current.colorCode || '#94a3b8';
+          containerDotEl.style.backgroundColor = current.colorCode || '#71717a';
           containerNameEl.textContent = current.isDefault ? 'Default' : (current.name || 'Container');
-        }
-        const customCount = items.filter((c) => !c.isDefault).length;
-        if (customCount > 0) {
-          actionLauncherSubEl.textContent = `${customCount} containers · Bookmarks & Search`;
-        } else {
-          actionLauncherSubEl.textContent = 'Bookmarks, URL & default search';
         }
       })
       .catch(() => {});
@@ -422,7 +386,6 @@
         if (!res || typeof res.totalCount !== 'number') return;
         const count = res.totalCount;
         tabsCountEl.textContent = `${count} ${count === 1 ? 'tab' : 'tabs'}`;
-        actionTabsSubEl.textContent = `${count} open · Full-text & thumbnails`;
       })
       .catch(() => {});
   }
@@ -477,7 +440,7 @@
       main.appendChild(title);
 
       const subText = item.type === 'web_search'
-        ? 'Search with Firefox default engine'
+        ? 'Default search engine'
         : (item.folder ? `${formatDisplayUrl(item.url)} · ${item.folder}` : formatDisplayUrl(item.url));
       if (subText) {
         const sub = document.createElement('div');
@@ -487,20 +450,10 @@
       }
       row.appendChild(main);
 
-      if (item.type === 'url') {
+      if (item.type === 'url' || item.type === 'web_search' || item.type === 'history') {
         const pill = document.createElement('span');
-        pill.className = 'nt-dd-pill is-url';
-        pill.textContent = 'URL';
-        row.appendChild(pill);
-      } else if (item.type === 'web_search') {
-        const pill = document.createElement('span');
-        pill.className = 'nt-dd-pill is-search';
-        pill.textContent = 'Search';
-        row.appendChild(pill);
-      } else if (item.type === 'history') {
-        const pill = document.createElement('span');
-        pill.className = 'nt-dd-pill is-history';
-        pill.textContent = 'History';
+        pill.className = 'nt-dd-pill';
+        pill.textContent = item.type === 'url' ? 'URL' : (item.type === 'web_search' ? 'Search' : 'History');
         row.appendChild(pill);
       }
 
@@ -605,7 +558,7 @@
     return runPromise;
   }
 
-  // ---- Curated Bookmarks Dock ----
+  // ---- Understated Bookmarks Index ----
   function shortTabLabel(node) {
     if (!node) return 'Bookmarks';
     const raw = String(node.title || 'Folder').trim();
@@ -698,14 +651,10 @@
 
     for (const node of children) {
       if (node.type === 'folder') {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'nt-bm-card is-folder';
-
-        const badge = document.createElement('span');
-        badge.className = 'nt-bm-folder-badge';
-        badge.appendChild(createFolderIcon());
-        card.appendChild(badge);
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'nt-bm-item';
+        item.appendChild(createFolderIcon('nt-bm-icon'));
 
         const text = document.createElement('span');
         text.className = 'nt-bm-text';
@@ -718,32 +667,24 @@
         meta.textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
         text.appendChild(title);
         text.appendChild(meta);
-        card.appendChild(text);
+        item.appendChild(text);
 
-        card.addEventListener('click', () => {
+        item.addEventListener('click', () => {
           activeFolderStack.push(node);
           renderDock();
         });
-        bookmarksGridEl.appendChild(card);
+        bookmarksGridEl.appendChild(item);
         continue;
       }
 
       if (node.type === 'bookmark' && node.url) {
-        const card = document.createElement('a');
-        card.className = 'nt-bm-card';
-        card.href = node.url;
-        card.title = `${node.title || node.url}\n${node.url}`;
+        const item = document.createElement('a');
+        item.className = 'nt-bm-item';
+        item.href = node.url;
+        item.title = `${node.title || node.url}\n${node.url}`;
+        item.appendChild(createLinkDotIcon());
 
         const host = extractHost(node.url);
-        const palette = MONOGRAM_PALETTES[hashString(host || node.url) % MONOGRAM_PALETTES.length];
-        const mono = document.createElement('span');
-        mono.className = 'nt-bm-monogram';
-        mono.textContent = getMonogram(node.title, host);
-        mono.style.backgroundColor = palette.bg;
-        mono.style.color = palette.fg;
-        mono.style.borderColor = palette.border;
-        card.appendChild(mono);
-
         const text = document.createElement('span');
         text.className = 'nt-bm-text';
         const title = document.createElement('span');
@@ -754,9 +695,9 @@
         hostEl.textContent = host || node.url;
         text.appendChild(title);
         text.appendChild(hostEl);
-        card.appendChild(text);
+        item.appendChild(text);
 
-        card.addEventListener('click', (e) => {
+        item.addEventListener('click', (e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) {
             e.preventDefault();
             openTarget({ type: 'bookmark', url: node.url }, { newTab: true });
@@ -766,14 +707,14 @@
           openTarget({ type: 'bookmark', url: node.url }, { newTab: false });
         });
 
-        card.addEventListener('auxclick', (e) => {
+        item.addEventListener('auxclick', (e) => {
           if (e.button === 1) {
             e.preventDefault();
             openTarget({ type: 'bookmark', url: node.url }, { newTab: true });
           }
         });
 
-        bookmarksGridEl.appendChild(card);
+        bookmarksGridEl.appendChild(item);
       }
     }
   }
@@ -949,6 +890,7 @@
   }
 
   // Boot
+  applyKeyLabels();
   updateClock();
   setInterval(updateClock, 5000);
   refreshSettings();

@@ -1,25 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#11192c"/>
-      <stop offset="100%" stop-color="#090e1a"/>
-    </linearGradient>
-    <linearGradient id="sapphire" x1="12" y1="16" x2="22" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#93c5fd"/>
-      <stop offset="100%" stop-color="#3b82f6"/>
-    </linearGradient>
-    <linearGradient id="silver" x1="26" y1="18" x2="50" y2="46" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#f8fafc"/>
-      <stop offset="100%" stop-color="#94a3b8"/>
-    </linearGradient>
-    <linearGradient id="champagne" x1="34" y1="26" x2="46" y2="38" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#f0d9ad"/>
-      <stop offset="100%" stop-color="#c9a25e"/>
-    </linearGradient>
-  </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="#24324a" stroke-width="2.5"/>
-  <rect x="13" y="16" width="8.5" height="32" rx="4.25" fill="url(#sapphire)"/>
-  <circle cx="38" cy="30" r="11" stroke="url(#silver)" stroke-width="4.25"/>
-  <path d="M46 38.5L51.5 44" stroke="url(#silver)" stroke-width="4.25" stroke-linecap="round"/>
-  <path d="M38 24.5L39.6 28.4L43.5 30L39.6 31.6L38 35.5L36.4 31.6L32.5 30L36.4 28.4Z" fill="url(#champagne)"/>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#121215" stroke="#27272a" stroke-width="2"/>
+  <rect x="14" y="16" width="11" height="32" rx="4" fill="#f4f4f5"/>
+  <rect x="30" y="16" width="20" height="32" rx="4" stroke="#71717a" stroke-width="3"/>
+  <circle cx="40" cy="32" r="4" fill="#f4f4f5"/>
 </svg>
