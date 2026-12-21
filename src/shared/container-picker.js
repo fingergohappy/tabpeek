@@ -1168,16 +1168,23 @@
       const histLabel = historySuggestionsEnabled ? 'History: On' : 'History: Off';
       let hintSpecs;
       if (interactionMode === 'search') {
-        hintSpecs = [
-          ['Enter / Esc', 'Done typing'],
-          [isMac ? '↑↓ ⌃N⌃P' : '↑↓ Ctrl+N/P', 'Move'],
-          ['Tab', activePane === 'containers' ? 'To bookmarks' : 'To containers']
-        ];
+        hintSpecs = activePane === 'containers'
+          ? [
+              ['Enter', 'Pick & search'],
+              ['Esc', 'Normal'],
+              [isMac ? '↑↓ ⌃N⌃P' : '↑↓ Ctrl+N/P', 'Move'],
+              ['Tab', 'To bookmarks']
+            ]
+          : [
+              ['Enter / Esc', 'Done typing'],
+              [isMac ? '↑↓ ⌃N⌃P' : '↑↓ Ctrl+N/P', 'Move'],
+              ['Tab', 'To containers']
+            ];
       } else if (activePane === 'containers') {
         hintSpecs = [
           ['j/k', 'Move'],
-          ['Enter / /', 'Search/URL'],
-          ['l / → / 1-9', 'Browse tree'],
+          ['Enter / 1-9', 'Search/URL'],
+          ['l / →', 'Browse tree'],
           ['f', 'Filter'],
           ['n', 'Blank tab'],
           ['H', histLabel],
@@ -1430,8 +1437,7 @@
 
         row.addEventListener('click', () => {
           updateContainerSelection(index, false);
-          setActivePane('targets');
-          if (interactionMode === 'search') setMode('normal', { pane: 'targets' });
+          setMode('search', { pane: 'targets', selectAll: true });
         });
 
         containerListEl.appendChild(row);
@@ -2020,6 +2026,11 @@
           setMode('normal', { pane: 'targets' });
           return;
         }
+        if (isEnter && activePane === 'containers') {
+          e.preventDefault();
+          setMode('search', { pane: 'targets', selectAll: true });
+          return;
+        }
         if (isEnter || e.key === 'Escape') {
           e.preventDefault();
           setMode('normal', { pane: activePane });
@@ -2113,7 +2124,7 @@
           const idx = Number(e.key) - 1;
           if (visibleContainers[idx]) {
             updateContainerSelection(idx, false);
-            setActivePane('targets');
+            setMode('search', { pane: 'targets', selectAll: true });
           }
           return;
         }
