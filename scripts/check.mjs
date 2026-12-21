@@ -45,6 +45,9 @@ if (manifest.action?.default_icon) {
 if (manifest.options_ui?.page) {
   assertExists(manifest.options_ui.page, 'options page');
 }
+if (manifest.chrome_url_overrides?.newtab) {
+  assertExists(manifest.chrome_url_overrides.newtab, 'newtab page');
+}
 for (const cs of manifest.content_scripts || []) {
   for (const jsPath of cs.js || []) {
     assertExists(jsPath, 'content script');

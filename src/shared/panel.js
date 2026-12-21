@@ -792,7 +792,8 @@
       const closeLabel = markedTabIds.size > 0 ? `Close (${markedTabIds.size})` : 'Close';
       const hintSpecs = modeName === 'search'
         ? [
-            ['Enter / Esc', 'Navigate'],
+            ['Enter', 'Switch'],
+            ['Esc', 'Normal'],
             [isMac ? '↑↓ ⌃N⌃P' : '↑↓ Ctrl+N/P', 'Move'],
             [closeShortcutLabel, closeLabel]
           ]
@@ -838,6 +839,7 @@
     let currentQuery = '';
     let searchSeq = 0;
     let searchTimer = null;
+    let pendingSearchPromise = null;
     let previewSeq = 0;
     let previewTimer = null;
     let firstPreview = true;
@@ -909,7 +911,7 @@
       modeBadge.classList.toggle('is-search', isSearch);
       modeBadge.textContent = isSearch ? 'SEARCH' : 'NORMAL';
       inputEl.placeholder = isSearch
-        ? 'Type to filter… (Enter / Esc to navigate)'
+        ? 'Type to filter… (Enter to switch, Esc for Normal)'
         : 'Press f to search title, URL, or page content…';
       renderHints(interactionMode);
 
@@ -1355,7 +1357,7 @@
         ? focusTabId
         : (preserveSelection && tabs[selectedIndex] ? tabs[selectedIndex].id : null);
 
-      return api
+      const runPromise = api
         .searchTabs(query)
         .then((res) => {
           if (destroyed || seq !== searchSeq) return;
@@ -1383,7 +1385,14 @@
         .catch(() => {
           if (destroyed || seq !== searchSeq) return;
           statusEl.textContent = 'Error loading tabs';
+        })
+        .finally(() => {
+          if (pendingSearchPromise === runPromise) {
+            pendingSearchPromise = null;
+          }
         });
+      pendingSearchPromise = runPromise;
+      return runPromise;
     }
 
     function onKeyDown(e) {
@@ -1400,9 +1409,29 @@
       const isEnter = e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey;
 
       if (interactionMode === 'search') {
-        if (isEnter || e.key === 'Escape') {
+        if (e.key === 'Escape') {
           e.preventDefault();
           setMode('normal');
+          return;
+        }
+        if (isEnter) {
+          e.preventDefault();
+          const openSelected = () => {
+            if (!destroyed && tabs[selectedIndex]) {
+              switchToTab(tabs[selectedIndex]);
+            }
+          };
+          if (searchTimer || inputEl.value !== currentQuery) {
+            if (searchTimer) {
+              clearTimeout(searchTimer);
+              searchTimer = null;
+            }
+            performSearch(inputEl.value).then(openSelected);
+          } else if (pendingSearchPromise) {
+            pendingSearchPromise.then(openSelected);
+          } else {
+            openSelected();
+          }
           return;
         }
         if (isDown) {

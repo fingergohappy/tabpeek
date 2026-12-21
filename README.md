@@ -4,14 +4,14 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 
 - Left pane: fast tab list filtered in real time by **title**, **URL**, and **page body text**
 - Right pane: live **thumbnail preview** (`tabs.captureTab`) with status badges and matched text snippets
-- Shadow DOM overlay isolated from host page CSS, plus an `⌥T` (macOS) / `Alt+T` toolbar popup fallback for restricted pages (`about:newtab`, `about:config`, add-ons pages)
+- Shadow DOM overlay isolated from host page CSS, a custom obsidian **New Tab** command page (`T`, `t`, and `/` work natively on every new tab), plus an `⌥T` (macOS) / `Alt+T` toolbar popup fallback for other restricted pages (`about:config`, add-ons pages)
 
 ## Shortcuts
 
 - `T` (`Shift+T`) — open TabPeek on normal web pages (single-key trigger, ignored inside inputs/editors; customizable in extension options)
 - `t` — open 3-column **New Tab Launcher** (stable workspace: **Containers** | **Bookmarks Tree / History / URL / Web Search** | **Live Preview**)
   - **Containers (left)**: `j`/`k` move (locks `Opening in` container), `Enter` / `1`–`9` / clicking a container (or `Enter` after filtering containers) locks it and auto-focuses the center search/URL input, `f`/`/` filter containers, `l`/`→`/`Tab` lock container & browse the expanded tree in Normal mode, `n`/`Shift+Enter` open a blank tab immediately
-  - **Bookmarks / History / URL / Search (center)**: indented expandable tree with Firefox's **Bookmarks Toolbar** auto-expanded on open; `j`/`k` move (updates breadcrumb & right preview live), `Enter` toggle folder or open item, `l`/`→` expand folder (or descend into first child) / open item, `h`/`←`/`Backspace` collapse expanded folder, jump to parent, or return to Containers, `f`/`/` search bookmarks & history, enter a direct URL, or fall back to **Firefox's default search engine** in the selected container (`o` opens in current tab)
+  - **Bookmarks / History / URL / Search (center)**: indented expandable tree with Firefox's **Bookmarks Toolbar** auto-expanded on open; `j`/`k` move (updates breadcrumb & right preview live), `Enter` toggle folder or open item (in `SEARCH` mode, `Enter` opens the highlighted item immediately; `Esc` returns to `NORMAL` mode), `l`/`→` expand folder (or descend into first child) / open item, `h`/`←`/`Backspace` collapse expanded folder, jump to parent, or return to Containers, `f`/`/` search bookmarks & history, enter a direct URL, or fall back to **Firefox's default search engine** in the selected container (`o` opens in current tab)
   - **`H` (`Shift+H`)** or top-right button — toggle browsing history suggestions ON/OFF live (also configurable in Options)
   - Also works inside TabPeek Normal mode (`t`)
 - `⌥T` (macOS) / `Alt+T` — open TabPeek popup anywhere (including restricted Firefox pages)
@@ -33,7 +33,8 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 - Type to filter by title, URL, and page body text
 - `ArrowDown` / `⌃N` (`Ctrl+N`) / `Tab` — move down
 - `ArrowUp` / `⌃P` (`Ctrl+P`) / `Shift+Tab` — move up
-- `Enter` / `Escape` — return to Normal mode to browse with `j`/`k`
+- `Enter` — switch to selected tab immediately
+- `Escape` — return to Normal mode to browse with `j`/`k`
 - `⌃X` (`Ctrl+X`) — close selected tab
 
 ## Temporary Install (Development)

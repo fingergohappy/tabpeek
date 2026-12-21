@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Tab · TabPeek</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #070b14;
+      --bg-glass: rgba(15, 23, 42, 0.68);
+      --bg-glass-strong: rgba(11, 17, 30, 0.88);
+      --bg-card: rgba(15, 23, 42, 0.48);
+      --bg-card-hover: rgba(24, 34, 56, 0.74);
+      --border-hairline: rgba(148, 163, 184, 0.14);
+      --border-bright: rgba(196, 210, 230, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-sapphire: #60a5fa;
+      --accent-sapphire-soft: rgba(56, 139, 253, 0.14);
+      --accent-champagne: #d4af72;
+      --accent-champagne-soft: rgba(212, 175, 114, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Ambient obsidian backdrop */
+    .nt-ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .nt-ambient::before {
+      content: '';
+      position: absolute;
+      inset: -15%;
+      background:
+        radial-gradient(640px 480px at 16% 12%, rgba(56, 139, 253, 0.11), transparent 68%),
+        radial-gradient(580px 460px at 84% 88%, rgba(212, 175, 114, 0.08), transparent 66%),
+        radial-gradient(520px 360px at 52% 0%, rgba(99, 102, 241, 0.06), transparent 72%);
+    }
+
+    .nt-ambient::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.11) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 80% 72% at 50% 42%, rgba(0, 0, 0, 0.72), transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 72% at 50% 42%, rgba(0, 0, 0, 0.72), transparent 100%);
+    }
+
+    .nt-shell {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Header strip */
+    .nt-header {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 32px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nt-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      user-select: none;
+    }
+
+    .nt-brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+      flex-shrink: 0;
+    }
+
+    .nt-brand-sub {
+      font-weight: 400;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(212, 175, 114, 0.72);
+      padding-left: 8px;
+      border-left: 1px solid var(--border-hairline);
+    }
+
+    .nt-status-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nt-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid var(--border-hairline);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+    }
+
+    .nt-pill:hover {
+      background: rgba(30, 41, 59, 0.78);
+      border-color: var(--border-bright);
+      color: #f8fafc;
+      transform: translateY(-0.5px);
+    }
+
+    .nt-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+
+    .nt-dot-sapphire {
+      background: var(--accent-sapphire);
+      box-shadow: 0 0 10px rgba(96, 165, 250, 0.55);
+    }
+
+    .nt-icon-btn {
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid var(--border-hairline);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .nt-icon-btn:hover {
+      background: rgba(30, 41, 59, 0.78);
+      border-color: var(--border-bright);
+      color: #f8fafc;
+    }
+
+    .nt-icon-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Main stage */
+    .nt-main {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 6.5vh 28px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .nt-hero {
+      text-align: center;
+      user-select: none;
+    }
+
+    .nt-clock {
+      margin: 0;
+      font-size: clamp(50px, 7.2vw, 72px);
+      font-weight: 300;
+      line-height: 1.02;
+      letter-spacing: -0.045em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 62%, #8a9ab5 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .nt-date-line {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #8a9ab5;
+    }
+
+    /* Command omnibox */
+    .nt-omnibox-wrap {
+      width: 100%;
+      max-width: 640px;
+      margin: 30px auto 0;
+      position: relative;
+      z-index: 20;
+    }
+
+    .nt-omnibox {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px 13px 18px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      box-shadow:
+        0 22px 60px rgba(0, 0, 0, 0.46),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    }
+
+    .nt-omnibox:focus-within {
+      background: rgba(15, 23, 42, 0.86);
+      border-color: rgba(147, 197, 253, 0.52);
+      box-shadow:
+        0 24px 68px rgba(0, 0, 0, 0.56),
+        0 0 0 3px rgba(56, 139, 253, 0.14),
+        0 0 28px rgba(212, 175, 114, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .nt-search-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: color 140ms ease;
+    }
+
+    .nt-omnibox:focus-within .nt-search-icon {
+      color: var(--accent-sapphire);
+    }
+
+    .nt-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.005em;
+      caret-color: var(--accent-sapphire);
+    }
+
+    .nt-search-input::placeholder {
+      color: #64748b;
+    }
+
+    .nt-kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      background: rgba(148, 163, 184, 0.10);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    /* Live omnibox dropdown */
+    .nt-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.62);
+      max-height: 390px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+    }
+
+    .nt-dropdown[hidden] {
+      display: none;
+    }
+
+    .nt-dd-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 80ms ease, border-color 80ms ease;
+    }
+
+    .nt-dd-item:hover {
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    .nt-dd-item.is-selected {
+      background: rgba(56, 139, 253, 0.16);
+      border-color: rgba(96, 165, 250, 0.36);
+    }
+
+    .nt-dd-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .nt-dd-icon.is-bookmark { color: #e2b86d; }
+    .nt-dd-icon.is-history { color: #a78bfa; }
+    .nt-dd-icon.is-url { color: #60a5fa; }
+    .nt-dd-icon.is-web-search { color: #38bdf8; }
+
+    .nt-dd-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nt-dd-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nt-dd-sub {
+      font-size: 11.5px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .nt-dd-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .nt-dd-pill.is-url {
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.32);
+    }
+
+    .nt-dd-pill.is-search {
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+    }
+
+    .nt-dd-pill.is-history {
+      color: #ddd6fe;
+      background: rgba(124, 58, 237, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+    }
+
+    .nt-dd-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px 3px;
+      margin-top: 4px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    /* Signature quick-action cards */
+    .nt-actions {
+      width: 100%;
+      max-width: 640px;
+      margin: 16px auto 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .nt-action-card {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      text-align: left;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      color: inherit;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .nt-action-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-bright);
+      transform: translateY(-1px);
+      box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .nt-keycap {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 16px;
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .nt-keycap.is-sapphire {
+      color: #93c5fd;
+      background: linear-gradient(180deg, rgba(56, 139, 253, 0.22), rgba(37, 99, 235, 0.12));
+      border: 1px solid rgba(96, 165, 250, 0.38);
+    }
+
+    .nt-keycap.is-champagne {
+      color: #e6c68e;
+      background: linear-gradient(180deg, rgba(212, 175, 114, 0.22), rgba(180, 135, 70, 0.11));
+      border: 1px solid rgba(212, 175, 114, 0.38);
+    }
+
+    .nt-action-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nt-action-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f1f5f9;
+      letter-spacing: 0.01em;
+    }
+
+    .nt-action-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Curated bookmarks dock */
+    .nt-dock {
+      width: 100%;
+      max-width: 880px;
+      margin: 46px auto 0;
+    }
+
+    .nt-dock[hidden] {
+      display: none;
+    }
+
+    .nt-dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 0 2px;
+      flex-wrap: wrap;
+    }
+
+    .nt-dock-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .nt-folder-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nt-folder-tab {
+      appearance: none;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .nt-folder-tab:hover {
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    .nt-folder-tab.is-active {
+      color: #f1f5f9;
+      background: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .nt-folder-tab.is-back {
+      color: #e6c68e;
+      border-color: rgba(212, 175, 114, 0.28);
+      background: rgba(212, 175, 114, 0.08);
+    }
+
+    .nt-bm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(198px, 1fr));
+      gap: 10px;
+    }
+
+    .nt-bm-card {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-hairline);
+      text-decoration: none;
+      text-align: left;
+      color: inherit;
+      font-family: inherit;
+      cursor: pointer;
+      min-width: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .nt-bm-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-bright);
+      transform: translateY(-1px);
+    }
+
+    .nt-bm-monogram {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nt-bm-folder-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-champagne);
+      background: var(--accent-champagne-soft);
+      border: 1px solid rgba(212, 175, 114, 0.28);
+      flex-shrink: 0;
+    }
+
+    .nt-bm-folder-badge svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .nt-bm-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nt-bm-title {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nt-bm-host {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    /* Footer shortcut whisper */
+    .nt-footer {
+      width: 100%;
+      padding: 18px 24px 22px;
+      text-align: center;
+      font-size: 11.5px;
+      color: rgba(148, 163, 184, 0.56);
+      letter-spacing: 0.03em;
+      user-select: none;
+    }
+
+    .nt-footer-sep {
+      margin: 0 9px;
+      color: rgba(148, 163, 184, 0.26);
+    }
+
+    .nt-footer kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: rgba(203, 213, 225, 0.78);
+      background: rgba(148, 163, 184, 0.09);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 4px;
+      padding: 1px 5px;
+      margin-right: 4px;
+    }
+
+    @media (max-width: 680px) {
+      .nt-header {
+        padding: 18px 18px 0;
+      }
+      .nt-brand-sub {
+        display: none;
+      }
+      .nt-main {
+        padding: 4.5vh 18px 28px;
+      }
+      .nt-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="nt-ambient" aria-hidden="true"></div>
+
+  <div class="nt-shell">
+    <header class="nt-header">
+      <div class="nt-brand">
+        <svg class="nt-brand-mark" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+          <rect width="96" height="96" rx="22" fill="#111827"/>
+          <rect x="14" y="18" width="68" height="60" rx="10" fill="#1F2937" stroke="#374151" stroke-width="3"/>
+          <rect x="22" y="28" width="24" height="8" rx="4" fill="#60A5FA"/>
+          <rect x="22" y="42" width="24" height="6" rx="3" fill="#4B5563"/>
+          <rect x="22" y="54" width="20" height="6" rx="3" fill="#4B5563"/>
+          <rect x="22" y="65" width="16" height="5" rx="2.5" fill="#374151"/>
+          <rect x="52" y="28" width="22" height="28" rx="5" fill="#0F172A" stroke="#60A5FA" stroke-width="2.5"/>
+          <circle cx="62" cy="40" r="6" stroke="#93C5FD" stroke-width="2.5"/>
+          <path d="M66.5 44.5L70 48" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="52" y="62" width="22" height="5" rx="2.5" fill="#4B5563"/>
+        </svg>
+        <span>TabPeek</span>
+        <span class="nt-brand-sub">Command</span>
+      </div>
+
+      <div class="nt-status-group">
+        <button type="button" id="nt-container-pill" class="nt-pill" title="Open Containers &amp; Bookmarks (t)">
+          <span id="nt-container-dot" class="nt-dot" style="background-color: #94a3b8;"></span>
+          <span id="nt-container-name">Default</span>
+        </button>
+        <button type="button" id="nt-tabs-pill" class="nt-pill" title="Open Tab Switcher (T)">
+          <span class="nt-dot nt-dot-sapphire"></span>
+          <span id="nt-tabs-count">— tabs</span>
+        </button>
+        <button type="button" id="nt-options-btn" class="nt-icon-btn" title="TabPeek Settings" aria-label="TabPeek Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="nt-main">
+      <section class="nt-hero" aria-label="Time and greeting">
+        <h1 id="nt-clock" class="nt-clock">00:00</h1>
+        <div id="nt-date-line" class="nt-date-line">TabPeek</div>
+      </section>
+
+      <div class="nt-omnibox-wrap" id="nt-omnibox-wrap">
+        <div class="nt-omnibox">
+          <svg class="nt-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20l-3.5-3.5"/>
+          </svg>
+          <input
+            id="nt-search-input"
+            class="nt-search-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Search bookmarks, web, or enter URL…"
+          >
+          <kbd class="nt-kbd">/</kbd>
+        </div>
+        <div id="nt-dropdown" class="nt-dropdown" hidden></div>
+      </div>
+
+      <section class="nt-actions" aria-label="Quick actions">
+        <button type="button" id="nt-action-tabs" class="nt-action-card">
+          <span id="nt-action-tabs-key" class="nt-keycap is-sapphire">T</span>
+          <span class="nt-action-meta">
+            <span class="nt-action-title">Switch Tabs</span>
+            <span id="nt-action-tabs-sub" class="nt-action-sub">Search page text &amp; live thumbnails</span>
+          </span>
+        </button>
+
+        <button type="button" id="nt-action-launcher" class="nt-action-card">
+          <span id="nt-action-launcher-key" class="nt-keycap is-champagne">t</span>
+          <span class="nt-action-meta">
+            <span class="nt-action-title">Containers &amp; Bookmarks</span>
+            <span id="nt-action-launcher-sub" class="nt-action-sub">Open in any Firefox Container</span>
+          </span>
+        </button>
+      </section>
+
+      <section id="nt-bookmarks-section" class="nt-dock" hidden aria-label="Bookmarks">
+        <div class="nt-dock-header">
+          <span class="nt-dock-title">Bookmarks</span>
+          <div id="nt-folder-tabs" class="nt-folder-tabs"></div>
+        </div>
+        <div id="nt-bookmarks-grid" class="nt-bm-grid"></div>
+      </section>
+    </main>
+
+    <footer class="nt-footer">
+      <span><kbd id="nt-footer-tabs-key">T</kbd>Switch tabs</span>
+      <span class="nt-footer-sep">·</span>
+      <span><kbd id="nt-footer-launcher-key">t</kbd>Containers &amp; Bookmarks</span>
+      <span class="nt-footer-sep">·</span>
+      <span><kbd>/</kbd>Search</span>
+      <span class="nt-footer-sep">·</span>
+      <span id="nt-footer-popup-hint"><kbd>⌥T</kbd>Popup</span>
+    </footer>
+  </div>
+
+  <script src="shared/matcher.js"></script>
+  <script src="shared/container-picker.js"></script>
+  <script src="shared/panel.js"></script>
+  <script src="newtab.js"></script>
+</body>
+</html>

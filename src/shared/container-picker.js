@@ -1092,6 +1092,7 @@
     let historyMatchedCount = 0;
     let searchSeq = 0;
     let searchTimer = null;
+    let pendingTargetSearchPromise = null;
     const targetRowEls = [];
 
     let lastPointerX = null;
@@ -1176,7 +1177,8 @@
               ['Tab', 'To bookmarks']
             ]
           : [
-              ['Enter / Esc', 'Done typing'],
+              ['Enter', 'Open'],
+              ['Esc', 'Normal'],
               [isMac ? '↑↓ ⌃N⌃P' : '↑↓ Ctrl+N/P', 'Move'],
               ['Tab', 'To containers']
             ];
@@ -1876,8 +1878,9 @@
       targetQuery = query;
       const trimmed = query.trim();
       if (!trimmed) {
+        pendingTargetSearchPromise = null;
         renderTreeView({ focusIndex: 0 });
-        return;
+        return Promise.resolve();
       }
 
       const tokens = matcher
@@ -1894,47 +1897,55 @@
             .catch(() => ({ totalCount: totalBookmarkCount, matchedCount: 0, results: [], historyResults: [], historyMatchedCount: 0 }))
         : Promise.resolve({ totalCount: totalBookmarkCount, matchedCount: 0, results: [], historyResults: [], historyMatchedCount: 0 });
 
-      promise.then((res) => {
-        if (destroyed || seq !== searchSeq) return;
-        const bmList = Array.isArray(res && res.results) ? res.results : [];
-        const hList = historySuggestionsEnabled && Array.isArray(res && res.historyResults)
-          ? res.historyResults
-          : [];
-        totalBookmarkCount = typeof (res && res.totalCount) === 'number' ? res.totalCount : totalBookmarkCount;
-        bookmarkMatchedCount = typeof (res && res.matchedCount) === 'number' ? res.matchedCount : bmList.length;
-        historyMatchedCount = typeof (res && res.historyMatchedCount) === 'number' ? res.historyMatchedCount : hList.length;
+      const runPromise = promise
+        .then((res) => {
+          if (destroyed || seq !== searchSeq) return;
+          const bmList = Array.isArray(res && res.results) ? res.results : [];
+          const hList = historySuggestionsEnabled && Array.isArray(res && res.historyResults)
+            ? res.historyResults
+            : [];
+          totalBookmarkCount = typeof (res && res.totalCount) === 'number' ? res.totalCount : totalBookmarkCount;
+          bookmarkMatchedCount = typeof (res && res.matchedCount) === 'number' ? res.matchedCount : bmList.length;
+          historyMatchedCount = typeof (res && res.historyMatchedCount) === 'number' ? res.historyMatchedCount : hList.length;
 
-        const nextItems = [];
-        if (directUrl) {
-          nextItems.push({ type: 'url', title: `Open ${directUrl}`, url: directUrl });
-        }
-        for (const bm of bmList) {
-          nextItems.push({
-            type: 'bookmark',
-            title: bm.title || bm.url || 'Untitled',
-            url: bm.url,
-            folder: bm.folder || ''
-          });
-        }
-        for (const h of hList) {
-          nextItems.push(h);
-        }
-        if (!directUrl) {
-          nextItems.push({
-            type: 'web_search',
-            title: `Search "${trimmed}"`,
-            query: trimmed,
-            url: ''
-          });
-        }
+          const nextItems = [];
+          if (directUrl) {
+            nextItems.push({ type: 'url', title: `Open ${directUrl}`, url: directUrl });
+          }
+          for (const bm of bmList) {
+            nextItems.push({
+              type: 'bookmark',
+              title: bm.title || bm.url || 'Untitled',
+              url: bm.url,
+              folder: bm.folder || ''
+            });
+          }
+          for (const h of hList) {
+            nextItems.push(h);
+          }
+          if (!directUrl) {
+            nextItems.push({
+              type: 'web_search',
+              title: `Search "${trimmed}"`,
+              query: trimmed,
+              url: ''
+            });
+          }
 
-        targetItems = nextItems;
-        targetIndex = 0;
-        targetsCount.textContent = `${bookmarkMatchedCount + historyMatchedCount}`;
-        renderBreadcrumb();
-        renderTargetList(tokens, true);
-        renderHints();
-      });
+          targetItems = nextItems;
+          targetIndex = 0;
+          targetsCount.textContent = `${bookmarkMatchedCount + historyMatchedCount}`;
+          renderBreadcrumb();
+          renderTargetList(tokens, true);
+          renderHints();
+        })
+        .finally(() => {
+          if (pendingTargetSearchPromise === runPromise) {
+            pendingTargetSearchPromise = null;
+          }
+        });
+      pendingTargetSearchPromise = runPromise;
+      return runPromise;
     }
 
     function toggleFolder(folderItem) {
@@ -2029,14 +2040,22 @@
       if (interactionMode === 'search') {
         if (isEnter && activePane === 'targets') {
           e.preventDefault();
-          if (searchTimer) {
-            clearTimeout(searchTimer);
-            searchTimer = null;
-            applyTargetSearch(targetInputEl.value);
-          } else if (targetInputEl.value !== targetQuery) {
-            applyTargetSearch(targetInputEl.value);
+          const openSelected = () => {
+            if (!destroyed && targetItems[targetIndex]) {
+              activateTargetItem(targetItems[targetIndex], { viaRightKey: false });
+            }
+          };
+          if (searchTimer || targetInputEl.value !== targetQuery) {
+            if (searchTimer) {
+              clearTimeout(searchTimer);
+              searchTimer = null;
+            }
+            applyTargetSearch(targetInputEl.value).then(openSelected);
+          } else if (pendingTargetSearchPromise) {
+            pendingTargetSearchPromise.then(openSelected);
+          } else {
+            openSelected();
           }
-          setMode('normal', { pane: 'targets' });
           return;
         }
         if (isEnter && activePane === 'containers') {
