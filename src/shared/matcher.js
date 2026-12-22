@@ -615,6 +615,74 @@
     };
   }
 
+  function eventToCommandShortcut(e, isMac = false) {
+    if (!e || typeof e !== 'object') return null;
+
+    const code = typeof e.code === 'string' ? e.code : '';
+    const modifierCodes = new Set([
+      'ControlLeft', 'ControlRight',
+      'MetaLeft', 'MetaRight',
+      'AltLeft', 'AltRight',
+      'ShiftLeft', 'ShiftRight',
+      'CapsLock', 'OSLeft', 'OSRight'
+    ]);
+    if (!code || modifierCodes.has(code)) return null;
+
+    const specialMap = {
+      Comma: 'Comma',
+      Period: 'Period',
+      Space: 'Space',
+      Home: 'Home',
+      End: 'End',
+      PageUp: 'PageUp',
+      PageDown: 'PageDown',
+      Insert: 'Insert',
+      Delete: 'Delete',
+      ArrowUp: 'Up',
+      ArrowDown: 'Down',
+      ArrowLeft: 'Left',
+      ArrowRight: 'Right'
+    };
+
+    let keyToken = null;
+    let isFunctionKey = false;
+    const keyMatch = code.match(/^Key([A-Z])$/);
+    const digitMatch = code.match(/^Digit([0-9])$/);
+    const fnMatch = code.match(/^F([1-9]|1[0-9])$/);
+
+    if (keyMatch) {
+      keyToken = keyMatch[1];
+    } else if (digitMatch) {
+      keyToken = digitMatch[1];
+    } else if (fnMatch) {
+      keyToken = `F${fnMatch[1]}`;
+      isFunctionKey = true;
+    } else if (Object.prototype.hasOwnProperty.call(specialMap, code)) {
+      keyToken = specialMap[code];
+    } else {
+      return null;
+    }
+
+    const primaryMods = [];
+    if (isMac) {
+      if (e.metaKey) primaryMods.push('Command');
+      if (e.ctrlKey) primaryMods.push('MacCtrl');
+      if (e.altKey) primaryMods.push('Alt');
+    } else {
+      if (e.ctrlKey) primaryMods.push('Ctrl');
+      if (e.altKey) primaryMods.push('Alt');
+      if (e.metaKey) return null;
+    }
+
+    if (primaryMods.length > 1) return null;
+    if (!isFunctionKey && primaryMods.length === 0) return null;
+
+    const parts = [...primaryMods];
+    if (e.shiftKey) parts.push('Shift');
+    parts.push(keyToken);
+    return parts.join('+');
+  }
+
   const api = {
     MAX_CONTENT_CHARS,
     normalizeText,
@@ -628,7 +696,8 @@
     flattenBookmarkTreeNodes,
     flattenVisibleBookmarkTree,
     parseDirectUrl,
-    computeMoveOperations
+    computeMoveOperations,
+    eventToCommandShortcut
   };
 
   root.TabPeekMatcher = api;

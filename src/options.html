@@ -115,12 +115,77 @@
       color: #6ee7b7;
       min-height: 18px;
     }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin: 18px 0 10px;
+      padding-top: 14px;
+      border-top: 1px solid #1e293b;
+    }
+    .section-title.first {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    input[type="text"].cmd-input {
+      max-width: 190px;
+      cursor: pointer;
+    }
+    input[type="text"].cmd-input:focus {
+      border-color: #60a5fa;
+      background: #0f1c33;
+    }
+    button.mini {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .cmd-status {
+      font-size: 12px;
+      color: #93c5fd;
+      min-height: 18px;
+      margin-top: 4px;
+    }
+    .cmd-status.is-error {
+      color: #fca5a5;
+    }
   </style>
 </head>
 <body>
   <h1>TabPeek Settings</h1>
 
   <form id="options-form">
+    <div class="section-title first">Global Shortcuts (works inside inputs &amp; restricted pages)</div>
+
+    <div class="field">
+      <label class="title" for="cmd-switcher-input">Tab Switcher shortcut</label>
+      <div class="cmd-row">
+        <input type="text" id="cmd-switcher-input" class="cmd-input" readonly placeholder="Not set" title="Click and press a key combination">
+        <button type="button" id="cmd-switcher-reset" class="secondary mini">Reset</button>
+        <button type="button" id="cmd-switcher-clear" class="secondary mini">Clear</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="title" for="cmd-launcher-input">New Tab &amp; Container Launcher shortcut</label>
+      <div class="cmd-row">
+        <input type="text" id="cmd-launcher-input" class="cmd-input" readonly placeholder="Not set" title="Click and press a key combination">
+        <button type="button" id="cmd-launcher-reset" class="secondary mini">Reset</button>
+        <button type="button" id="cmd-launcher-clear" class="secondary mini">Clear</button>
+      </div>
+      <div class="hint">Click a box and press a combo like <code>MacCtrl+T</code>, <code>Alt+T</code>, or <code>Alt+Shift+T</code> (synced with Firefox's Manage Extension Shortcuts).</div>
+      <div id="cmd-status" class="cmd-status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="section-title">In-Page Single-Key Triggers &amp; Preferences</div>
+
     <div class="field">
       <div class="row">
         <input type="checkbox" id="enabled">
@@ -172,7 +237,7 @@
     </div>
 
     <div class="tip-box">
-      <strong>Vimium &amp; Restricted Pages:</strong> To avoid key conflicts with Vimium, add <code>unmap T</code> and <code>unmap t</code> in Vimium Options. You can optionally enable TabPeek's minimalist New Tab page above; on default <code>about:newtab</code> or other restricted Firefox pages (like <code>about:config</code> or Add-ons Manager), press <code>⌥T</code> (macOS) / <code>Alt+T</code> to open the fallback popup (then press <code>t</code> for the unified New Tab launcher).
+      <strong>Vimium &amp; Restricted Pages:</strong> Global shortcuts default to <code>⌃T</code> / <code>⌃⇧T</code> on macOS and <code>Alt+T</code> / <code>Alt+Shift+T</code> on Windows &amp; Linux—they work everywhere, including inside text inputs (opening the full overlay) and on restricted Firefox pages (falling back to the popup). For single-key triggers alongside Vimium, add <code>unmap T</code> and <code>unmap t</code> in Vimium Options.
     </div>
 
     <div class="actions">
@@ -182,6 +247,7 @@
     </div>
   </form>
 
+  <script src="shared/matcher.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

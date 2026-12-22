@@ -21,6 +21,7 @@
 
   let hostEl = null;
   let controller = null;
+  let activeView = null;
   let previousFocus = null;
 
   let currentCookieStoreId = 'firefox-default';
@@ -190,14 +191,41 @@
     if (dateLineEl) dateLineEl.textContent = dateText;
   }
 
+  function formatShortcutLabel(shortcut) {
+    if (!shortcut) return '';
+    if (!isMac) return shortcut;
+    return shortcut
+      .replace(/MacCtrl\+/g, '⌃')
+      .replace(/Command\+/g, '⌘')
+      .replace(/Alt\+/g, '⌥')
+      .replace(/Shift\+/g, '⇧');
+  }
+
   function applyKeyLabels() {
     const tabsKey = settings.triggerKey || 'T';
     const launcherKey = settings.newTabTriggerKey || 't';
     if (actionTabsKeyEl) actionTabsKeyEl.textContent = tabsKey;
     if (actionLauncherKeyEl) actionLauncherKeyEl.textContent = launcherKey;
-    if (footerEl) {
-      const popupKey = isMac ? '⌥T' : 'Alt+T';
-      footerEl.textContent = `${tabsKey} tabs · ${launcherKey} containers · / search · ${popupKey} popup`;
+    const defaultGlobal = isMac ? '⌃T' : 'Alt+T';
+    const renderFooter = (globalLabel) => {
+      if (!footerEl) return;
+      footerEl.textContent = globalLabel
+        ? `${tabsKey} tabs · ${launcherKey} containers · / search · ${globalLabel} global`
+        : `${tabsKey} tabs · ${launcherKey} containers · / search`;
+    };
+    renderFooter(defaultGlobal);
+    if (browser.commands && typeof browser.commands.getAll === 'function') {
+      browser.commands
+        .getAll()
+        .then((cmds) => {
+          const switcherCmd = Array.isArray(cmds)
+            ? cmds.find((c) => c && c.name === 'open-tab-switcher')
+            : null;
+          if (switcherCmd && typeof switcherCmd.shortcut === 'string') {
+            renderFooter(formatShortcutLabel(switcherCmd.shortcut));
+          }
+        })
+        .catch(() => {});
     }
   }
 
@@ -223,6 +251,7 @@
 
   // ---- Overlays ----
   function closeOverlay() {
+    activeView = null;
     if (controller) {
       const current = controller;
       controller = null;
@@ -285,6 +314,7 @@
       onClose: closeOverlay,
       onPicked: closeOverlay
     });
+    activeView = 'launcher';
   }
 
   function openTabSwitcher() {
@@ -312,6 +342,7 @@
         openContainerLauncher();
       }
     });
+    activeView = 'switcher';
   }
 
   // ---- Navigation helpers ----
@@ -911,6 +942,26 @@
     if (controller) {
       controller.handleKeyPass(e);
     }
+  }
+
+  if (browser.runtime && browser.runtime.onMessage) {
+    browser.runtime.onMessage.addListener((message) => {
+      if (!message || message.type !== 'OPEN_OVERLAY') return undefined;
+      const view = message.view === 'launcher' ? 'launcher' : 'switcher';
+      if (controller && activeView === view) {
+        closeOverlay();
+        return Promise.resolve({ ok: true, toggled: 'closed' });
+      }
+      if (controller) {
+        closeOverlay();
+      }
+      if (view === 'launcher') {
+        openContainerLauncher();
+      } else {
+        openTabSwitcher();
+      }
+      return Promise.resolve({ ok: true, toggled: 'opened' });
+    });
   }
 
   window.addEventListener('keydown', onKeyDown, true);

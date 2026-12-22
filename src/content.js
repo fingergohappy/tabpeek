@@ -14,6 +14,7 @@
 
   let hostEl = null;
   let controller = null;
+  let activeView = null;
   let previousFocus = null;
   let lastIndexedSignature = '';
   let loadIndexTimer = null;
@@ -90,6 +91,7 @@
   }
 
   function closeOverlay() {
+    activeView = null;
     if (controller) {
       const current = controller;
       controller = null;
@@ -152,6 +154,7 @@
       onClose: closeOverlay,
       onPicked: closeOverlay
     });
+    activeView = 'launcher';
   }
 
   function openOverlay() {
@@ -181,6 +184,7 @@
         openContainerPicker();
       }
     });
+    activeView = 'switcher';
   }
 
   function onKeyDown(e) {
@@ -249,6 +253,26 @@
           excludedHosts: Array.isArray(next.excludedHosts) ? next.excludedHosts : []
         };
       }
+    });
+  }
+
+  if (browser.runtime && browser.runtime.onMessage) {
+    browser.runtime.onMessage.addListener((message) => {
+      if (!message || message.type !== 'OPEN_OVERLAY') return undefined;
+      const view = message.view === 'launcher' ? 'launcher' : 'switcher';
+      if (controller && activeView === view) {
+        closeOverlay();
+        return Promise.resolve({ ok: true, toggled: 'closed' });
+      }
+      if (controller) {
+        closeOverlay();
+      }
+      if (view === 'launcher') {
+        openContainerPicker();
+      } else {
+        openOverlay();
+      }
+      return Promise.resolve({ ok: true, toggled: 'opened' });
     });
   }
 

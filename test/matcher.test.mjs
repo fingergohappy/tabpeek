@@ -400,3 +400,22 @@ test('flattenVisibleBookmarkTree honors expandedIds, depth, parentId, and pathTi
   assert.deepEqual(admin.ancestorIds, ['toolbar_____', 'f1', 'f2']);
   assert.deepEqual(admin.pathTitles, ['Bookmarks Toolbar', 'Work', 'Prod']);
 });
+
+test('eventToCommandShortcut maps keyboard events for macOS and Windows/Linux', () => {
+  // macOS
+  assert.equal(matcher.eventToCommandShortcut({ code: 'KeyT', key: 't', ctrlKey: true }, true), 'MacCtrl+T');
+  assert.equal(matcher.eventToCommandShortcut({ code: 'KeyT', key: 'T', ctrlKey: true, shiftKey: true }, true), 'MacCtrl+Shift+T');
+  assert.equal(matcher.eventToCommandShortcut({ code: 'KeyT', key: '†', altKey: true }, true), 'Alt+T');
+  assert.equal(matcher.eventToCommandShortcut({ code: 'KeyK', key: 'K', metaKey: true, shiftKey: true }, true), 'Command+Shift+K');
+  assert.equal(matcher.eventToCommandShortcut({ code: 'KeyT', key: 'T', shiftKey: true }, true), null);
+  assert.equal(matcher.eventToCommandShortcut({ code: 'KeyT', key: 't', metaKey: true, altKey: true }, true), null);
+  assert.equal(matcher.eventToCommandShortcut({ code: 'ControlLeft', key: 'Control', ctrlKey: true }, true), null);
+
+  // Windows / Linux
+  assert.equal(matcher.eventToCommandShortcut({ code: 'KeyT', key: 't', altKey: true }, false), 'Alt+T');
+  assert.equal(matcher.eventToCommandShortcut({ code: 'KeyT', key: 'T', altKey: true, shiftKey: true }, false), 'Alt+Shift+T');
+  assert.equal(matcher.eventToCommandShortcut({ code: 'KeyK', key: 'K', ctrlKey: true, shiftKey: true }, false), 'Ctrl+Shift+K');
+  assert.equal(matcher.eventToCommandShortcut({ code: 'F8', key: 'F8' }, false), 'F8');
+  assert.equal(matcher.eventToCommandShortcut({ code: 'KeyT', key: 't' }, false), null);
+  assert.equal(matcher.eventToCommandShortcut({ code: 'ArrowUp', key: 'ArrowUp', altKey: true }, false), 'Alt+Up');
+});

@@ -4,9 +4,20 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 
 - Left pane: fast tab list filtered in real time by **title**, **URL**, and **page body text**
 - Right pane: live **thumbnail preview** (`tabs.captureTab`) with status badges and matched text snippets
-- Shadow DOM overlay isolated from host page CSS, an **optional** minimalist New Tab page (off by default — enable in extension Options to use `T`, `t`, and `/` directly on new tabs), plus an `⌥T` (macOS) / `Alt+T` toolbar popup fallback for `about:newtab` and other restricted pages (`about:config`, add-ons pages)
+- Shadow DOM overlay isolated from host page CSS, an **optional** minimalist New Tab page (off by default — enable in extension Options to use `T`, `t`, and `/` directly on new tabs), plus cross-platform global shortcuts that work **even inside text inputs** (opening the full overlay on normal pages and automatically falling back to the popup on restricted pages like `about:newtab` / `about:config`)
 
 ## Shortcuts
+
+### Global Shortcuts (work inside inputs & restricted pages, customizable in Options)
+
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Open Tab Switcher | `⌃T` (`MacCtrl+T`) | `Alt+T` |
+| Open New Tab & Container Launcher | `⌃⇧T` (`MacCtrl+Shift+T`) | `Alt+Shift+T` |
+
+On normal web pages (and TabPeek's optional New Tab page), global shortcuts open or toggle the **full-viewport overlay** even when focus is inside an input/editor or on an excluded host. On restricted Firefox pages (`about:newtab`, `about:config`, Add-ons Manager), they automatically fall back to opening the popup directly in the matching view. You can rebind, clear, or reset both shortcuts right inside TabPeek **Options** (synced with Firefox's Manage Extension Shortcuts).
+
+### In-Page Single-Key Triggers (outside inputs)
 
 - `T` (`Shift+T`) — open TabPeek on normal web pages (single-key trigger, ignored inside inputs/editors; customizable in extension options)
 - `t` — open 3-column **New Tab Launcher** (stable workspace: **Containers** | **Bookmarks Tree / History / URL / Web Search** | **Live Preview**)
@@ -14,7 +25,6 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
   - **Bookmarks / History / URL / Search (center)**: indented expandable tree with Firefox's **Bookmarks Toolbar** auto-expanded on open; `j`/`k` move (updates breadcrumb & right preview live), `Enter` toggle folder or open item (in `SEARCH` mode, `Enter` opens the highlighted item immediately; `Esc` returns to `NORMAL` mode), `l`/`→` expand folder (or descend into first child) / open item, `h`/`←`/`Backspace` collapse expanded folder, jump to parent, or return to Containers, `f`/`/` search bookmarks & history, enter a direct URL, or fall back to **Firefox's default search engine** in the selected container (`o` opens in current tab)
   - **`H` (`Shift+H`)** or top-right button — toggle browsing history suggestions ON/OFF live (also configurable in Options)
   - Also works inside TabPeek Normal mode (`t`)
-- `⌥T` (macOS) / `Alt+T` — open TabPeek popup anywhere (including restricted Firefox pages)
 
 ### Normal Mode (default on open)
 

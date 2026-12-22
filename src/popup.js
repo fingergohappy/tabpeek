@@ -69,5 +69,14 @@
     });
   }
 
-  showPanel();
+  browser.runtime
+    .sendMessage({ type: 'CONSUME_POPUP_VIEW' })
+    .then((res) => {
+      if (res && res.view === 'launcher') {
+        showPicker();
+      } else {
+        showPanel();
+      }
+    })
+    .catch(() => showPanel());
 })();

@@ -39,15 +39,23 @@
   },
   "action": {
     "default_popup": "src/popup.html",
-    "default_title": "TabPeek (Alt+T)",
+    "default_title": "TabPeek",
     "default_icon": "icons/icon.svg"
   },
   "commands": {
-    "_execute_action": {
+    "open-tab-switcher": {
       "suggested_key": {
-        "default": "Alt+T"
+        "default": "Alt+T",
+        "mac": "MacCtrl+T"
       },
-      "description": "Open TabPeek popup (works on restricted pages)"
+      "description": "Open TabPeek tab switcher (works inside inputs)"
+    },
+    "open-new-tab-launcher": {
+      "suggested_key": {
+        "default": "Alt+Shift+T",
+        "mac": "MacCtrl+Shift+T"
+      },
+      "description": "Open TabPeek New Tab & Container launcher (works inside inputs)"
     }
   },
   "options_ui": {

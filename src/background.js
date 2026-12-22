@@ -66,6 +66,7 @@
   let persistTimer = null;
   let activeWarmTimer = null;
   let cachedSettings = null;
+  let pendingPopupView = null;
 
   function hasSessionStorage() {
     return Boolean(browser.storage && browser.storage.session);
@@ -537,6 +538,69 @@
     scheduleWarmPreview(tabId);
   });
 
+  function isTabOverlayCapable(url) {
+    if (typeof url !== 'string' || !url) return false;
+    try {
+      const ownNewTabUrl = browser.runtime.getURL('src/newtab.html');
+      if (url.startsWith(ownNewTabUrl)) return true;
+    } catch {
+      // Ignore runtime.getURL errors.
+    }
+    return !isRestrictedUrl(url);
+  }
+
+  function openPopupFallback(view) {
+    pendingPopupView = { view, setAt: Date.now() };
+    if (browser.action && typeof browser.action.openPopup === 'function') {
+      browser.action.openPopup().catch(() => {});
+    }
+  }
+
+  if (browser.commands && browser.commands.onCommand) {
+    browser.commands.onCommand.addListener((command, tab) => {
+      let view = null;
+      if (command === 'open-tab-switcher') {
+        view = 'switcher';
+      } else if (command === 'open-new-tab-launcher') {
+        view = 'launcher';
+      }
+      if (!view) return;
+
+      if (tab && Number.isInteger(tab.id) && !tab.discarded && isTabOverlayCapable(tab.url)) {
+        browser.tabs
+          .sendMessage(tab.id, { type: 'OPEN_OVERLAY', view })
+          .catch(() => {
+            openPopupFallback(view);
+          });
+        return;
+      }
+
+      if (tab && tab.url) {
+        // Synchronously open popup on restricted/discarded tabs to keep user gesture context.
+        openPopupFallback(view);
+        return;
+      }
+
+      browser.tabs
+        .query({ active: true, currentWindow: true })
+        .then((tabs) => {
+          const activeTab = tabs && tabs[0];
+          if (activeTab && Number.isInteger(activeTab.id) && !activeTab.discarded && isTabOverlayCapable(activeTab.url)) {
+            return browser.tabs
+              .sendMessage(activeTab.id, { type: 'OPEN_OVERLAY', view })
+              .catch(() => {
+                openPopupFallback(view);
+              });
+          }
+          openPopupFallback(view);
+          return undefined;
+        })
+        .catch(() => {
+          openPopupFallback(view);
+        });
+    });
+  }
+
   if (browser.bookmarks) {
     const invalidateBookmarks = () => {
       bookmarkTreeCache = null;
@@ -835,6 +899,16 @@
           const created = await browser.tabs.create(props);
           return { ok: true, tabId: created.id };
         })().catch(() => ({ ok: false }));
+      }
+
+      case 'CONSUME_POPUP_VIEW': {
+        if (pendingPopupView && Date.now() - pendingPopupView.setAt < 5000) {
+          const view = pendingPopupView.view;
+          pendingPopupView = null;
+          return Promise.resolve({ view });
+        }
+        pendingPopupView = null;
+        return Promise.resolve({ view: 'switcher' });
       }
 
       case 'GET_SETTINGS': {
