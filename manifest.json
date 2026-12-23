@@ -45,15 +45,15 @@
   "commands": {
     "open-tab-switcher": {
       "suggested_key": {
-        "default": "Alt+T",
-        "mac": "MacCtrl+T"
+        "default": "Alt+S",
+        "mac": "MacCtrl+S"
       },
       "description": "Open TabPeek tab switcher (works inside inputs)"
     },
     "open-new-tab-launcher": {
       "suggested_key": {
-        "default": "Alt+Shift+T",
-        "mac": "MacCtrl+Shift+T"
+        "default": "Alt+Shift+S",
+        "mac": "MacCtrl+Shift+S"
       },
       "description": "Open TabPeek New Tab & Container launcher (works inside inputs)"
     }

@@ -206,7 +206,7 @@
     const launcherKey = settings.newTabTriggerKey || 't';
     if (actionTabsKeyEl) actionTabsKeyEl.textContent = tabsKey;
     if (actionLauncherKeyEl) actionLauncherKeyEl.textContent = launcherKey;
-    const defaultGlobal = isMac ? '⌃T' : 'Alt+T';
+    const defaultGlobal = isMac ? '⌃S' : 'Alt+S';
     const renderFooter = (globalLabel) => {
       if (!footerEl) return;
       footerEl.textContent = globalLabel

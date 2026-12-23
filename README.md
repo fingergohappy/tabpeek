@@ -12,8 +12,8 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 
 | Action | macOS | Windows / Linux |
 | --- | --- | --- |
-| Open Tab Switcher | `⌃T` (`MacCtrl+T`) | `Alt+T` |
-| Open New Tab & Container Launcher | `⌃⇧T` (`MacCtrl+Shift+T`) | `Alt+Shift+T` |
+| Open Tab Switcher | `⌃S` (`MacCtrl+S`) | `Alt+S` |
+| Open New Tab & Container Launcher | `⌃⇧S` (`MacCtrl+Shift+S`) | `Alt+Shift+S` |
 
 On normal web pages (and TabPeek's optional New Tab page), global shortcuts open or toggle the **full-viewport overlay** even when focus is inside an input/editor or on an excluded host. On restricted Firefox pages (`about:newtab`, `about:config`, Add-ons Manager), they automatically fall back to opening the popup directly in the matching view. You can rebind, clear, or reset both shortcuts right inside TabPeek **Options** (synced with Firefox's Manage Extension Shortcuts).
 
