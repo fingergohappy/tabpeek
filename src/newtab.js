@@ -593,13 +593,17 @@
         const next = [];
         if (directUrl) {
           next.push({ type: 'url', title: `Open ${directUrl}`, url: directUrl });
+        } else {
+          next.push({
+            type: 'web_search',
+            title: `Search "${trimmed}"`,
+            query: trimmed,
+            url: ''
+          });
         }
 
-        const reserveSearch = !directUrl && (bmList.length > 0 || hList.length > 0);
-        const itemCap = reserveSearch ? MAX_OMNIBOX_ITEMS - 1 : MAX_OMNIBOX_ITEMS;
-
         for (const bm of bmList) {
-          if (next.length >= itemCap) break;
+          if (next.length >= MAX_OMNIBOX_ITEMS) break;
           next.push({
             type: 'bookmark',
             title: bm.title || bm.url || 'Untitled',
@@ -608,19 +612,11 @@
           });
         }
         for (const h of hList) {
-          if (next.length >= itemCap) break;
+          if (next.length >= MAX_OMNIBOX_ITEMS) break;
           next.push({
             type: 'history',
             title: h.title || h.url || 'Untitled',
             url: h.url
-          });
-        }
-        if (!directUrl) {
-          next.push({
-            type: 'web_search',
-            title: `Search "${trimmed}"`,
-            query: trimmed,
-            url: ''
           });
         }
 

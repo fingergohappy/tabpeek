@@ -1462,12 +1462,9 @@
       if (targetQuery.trim()) {
         const label = document.createElement('span');
         label.className = 'ts-cp-crumb is-current';
-        const base = historySuggestionsEnabled
+        label.textContent = historySuggestionsEnabled
           ? `Matches: ${bookmarkMatchedCount} bookmarks · ${historyMatchedCount} history`
           : `Matches: ${bookmarkMatchedCount} bookmarks`;
-        label.textContent = bookmarkMatchedCount + historyMatchedCount === 0
-          ? `${base} · Enter to web search`
-          : base;
         breadcrumbEl.appendChild(label);
         return;
       }
@@ -1674,23 +1671,23 @@
       }
 
       const isTreeMode = !targetQuery.trim();
+      let renderedBookmarkDivider = false;
       let renderedHistoryDivider = false;
-      let renderedWebSearchDivider = false;
 
       targetItems.forEach((item, index) => {
+        if (!isTreeMode && item.type === 'bookmark' && !renderedBookmarkDivider && index > 0) {
+          renderedBookmarkDivider = true;
+          const divider = document.createElement('div');
+          divider.className = 'ts-cp-section-divider';
+          divider.textContent = 'Bookmarks';
+          targetListEl.appendChild(divider);
+        }
+
         if (item.type === 'history' && !renderedHistoryDivider) {
           renderedHistoryDivider = true;
           const divider = document.createElement('div');
           divider.className = 'ts-cp-section-divider';
           divider.textContent = targetQuery.trim() ? 'History' : 'Recent History';
-          targetListEl.appendChild(divider);
-        }
-
-        if (item.type === 'web_search' && !renderedWebSearchDivider && index > 0) {
-          renderedWebSearchDivider = true;
-          const divider = document.createElement('div');
-          divider.className = 'ts-cp-section-divider';
-          divider.textContent = 'Web Search';
           targetListEl.appendChild(divider);
         }
 
@@ -1910,6 +1907,13 @@
           const nextItems = [];
           if (directUrl) {
             nextItems.push({ type: 'url', title: `Open ${directUrl}`, url: directUrl });
+          } else {
+            nextItems.push({
+              type: 'web_search',
+              title: `Search "${trimmed}"`,
+              query: trimmed,
+              url: ''
+            });
           }
           for (const bm of bmList) {
             nextItems.push({
@@ -1921,14 +1925,6 @@
           }
           for (const h of hList) {
             nextItems.push(h);
-          }
-          if (!directUrl) {
-            nextItems.push({
-              type: 'web_search',
-              title: `Search "${trimmed}"`,
-              query: trimmed,
-              url: ''
-            });
           }
 
           targetItems = nextItems;
