@@ -969,6 +969,8 @@
           return 'Tab is unloaded — press Enter to reload';
         case 'restricted':
           return 'Preview unavailable for this browser page';
+        case 'current_overlay':
+          return 'Current tab';
         default:
           return 'No preview available yet';
       }

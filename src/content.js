@@ -98,8 +98,16 @@
       current.destroy();
     }
     if (hostEl) {
+      if (hostEl.open && typeof hostEl.close === 'function') {
+        try {
+          hostEl.close();
+        } catch {
+          // Ignore dialog close errors.
+        }
+      }
       hostEl.remove();
       hostEl = null;
+      browser.runtime.sendMessage({ type: 'WARM_PREVIEW' }).catch(() => {});
     }
     if (previousFocus && typeof previousFocus.focus === 'function' && document.contains(previousFocus)) {
       try {
@@ -113,11 +121,49 @@
 
   function mountOverlayHost() {
     previousFocus = document.activeElement;
-    hostEl = document.createElement('div');
-    hostEl.id = HOST_ID;
-    hostEl.style.cssText = 'all: initial; position: fixed; inset: 0; z-index: 2147483647; pointer-events: auto;';
-    const shadow = hostEl.attachShadow({ mode: 'open' });
-    document.documentElement.appendChild(hostEl);
+    const dialog = document.createElement('dialog');
+    dialog.id = HOST_ID;
+    dialog.style.cssText = [
+      'all: initial',
+      'display: block',
+      'position: fixed',
+      'inset: 0',
+      'width: 100vw',
+      'height: 100vh',
+      'max-width: none',
+      'max-height: none',
+      'margin: 0',
+      'padding: 0',
+      'border: none',
+      'background: transparent',
+      'overflow: visible',
+      'z-index: 2147483647',
+      'pointer-events: auto'
+    ].join('; ') + ';';
+
+    const backdropStyle = document.createElement('style');
+    backdropStyle.textContent = `#${HOST_ID}::backdrop { background: transparent; }`;
+    dialog.appendChild(backdropStyle);
+
+    const shadowMount = document.createElement('div');
+    shadowMount.style.cssText = 'all: initial; display: block; width: 100%; height: 100%;';
+    dialog.appendChild(shadowMount);
+    const shadow = shadowMount.attachShadow({ mode: 'open' });
+
+    // Let TabPeek controllers handle Escape (Search -> Normal, Clear marks -> Close).
+    dialog.addEventListener('cancel', (e) => {
+      e.preventDefault();
+    });
+
+    hostEl = dialog;
+    document.documentElement.appendChild(dialog);
+    if (typeof dialog.showModal === 'function') {
+      try {
+        dialog.showModal();
+      } catch {
+        // Fallback to non-modal display if showModal is unavailable.
+      }
+    }
     return shadow;
   }
 

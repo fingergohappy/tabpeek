@@ -339,7 +339,7 @@
     }
   }
 
-  async function captureTabPreview(tabId, { force = false } = {}) {
+  async function captureTabPreview(tabId, { force = false, overlayTabId = null } = {}) {
     let tab;
     try {
       tab = await browser.tabs.get(tabId);
@@ -354,8 +354,17 @@
       return { ok: false, reason: 'restricted' };
     }
 
+    const cached = getCachedPreview(tabId, tab.url);
+
+    // Avoid capturing a recursive screenshot while TabPeek's overlay covers this tab.
+    if (overlayTabId !== null && tabId === overlayTabId) {
+      if (cached) {
+        return { ok: true, dataUrl: cached.dataUrl, cached: true };
+      }
+      return { ok: false, reason: 'current_overlay' };
+    }
+
     if (!force) {
-      const cached = getCachedPreview(tabId, tab.url);
       if (cached && Date.now() - cached.capturedAt < PREVIEW_TTL_MS) {
         return { ok: true, dataUrl: cached.dataUrl, cached: true };
       }
@@ -470,7 +479,7 @@
         lastAccessed: Number(tab.lastAccessed) || 0,
         contentText: validText,
         container: containerInfo,
-        hasCachedPreview: Boolean(cached && Date.now() - cached.capturedAt < PREVIEW_TTL_MS)
+        hasCachedPreview: Boolean(cached && (tab.id === senderTabId || Date.now() - cached.capturedAt < PREVIEW_TTL_MS))
       };
     });
 
@@ -646,7 +655,20 @@
         if (!Number.isInteger(message.tabId)) {
           return Promise.resolve({ ok: false, reason: 'unavailable' });
         }
-        return captureTabPreview(message.tabId, { force: Boolean(message.force) });
+        const overlayTabId = sender && sender.tab && Number.isInteger(sender.tab.id)
+          ? sender.tab.id
+          : null;
+        return captureTabPreview(message.tabId, {
+          force: Boolean(message.force),
+          overlayTabId
+        });
+      }
+
+      case 'WARM_PREVIEW': {
+        if (sender && sender.tab && Number.isInteger(sender.tab.id)) {
+          scheduleWarmPreview(sender.tab.id);
+        }
+        return Promise.resolve({ ok: true });
       }
 
       case 'SWITCH_TAB': {
