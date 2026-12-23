@@ -4,7 +4,7 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 
 - Left pane: fast tab list filtered in real time by **title**, **URL**, and **page body text**
 - Right pane: live **thumbnail preview** (`tabs.captureTab`) with status badges and matched text snippets
-- Shadow DOM overlay isolated from host page CSS, an **optional** minimalist New Tab page (off by default — enable in extension Options to use `T`, `t`, and `/` directly on new tabs), plus cross-platform global shortcuts that work **even inside text inputs** (opening the full overlay on normal pages and automatically falling back to the popup on restricted pages like `about:newtab` / `about:config`)
+- Shadow DOM overlay isolated from host page CSS, plus cross-platform global shortcuts that work **even inside text inputs** (opening the full overlay on normal pages and automatically falling back to the popup on restricted pages like `about:newtab` / `about:config`)
 
 ## Shortcuts
 
@@ -15,7 +15,7 @@ A lightweight, zero-dependency Firefox (MV3) tab switcher that opens on `T` (`Sh
 | Open Tab Switcher | `⌃S` (`MacCtrl+S`) | `Alt+S` |
 | Open New Tab & Container Launcher | `⌃⇧S` (`MacCtrl+Shift+S`) | `Alt+Shift+S` |
 
-On normal web pages (and TabPeek's optional New Tab page), global shortcuts open or toggle the **full-viewport overlay** even when focus is inside an input/editor or on an excluded host. On restricted Firefox pages (`about:newtab`, `about:config`, Add-ons Manager), they automatically fall back to opening the popup directly in the matching view. You can rebind, clear, or reset both shortcuts right inside TabPeek **Options** (synced with Firefox's Manage Extension Shortcuts).
+On normal web pages, global shortcuts open or toggle the **full-viewport overlay** even when focus is inside an input/editor or on an excluded host. On restricted Firefox pages (`about:newtab`, `about:config`, Add-ons Manager), they automatically fall back to opening the popup directly in the matching view. You can rebind, clear, or reset both shortcuts right inside TabPeek **Options** (synced with Firefox's Manage Extension Shortcuts).
 
 ### In-Page Single-Key Triggers (outside inputs)
 

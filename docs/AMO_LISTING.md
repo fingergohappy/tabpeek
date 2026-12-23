@@ -52,7 +52,6 @@ Key Features
   - Esc — clear all marks first, or dismiss panel
 • 3-Column New Tab Launcher (lowercase t): Stable workspace with Containers (left), indented expandable Bookmark Tree (Bookmarks Toolbar auto-expanded) + optional History suggestions + Direct URL entry + Firefox default search engine fallback (center), and live folder/item Preview (right). Lock any container with Enter (jumps straight to search/URL) or 1–9/j/k, press n/Shift+Enter for an instant blank tab, toggle/expand/collapse folders with Enter/l/h, search bookmarks/history/URLs/web with f//, press o for the current tab, and toggle history suggestions live with Shift+H.
 • Cross-platform global shortcuts (work inside text inputs & restricted pages, customizable in Options): Ctrl+S / Ctrl+Shift+S on macOS (`MacCtrl+S` / `MacCtrl+Shift+S`), Alt+S / Alt+Shift+S on Windows & Linux. Opens the full-viewport overlay on normal pages (even while typing) and automatically falls back to the popup in the matching view on restricted pages.
-• Optional New Tab Page (off by default): Enable in Options to replace new about:newtab tabs with a minimalist matte start page (clock, Container & open-tab status, bookmark/history/URL/web omnibox, 4-column bookmark tile grid & folder chips) with direct single-key T, t, and / support.
 • Clean & isolated: Shadow DOM UI prevents style bleed from host pages. Zero external dependencies, zero analytics, zero network requests.
 
 Coexisting with Vimium
@@ -87,7 +86,6 @@ TabPeek 是一款轻量、零依赖、键盘优先的 Firefox 标签页切换器
   - Esc：有标记先清空标记，无标记直接关闭面板
 • Container 选择器（小写 t）：支持 f 搜索与 1–9 数字键一键在指定 Firefox 容器中新建标签页。
 • 跨平台全局快捷键（输入框内也能唤出，支持在设置页自定义改键/重置）：macOS 默认 `⌃S` / `⌃⇧S`（`MacCtrl+S` / `MacCtrl+Shift+S`），Windows & Linux 默认 `Alt+S` / `Alt+Shift+S`。普通网页直接拉起全屏大面板（含输入中），受限页面自动兜底弹出对应界面的 popup。
-• 可选极简新标签页（默认关闭）：可在设置中按需开启，用哑光极简起始页（时钟、当前 Container / 标签数、书签/历史/URL/网页搜索框与四列书签网格）替换 about:newtab，直接支持单键 T / t / /。
 • 纯本地、零依赖、零遥测、零网络请求；Shadow DOM 样式隔离不污染原网页。
 
 与 Vimium 共存
@@ -131,8 +129,7 @@ Thank you for reviewing TabPeek!
    - `contextualIdentities` & `cookies`: Required together in Firefox to list the user's Containers and create new tabs inside a chosen `cookieStoreId` via `browser.tabs.create()`. TabPeek never reads, modifies, or transmits any cookie values.
    - `bookmarks`: Reads the user's bookmarks locally via `browser.bookmarks.getTree()` solely for the unified `t` New Tab Launcher so bookmarks can be searched and opened directly in any Firefox Container.
    - `history`: Reads recent browsing history locally via `browser.history.search()` only when the user has history suggestions enabled (toggleable live with `Shift+H` or in Options). Nothing is stored externally or transmitted.
-   - `search`: Calls `browser.search.search({ query, tabId })` solely when the user explicitly selects the web search fallback item inside the `t` New Tab Launcher or New Tab omnibox, running the query with Firefox's configured default search engine inside the chosen Container (or current tab).
-   - `src/newtab.html` (optional, off by default): Does NOT use `chrome_url_overrides.newtab`. Only when the user explicitly checks "Use TabPeek minimalist New Tab page" in Options (`customNewTabEnabled: true`), `background.js` redirects newly opened `about:newtab` tabs to the local `src/newtab.html` via `browser.tabs.update(tabId, { url, loadReplace: true })` (never touching `about:blank` or normal links). Zero network requests.
+   - `search`: Calls `browser.search.search({ query, tabId })` solely when the user explicitly selects the web search item inside the `t` New Tab Launcher, running the query with Firefox's configured default search engine inside the chosen Container (or current tab).
    - `commands`: Two global commands (`open-tab-switcher`: `MacCtrl+S` / `Alt+S`, `open-new-tab-launcher`: `MacCtrl+Shift+S` / `Alt+Shift+S`) send `OPEN_OVERLAY` to the active tab so the overlay works inside text inputs, falling back to `browser.action.openPopup()` on restricted pages (with `CONSUME_POPUP_VIEW` choosing the matching view). Customizable inside Options via `browser.commands.update()` / `reset()`.
 
 3. Data collection & network:
